@@ -8,7 +8,8 @@
 import SwiftUI
 import AuthenticationServices
 
-struct ContentView: View {
+struct WelcomeView: View {
+    let onContinueAsGuest: () -> Void
     var body: some View {
         VStack(spacing: 30) {
 
@@ -20,12 +21,13 @@ struct ContentView: View {
                 Image(systemName: "checkmark")
                     .font(.system(size: 90, weight: .bold))
                     .foregroundColor(.white)
+               
             }
            
-                Rectangle()
-                .fill(Color.white)
-                .frame(height: 14)
-                .offset(y: -21)
+            Rectangle()
+            .fill(Color.white)
+            .frame(height: 14)
+            .offset(y: -21)
 
             Text("Resolve overdue invoices faster")
                 .font(.largeTitle)
@@ -46,6 +48,7 @@ struct ContentView: View {
                 
                 Button {
                     // guest mode entry (wire later)
+                    onContinueAsGuest()
                     
                 } label: {
                     Text("Try without account")
@@ -65,6 +68,6 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView()
+    WelcomeView(onContinueAsGuest:{})
 }
 
