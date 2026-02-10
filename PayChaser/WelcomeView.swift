@@ -9,7 +9,8 @@ import SwiftUI
 import AuthenticationServices
 
 struct WelcomeView: View {
-    let onContinueAsGuest: () -> Void
+    
+    @EnvironmentObject var appState: AppState
     var body: some View {
         VStack(spacing: 30) {
 
@@ -48,7 +49,7 @@ struct WelcomeView: View {
                 
                 Button {
                     // guest mode entry (wire later)
-                    onContinueAsGuest()
+                    appState.route = .invoices
                     
                 } label: {
                     Text("Try without account")
@@ -68,6 +69,7 @@ struct WelcomeView: View {
 }
 
 #Preview {
-    WelcomeView(onContinueAsGuest:{})
+    WelcomeView()
+        .environmentObject(AppState())
 }
 

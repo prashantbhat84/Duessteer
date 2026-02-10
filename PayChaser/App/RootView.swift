@@ -6,23 +6,14 @@
 //
 import SwiftUI
 
-enum AppRoute {
-    case welcome
-    case invoices
-}
-//
 struct RootView: View {
-    @State private var route: AppRoute = .welcome
+    @EnvironmentObject var appState: AppState
 
     var body: some View {
         NavigationStack {
-            switch route {
+            switch appState.route {
             case .welcome:
-                WelcomeView(
-                    onContinueAsGuest: {
-                        route = .invoices
-                    }
-                )
+                WelcomeView()
 
             case .invoices:
                 InvoiceListView()
