@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct PayChaserApp: App {
@@ -15,5 +16,6 @@ struct PayChaserApp: App {
             RootView()
                 .environmentObject(appState)
         }
+        .modelContainer(for: Invoice.self)
     }
 }

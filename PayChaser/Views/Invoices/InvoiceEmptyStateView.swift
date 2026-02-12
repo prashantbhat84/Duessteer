@@ -4,10 +4,11 @@
 //
 //  Created by Prashant Bhat on 12/02/26.
 //
-
 import SwiftUI
 
-struct EmptyInvoiceStateView: View {
+struct InvoiceEmptyStateView: View {
+
+    @State private var showingAddInvoice = false
 
     var body: some View {
         VStack(spacing: 22) {
@@ -26,9 +27,8 @@ struct EmptyInvoiceStateView: View {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
 
-
             Button("Add Invoice") {
-                // hook later
+                showingAddInvoice = true
             }
             .buttonStyle(.borderedProminent)
             .font(.headline)
@@ -39,9 +39,9 @@ struct EmptyInvoiceStateView: View {
 
         }
         .padding()
+        .sheet(isPresented: $showingAddInvoice) {
+            AddInvoiceView()
+        }
     }
 }
 
-#Preview {
-    EmptyInvoiceStateView()
-}

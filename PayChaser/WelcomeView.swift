@@ -48,7 +48,6 @@ struct WelcomeView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 35))
                 
                 Button {
-                    // guest mode entry (wire later)
                     appState.route = .invoices
                     
                 } label: {
