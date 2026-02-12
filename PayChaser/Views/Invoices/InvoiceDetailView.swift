@@ -51,6 +51,15 @@ struct InvoiceDetailView: View {
 
             if !invoice.isPaid {
                 Section {
+                    NavigationLink {
+                                FollowUpPreviewView(invoice: invoice)
+                            } label: {
+                                Text("Generate Follow-up")
+                                    .fontWeight(.semibold)
+                            }
+                }
+                
+                Section {
                     Button("Mark as Paid") {
                         invoice.isPaid = true
                     }

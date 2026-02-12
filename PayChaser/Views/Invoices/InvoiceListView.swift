@@ -16,14 +16,19 @@ enum InvoiceFilter: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-
 struct InvoiceListView: View {
+
     @State private var showingAddInvoice = false
     @State private var selectedFilter: InvoiceFilter = .all
+
     @Environment(\.modelContext) var context
+
     @Query(sort: \Invoice.createdAt, order: .reverse)
     private var invoices: [Invoice]
-    
+
+    @Query
+    private var settings: [UserSettings]
+
     private var filteredInvoices: [Invoice] {
         switch selectedFilter {
         case .all:
@@ -35,49 +40,57 @@ struct InvoiceListView: View {
         }
     }
 
-
     var body: some View {
         VStack {
-            Picker("Filter", selection: $selectedFilter) {
-                ForEach(InvoiceFilter.allCases) { filter in
-                    Text(filter.rawValue).tag(filter)
-                }
-            }
-            .pickerStyle(.segmented)
-            .padding(.horizontal)
 
+            // CASE 1 — No invoices at all
             if invoices.isEmpty {
                 InvoiceEmptyStateView()
+
             } else {
-                List {
-                    ForEach(filteredInvoices) { invoice in
-                        NavigationLink {
-                            InvoiceDetailView(invoice: invoice)
-                        } label: {
-                            InvoiceRowView(invoice: invoice)
-                        }
-                        .swipeActions(edge: .trailing) {
 
-                            Button(role: .destructive) {
-                                delete(invoice)
+                Picker("Filter", selection: $selectedFilter) {
+                    ForEach(InvoiceFilter.allCases) { filter in
+                        Text(filter.rawValue).tag(filter)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal)
+
+                // CASE 2 — Filter removed all results
+                if filteredInvoices.isEmpty {
+                    FilterEmptyStateView(filter: selectedFilter)
+
+                } else {
+
+                    // CASE 3 — Show list
+                    List {
+                        ForEach(filteredInvoices) { invoice in
+                            NavigationLink {
+                                InvoiceDetailView(invoice: invoice)
                             } label: {
-                                Label("Delete", systemImage: "trash")
+                                InvoiceRowView(invoice: invoice)
                             }
+                            .swipeActions(edge: .trailing) {
 
-                            if !invoice.isPaid {
-                                Button {
-                                    markAsPaid(invoice)
+                                Button(role: .destructive) {
+                                    delete(invoice)
                                 } label: {
-                                    Label("Paid", systemImage: "checkmark")
+                                    Label("Delete", systemImage: "trash")
                                 }
-                                .tint(.green)
+
+                                if !invoice.isPaid {
+                                    Button {
+                                        markAsPaid(invoice)
+                                    } label: {
+                                        Label("Mark Paid", systemImage: "checkmark.circle")
+                                    }
+                                }
                             }
                         }
                     }
+                    .listStyle(.insetGrouped)
                 }
-
-                .listStyle(.insetGrouped)
-
             }
         }
         .navigationTitle("Invoices")
@@ -101,21 +114,25 @@ struct InvoiceListView: View {
         .sheet(isPresented: $showingAddInvoice) {
             AddInvoiceView()
         }
-
-        }
-    private func delete(_ invoice: Invoice) {
-            context.delete(invoice)
-        }
-
-        private func markAsPaid(_ invoice: Invoice) {
-            invoice.isPaid = true
+        .onAppear {
+            if settings.isEmpty {
+                context.insert(UserSettings())
+            }
         }
     }
-    
 
+    // MARK: - Actions
+
+    private func delete(_ invoice: Invoice) {
+        context.delete(invoice)
+    }
+
+    private func markAsPaid(_ invoice: Invoice) {
+        invoice.isPaid = true
+    }
+}
 
 #Preview {
     InvoiceListView()
         .modelContainer(for: Invoice.self)
 }
-
