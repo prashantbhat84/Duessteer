@@ -9,12 +9,12 @@ import SwiftUI
 import Combine
 
 enum AppRoute {
-    case welcome
+    case setup
     case invoices
 }
 
 final class AppState: ObservableObject {
-    @Published var route: AppRoute = .welcome
+    @Published var route: AppRoute = .invoices
 
     // Later:
     // @Published var isAuthenticated = false

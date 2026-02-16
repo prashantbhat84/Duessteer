@@ -85,7 +85,7 @@ struct FollowUpPreviewView: View {
 
         I hope you're doing well.
 
-        I wanted to follow up regarding the invoice of \(formattedAmount), which was due on \(invoice.dueDate.formatted(date: .long, time: .omitted)).
+        I wanted to follow up regarding the invoice of \(invoice.formattedAmount), which was due on \(invoice.dueDate.formatted(date: .long, time: .omitted)).
 
         As of today, it appears that the payment has not yet been received. Kindly let me know if there are any issues or if you need any clarification.
 
@@ -96,8 +96,6 @@ struct FollowUpPreviewView: View {
         """
     }
 
-    private var formattedAmount: String {
-        invoice.amount.formatted(.currency(code: invoice.currency))
-    }
+  
 }
 

@@ -42,6 +42,7 @@ struct InvoiceEmptyStateView: View {
         .sheet(isPresented: $showingAddInvoice) {
             AddInvoiceView()
         }
+        
     }
 }
 
