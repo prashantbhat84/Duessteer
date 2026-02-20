@@ -22,10 +22,17 @@ final class Invoice {
     var createdAt: Date
     var dueDate: Date
     
-    // NEW FIELDS
+    // Escalation Fields
     var paidAt: Date?
     var escalationStageRaw: Int
     var lastEscalationSentAt: Date?
+    var formalDemandDeadline: Date?
+    
+    // Computed Stage
+    var escalationStage: EscalationStage {
+        get { EscalationStage(rawValue: escalationStageRaw) ?? .awaitingPayment }
+        set { escalationStageRaw = newValue.rawValue }
+    }
     
     init(
         id: UUID = UUID(),
@@ -49,29 +56,28 @@ final class Invoice {
         self.paidAt = nil
         self.escalationStageRaw = EscalationStage.awaitingPayment.rawValue
         self.lastEscalationSentAt = nil
+        self.formalDemandDeadline = nil
     }
+    
     func advanceEscalation(now: Date = Date()) {
         if let next = escalationStage.next {
             escalationStage = next
             lastEscalationSentAt = now
+            
+            if next == .formalDemandLetter && formalDemandDeadline == nil {
+                formalDemandDeadline = Calendar.current.date(byAdding: .day, value: 7, to: now)
+            }
         }
     }
+    
     var formattedAmount: String {
         amount.formatted(
             .currency(code: currency.uppercased())
             .locale(.current)
         )
     }
-
-
 }
-extension Invoice {
-    
-    var escalationStage: EscalationStage {
-        get { EscalationStage(rawValue: escalationStageRaw) ?? .awaitingPayment }
-        set { escalationStageRaw = newValue.rawValue }
-    }
-}
+
 extension Invoice {
     
     var displayStageText: String {

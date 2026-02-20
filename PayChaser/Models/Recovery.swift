@@ -1,13 +1,7 @@
-//
-//  Recovery.swift
-//  PayChaser
-//
-//  Created by Prashant Bhat on 14/02/26.
-//
-
 import Foundation
-
-struct RecoveryState {
+struct RecoveryState: Identifiable {
+    
+    let id = UUID()   // ✅ Required for Identifiable
     
     let currentStage: EscalationStage
     let nextRecommendedStage: EscalationStage?
@@ -16,6 +10,9 @@ struct RecoveryState {
     let recommendationReason: String
     let canEscalate: Bool
     
+    let escalationExhausted: Bool
+    let externalActionAvailable: Bool
+    
     enum UrgencyLevel: Int {
         case none = 0
         case low
@@ -23,4 +20,3 @@ struct RecoveryState {
         case high
     }
 }
-
