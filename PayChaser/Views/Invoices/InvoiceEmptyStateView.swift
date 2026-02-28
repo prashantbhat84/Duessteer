@@ -17,15 +17,15 @@ struct InvoiceEmptyStateView: View {
                 .font(.system(size: 50))
                 .foregroundStyle(.secondary)
 
-            Text("No invoices yet")
-                .font(.system(size: 50))
+            Text("No overdue invoices")
+                .font(.title2)
                 .fontWeight(.semibold)
 
-            Text("Add your first invoice to start tracking overdue payments.")
-                .font(.callout)
+            Text("Add your first invoice to stat tracking payments.")
+                
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, 32)
+                
 
             Button("Add Invoice") {
                 showingAddInvoice = true

@@ -14,29 +14,86 @@ struct SetupView: View {
     @Environment(\.modelContext) private var context
     
     @State private var senderName: String = ""
-    @Query private var settings: [AppSettings] 
-    
+    @Query private var settings: [AppSettings]
     var body: some View {
-        VStack(spacing: 24) {
+        VStack(spacing: 32) {
             
-            Text("Welcome to PayChaser")
-                .font(.largeTitle)
-                .bold()
+            Spacer()
             
-            Text("Enter your name as it should appear in reminders.")
-                .foregroundStyle(.secondary)
+            // MARK: - Brand Logo Placeholder
             
-            TextField("Your Name", text: $senderName)
-                .textFieldStyle(.roundedBorder)
-            
-            Button("Continue") {
-                saveAndProceed()
+            VStack(spacing: 8) {
+                Image(systemName: "arrow.up.right.circle.fill")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 48, height: 48)
+                            .foregroundStyle(.black)
+                
+                Text("FirmStep")
+                    .font(.title2)
+                    .fontWeight(.semibold)
             }
-            .buttonStyle(.borderedProminent)
-            .disabled(senderName.trimmingCharacters(in: .whitespaces).isEmpty)
+            
+            Spacer()
+            
+            // MARK: - Headline
+            
+            VStack(spacing: 12) {
+                Text("Take Control of\nOverdue Payments")
+                    .font(.system(size: 30, weight: .bold))
+                    .multilineTextAlignment(.center)
+                           
+                Text("Set up your Sender name for escalation emails ")
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+              
+            }
+            
+            // MARK: - Input
+            
+            VStack(spacing: 16) {
+                TextField("Your Name", text: $senderName)
+                    .textFieldStyle(.roundedBorder)
+                
+                Button("Continue") {
+                    saveAndProceed()
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(senderName.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            
+            Spacer()
         }
         .padding()
-    }
+    
+    
+//    var body: some View {
+//        VStack(spacing: 32) {
+//            Spacer()
+//            VStack(spacing: 8){
+//                
+//            }
+//            
+//            Text("Take Control of Overdue Payments")
+//                .font(.largeTitle)
+//                .bold()
+//            
+//            Text("Enter your name as it should appear in escalation emails.")
+//                .foregroundStyle(.secondary)
+//            Text("Your escalation system starts here.")
+//                .foregroundStyle(.primary)
+//            
+//            TextField("Your Name", text: $senderName)
+//                .textFieldStyle(.roundedBorder)
+//            
+//            Button("Continue") {
+//                saveAndProceed()
+//            }
+//            .buttonStyle(.borderedProminent)
+//            .disabled(senderName.trimmingCharacters(in: .whitespaces).isEmpty)
+        }
+//        .padding()
+//    }
     func saveAndProceed() {
         if let existing = settings.first {
             existing.senderName = senderName

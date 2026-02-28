@@ -1,3 +1,4 @@
+
 import SwiftUI
 import SwiftData
 import MessageUI
@@ -5,26 +6,43 @@ import MessageUI
 struct InvoiceDetailView: View {
     
     @Bindable var invoice: Invoice
+    
     @Environment(\.dismiss) private var dismiss
-
+    @Environment(\.modelContext) private var context
     
     private let engine = RecoveryEngine()
     
-    
-    
-    @State private var showEscalationConfirm = false
-    @State private var pendingEscalation: EscalationStage?
     @State private var showDeleteConfirm = false
     @State private var showMailComposer = false
-    @State private var showPreviewSheet = false
-    @Query private var settings: [AppSettings]
+    @State private var pendingEscalation: EscalationStage?
+    @State private var showEditSheet = false
 
+    
+    @Query private var settings: [AppSettings]
+    
+    // MARK: - Derived Recovery State
     
     private var recoveryState: RecoveryState {
         engine.evaluate(invoice: invoice)
     }
+    private var escalationButtonTitle: String {
+        if recoveryState.currentStage == .awaitingPayment {
+                return "Start Escalation"
+            }
+
+            if let next = recoveryState.nextRecommendedStage {
+                return "Continue \(next.displayName)"
+            }
+
+            return "View Escalation"
+    }
+    
+    // MARK: - Body
+    
     var body: some View {
         List {
+            
+            // MARK: Status Header
             
             Section {
                 StatusHeaderView(
@@ -32,86 +50,117 @@ struct InvoiceDetailView: View {
                     state: recoveryState
                 )
             }
+            
+            // MARK: Escalation Section
+            Section {
             if invoice.paidAt == nil {
-                    Section {
                 
-                if let next = recoveryState.nextRecommendedStage,
-                   recoveryState.canEscalate {
+                   
                     
-                    Button {
-                        sendReminder(for: next)
-
+                    // Escalation CTA
+                    if recoveryState.canEscalate,
+                       let next = recoveryState.nextRecommendedStage {
+                      
+                       
+                        NavigationLink {
+                            EscalationLadderView(invoice: invoice)
+                        } label: {
+                            Label(
+                                escalationButtonTitle,
+                                systemImage: "paperplane.fill"
+                            )
+                        }
+                    }
+                    
+                    // External Action CTA
+                    if recoveryState.externalActionAvailable {
+                        Button {
+                            handleExternalAction()
+                        } label: {
+                            Label(
+                                "Proceed to External Action",
+                                systemImage: "exclamationmark.triangle.fill"
+                            )
+                        }
+                    }
+                    
+                   
+                    
+                    NavigationLink {
+                        EscalationHistoryView(invoice: invoice)
                     } label: {
                         Label(
-                            "Send \(next.displayName)",
-                            systemImage: "paperplane.fill"
+                            "Escalation History",
+                            systemImage: "clock.arrow.circlepath"
                         )
                     }
                 }
-                
-                NavigationLink {
-                    EscalationLadderView(
-                        currentStage: recoveryState.currentStage
-                    )
-                } label: {
-                    Label("Escalation Progress", systemImage: "list.number")
-                }
-                
-                NavigationLink {
-                    EscalationHistoryView(invoice: invoice)
-                } label: {
-                    Label("Escalation History", systemImage: "clock.arrow.circlepath")
-                }
             }
-            }
-        
+           
+              
+            
+            // MARK: Actions
             
             Section {
+                Button("Edit Invoice") {
+                    showEditSheet = true
+                }
+
+                
                 if invoice.paidAt == nil {
                     Button("Mark as Paid") {
-                        invoice.paidAt = Date()
-                        dismiss()
+                        markAsPaid()
                     }
                 }
-              
                 
                 Button("Delete Invoice", role: .destructive) {
                     showDeleteConfirm = true
                 }
             }
-        
         }
-
         .listStyle(.insetGrouped)
         .navigationTitle("Invoice Details for \(invoice.clientName)")
         .navigationBarTitleDisplayMode(.inline)
-
         
-    }
-
-
-
-    
-    // MARK: - Escalation
-    
-    private func handleEscalationTap(_ stage: EscalationStage) {
-        pendingEscalation = stage
-        showEscalationConfirm = true
-    }
-    
-    private func performEscalation(to stage: EscalationStage) {
-        invoice.escalationStage = stage
-        invoice.lastEscalationSentAt = Date()
-    }
-   
-    private func sendReminder(for stage: EscalationStage) {
+        // Delete Confirmation
+        .confirmationDialog(
+            "Are you sure?",
+            isPresented: $showDeleteConfirm,
+            titleVisibility: .visible
+        ) {
+            Button("Delete Invoice", role: .destructive) {
+                deleteInvoice()
+            }
+        }
         
-        let email = invoice.clientEmail
-        
-        guard email.isEmpty else {
-            
-            pendingEscalation = stage
-            showPreviewSheet = true
+        // Mail Composer
+        .sheet(isPresented: $showMailComposer) {
+            if let stage = pendingEscalation {
+                MailComposerView(
+                    recipient: invoice.clientEmail,
+                    subject: emailSubject(for: stage),
+                    body: emailBody(for: stage)
+                ) { result in
+                    handleMailResult(result)
+                }
+            }
+        }
+        .sheet(isPresented: $showEditSheet) {
+            EditInvoiceView(invoice: invoice)
+        }
+
+    }
+}
+
+// MARK: - Private Logic
+
+private extension InvoiceDetailView {
+    
+    // MARK: Send Reminder
+    
+    func sendReminder(for stage: EscalationStage) {
+        guard !invoice.clientEmail.isEmpty else {
+            print("Client email missing")
             return
         }
         
@@ -120,10 +169,71 @@ struct InvoiceDetailView: View {
         if MFMailComposeViewController.canSendMail() {
             showMailComposer = true
         } else {
-            showPreviewSheet = true
+            print("Mail services unavailable on this device")
         }
     }
 
+    
+    // MARK: Mail Result
+    
+    func handleMailResult(_ result: MFMailComposeResult) {
+        
+        guard result == .sent else {
+            return
+        }
+        
+        completeEscalation()
+    }
+    
+    // MARK: Escalation Completion
+    
+    func completeEscalation() {
+        invoice.advanceEscalation()
+        invoice.lastEscalationSentAt = Date()
+        try? context.save()
+    }
+    
+    // MARK: External Action
+    
+    func handleExternalAction() {
+        // Phase 1 placeholder
+    }
+    
+    // MARK: Mark Paid
+    
+    func markAsPaid() {
+        invoice.paidAt = Date()
+        try? context.save()
+        dismiss()
+    }
+    
+    // MARK: Delete
+    
+    func deleteInvoice() {
+        context.delete(invoice)
+        try? context.save()
+        dismiss()
+    }
+    
+    // MARK: Email Content
+    
+    func emailSubject(for stage: EscalationStage) -> String {
+        "Reminder: Invoice \(invoice.invoiceNumber)"
+    }
+    
+    func emailBody(for stage: EscalationStage) -> String {
+        """
+        Hi \(invoice.clientName),
 
+        This is a \(stage.displayName.lowercased()) regarding invoice \(invoice.invoiceNumber).
+
+        Amount Due: ₹\(invoice.amount)
+        Due Date: \(invoice.dueDate.formatted(date: .abbreviated, time: .omitted))
+
+        Please arrange payment at your earliest convenience.
+
+        Regards,
+        \(settings.first?.senderName ?? "Your Name")
+        """
+    }
 }
-

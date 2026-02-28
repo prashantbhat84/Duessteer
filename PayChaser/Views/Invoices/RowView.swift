@@ -21,18 +21,19 @@ struct InvoiceRowView: View {
                 
                 Spacer()
                 
-                Text(currencyFormatted)
+                Text(invoice.amount,format: .currency(code: invoice.currency))
                     .font(.headline)
             }
             
             if state.daysOverdue > 0 && invoice.paidAt == nil {
                 Text("\(state.daysOverdue) days overdue")
                     .font(.subheadline)
+                    .fontWeight(.semibold)
                     .foregroundColor(.red)
             }
             
             Text(currentStageText)
-                .font(.subheadline)
+                .font(.footnote)
                 .foregroundColor(.secondary)
             if invoice.paidAt != nil {
                 if let next = state.nextRecommendedStage {
@@ -46,9 +47,6 @@ struct InvoiceRowView: View {
         .padding(.vertical, 4)
     }
     
-    private var currencyFormatted: String {
-        "\(invoice.currency) \(String(format: "%.2f", invoice.amount))"
-    }
     
     private var currentStageText: String {
         if invoice.paidAt != nil {
