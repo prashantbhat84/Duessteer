@@ -103,6 +103,7 @@ struct AddInvoiceView: View {
     @State private var invoiceNumber = ""
     @State private var amount : Double?
     @State private var dueDate = Date()
+    @State private var gracePeriod : Int?
     var currencySymbol: String {
         Locale.current.currencySymbol ?? "₹"
     }
@@ -164,12 +165,17 @@ struct AddInvoiceView: View {
                     DatePicker("Due Date",
                                selection: $dueDate,
                                displayedComponents: .date)
+                    TextField("Grace Period in days", value: $gracePeriod, format: .number)
+                        .keyboardType(.decimalPad)
+                        .font(.system(size: 18, weight: .semibold))
                 } header: {
                     Text("Invoice Details")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .textCase(.uppercase)
                 }
+               
+                
             }
             .navigationTitle("Add Invoice")
             .navigationBarTitleDisplayMode(.large)
@@ -202,12 +208,14 @@ struct AddInvoiceView: View {
             amount: amount,
             clientEmail: clientEmail.trimmingCharacters(in: .whitespaces),
             currency: currency,
-            dueDate: dueDate
+            dueDate: dueDate,
+            gracePeriod: gracePeriod ?? 0
+            
         )
         
         modelContext.insert(invoice)
-        try? modelContext.save()
-        
+        try? modelContext.save()        
         dismiss()
     }
 }
+

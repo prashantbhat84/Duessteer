@@ -113,7 +113,7 @@ struct InvoiceDetailView: View {
                     }
                 }
                 
-                Button("Delete Invoice", role: .destructive) {
+                Button("Archive Invoice", role: .destructive) {
                     showDeleteConfirm = true
                 }
             }
@@ -128,7 +128,7 @@ struct InvoiceDetailView: View {
             isPresented: $showDeleteConfirm,
             titleVisibility: .visible
         ) {
-            Button("Delete Invoice", role: .destructive) {
+            Button("Archive Invoice", role: .destructive) {
                 deleteInvoice()
             }
         }
@@ -210,7 +210,7 @@ private extension InvoiceDetailView {
     // MARK: Delete
     
     func deleteInvoice() {
-        context.delete(invoice)
+        invoice.softDelete()
         try? context.save()
         dismiss()
     }

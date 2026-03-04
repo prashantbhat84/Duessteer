@@ -1,40 +1,51 @@
 //
-//  RowView.swift
+//  InvoiceRowView.swift
 //  PayChaser
-//
-//  Created by Prashant Bhat on 15/02/26.
 //
 
 import SwiftUI
 
 struct InvoiceRowView: View {
-    
+
     let invoice: Invoice
     let state: RecoveryState
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            
+
             HStack {
+
                 Text(invoice.clientName)
                     .font(.headline)
-                
+
+                if invoice.deletedAt != nil {
+                    Text("Archived")
+                        .font(.caption2)
+                        .fontWeight(.medium)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Color.secondary.opacity(0.15))
+                        .foregroundStyle(.secondary)
+                        .clipShape(Capsule())
+                }
+
                 Spacer()
-                
-                Text(invoice.amount,format: .currency(code: invoice.currency))
+
+                Text(invoice.amount, format: .currency(code: invoice.currency))
                     .font(.headline)
             }
-            
+
             if state.daysOverdue > 0 && invoice.paidAt == nil {
                 Text("\(state.daysOverdue) days overdue")
                     .font(.subheadline)
                     .fontWeight(.semibold)
                     .foregroundColor(.red)
             }
-            
+
             Text(currentStageText)
                 .font(.footnote)
                 .foregroundColor(.secondary)
+
             if invoice.paidAt != nil {
                 if let next = state.nextRecommendedStage {
                     Text("Next: \(stageTitle(next))")
@@ -42,12 +53,10 @@ struct InvoiceRowView: View {
                         .foregroundColor(.blue)
                 }
             }
-          
         }
         .padding(.vertical, 4)
     }
-    
-    
+
     private var currentStageText: String {
         if invoice.paidAt != nil {
             return "Stage: Completed"
@@ -55,7 +64,6 @@ struct InvoiceRowView: View {
         return "Stage: \(stageTitle(invoice.escalationStage))"
     }
 
-    
     private func stageTitle(_ stage: EscalationStage) -> String {
         switch stage {
         case .awaitingPayment:

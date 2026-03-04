@@ -13,7 +13,11 @@ struct InvoiceListView: View {
 
     @Environment(\.modelContext) private var context
 
-    @Query(sort: \Invoice.createdAt, order: .reverse)
+    @Query(
+        sort: [
+            SortDescriptor(\Invoice.createdAt, order: .reverse)
+        ]
+    )
     private var invoices: [Invoice]
 
     private let engine = RecoveryEngine()
@@ -21,18 +25,24 @@ struct InvoiceListView: View {
     // MARK: - Filter Logic
 
     private var filteredInvoices: [Invoice] {
+
         switch selectedFilter {
+
         case .all:
             return invoices
 
         case .overdue:
             return invoices.filter {
-                let state = engine.evaluate(invoice: $0)
-                return state.daysOverdue > 0 && $0.paidAt == nil
+                $0.deletedAt == nil &&
+                $0.paidAt == nil &&
+                engine.evaluate(invoice: $0).daysOverdue > 0
             }
 
         case .paid:
-            return invoices.filter { $0.paidAt != nil }
+            return invoices.filter {
+                $0.deletedAt == nil &&
+                $0.paidAt != nil
+            }
         }
     }
 
@@ -43,53 +53,7 @@ struct InvoiceListView: View {
             if invoices.isEmpty {
                 InvoiceEmptyStateView()
             } else {
-                List {
-
-                    // Filter Segmented Control
-                    Picker("Filter", selection: $selectedFilter) {
-                        ForEach(InvoiceFilter.allCases) { filter in
-                            Text(filter.rawValue).tag(filter)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-
-                    // Filter Empty Case
-                    if filteredInvoices.isEmpty {
-                        FilterEmptyStateView(filter: selectedFilter)
-                            .listRowSeparator(.hidden)
-                    } else {
-
-                        // Invoice Rows
-                        ForEach(filteredInvoices) { invoice in
-                            NavigationLink {
-                                InvoiceDetailView(invoice: invoice)
-                            } label: {
-                                InvoiceRowView(
-                                    invoice: invoice,
-                                    state: engine.evaluate(invoice: invoice)
-                                )
-                            }
-                            .swipeActions(edge: .trailing) {
-
-                                Button(role: .destructive) {
-                                    delete(invoice)
-                                 } label: {
-                                    Label("Delete", systemImage: "trash")
-                                }
-
-                                if invoice.paidAt == nil {
-                                    Button {
-                                        markAsPaid(invoice)
-                                    } label: {
-                                        Label("Mark Paid", systemImage: "checkmark.circle")
-                                    }
-                                    .tint(.green)
-                                }
-                            }
-                        }
-                    }
-                }
-                .listStyle(.insetGrouped)
+                invoiceListContent
             }
         }
         .navigationTitle("Invoices")
@@ -110,13 +74,104 @@ struct InvoiceListView: View {
     // MARK: - Actions
 
     private func delete(_ invoice: Invoice) {
-        context.delete(invoice)
+        invoice.softDelete()
         try? context.save()
     }
 
     private func markAsPaid(_ invoice: Invoice) {
         invoice.paidAt = Date()
         try? context.save()
-       
+    }
+
+    // MARK: - List
+
+    private var invoiceListContent: some View {
+
+        List {
+
+            Picker("Filter", selection: $selectedFilter) {
+                ForEach(InvoiceFilter.allCases) { filter in
+                    Text(filter.rawValue).tag(filter)
+                }
+            }
+            .pickerStyle(.segmented)
+
+            if filteredInvoices.isEmpty {
+
+                FilterEmptyStateView(filter: selectedFilter)
+                    .listRowSeparator(.hidden)
+
+            } else {
+
+                if selectedFilter == .all {
+
+                    let active = invoices.filter { $0.deletedAt == nil }
+                    let deleted = invoices.filter { $0.deletedAt != nil }
+
+                    if !active.isEmpty {
+                        Section("Active Invoices") {
+                            ForEach(active) { invoice in
+                                row(invoice)
+                            }
+                        }
+                    }
+
+                    if !deleted.isEmpty {
+                        Section("Archived Invoices") {
+                            ForEach(deleted) { invoice in
+                                NavigationLink {
+                                    InvoiceDetailView(invoice: invoice)
+                                } label: {
+                                    InvoiceRowView(
+                                        invoice: invoice,
+                                        state: engine.evaluate(invoice: invoice)
+                                    )
+                                    .opacity(0.8)
+                                }
+                            }
+                        }
+                    }
+
+                } else {
+
+                    ForEach(filteredInvoices) { invoice in
+                        row(invoice)
+                    }
+                }
+            }
+        }
+        .listStyle(.insetGrouped)
+    }
+
+    // MARK: - Row Builder
+
+    @ViewBuilder
+    private func row(_ invoice: Invoice) -> some View {
+
+        NavigationLink {
+            InvoiceDetailView(invoice: invoice)
+        } label: {
+            InvoiceRowView(
+                invoice: invoice,
+                state: engine.evaluate(invoice: invoice)
+            )
+        }
+        .swipeActions(edge: .trailing) {
+
+            Button(role: .destructive) {
+                delete(invoice)
+            } label: {
+                Label("Archive Invoice", systemImage: "archivebox")
+            }
+
+            if invoice.paidAt == nil {
+                Button {
+                    markAsPaid(invoice)
+                } label: {
+                    Label("Mark As Paid", systemImage: "checkmark.circle")
+                }
+                .tint(.green)
+            }
+        }
     }
 }
