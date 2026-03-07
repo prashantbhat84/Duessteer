@@ -38,11 +38,11 @@ struct FollowUpPreviewView: View {
                     .font(.title2)
                     .fontWeight(.semibold)
 
-                Text(generatedMessage)
-                    .font(.body)
-                    .padding()
-                    .background(Color(.secondarySystemBackground))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+               Text(generatedMessage)
+                   .font(.body)
+                   .padding()
+                   .background(Color(.secondarySystemBackground))
+                   .clipShape(RoundedRectangle(cornerRadius: 12))
 
                 Spacer()
             }

@@ -11,12 +11,12 @@ struct StatusHeaderView: View {
             Text(invoice.clientName)
                 .font(.headline)
             
-            Text(invoice.formattedAmount)
+            Text(invoice.invoiceNumber)
                 .font(.largeTitle)
                 .bold()
             
             if  invoice.paidAt == nil  && state.daysOverdue > 0 {
-                Text("\(state.daysOverdue) days overdue")
+                Text("\(state.daysOverdue) \(StaticContent.RowView.daysOverDue)")
                     .font(.title3)
                     .bold()
                     .foregroundStyle(urgencyColor)

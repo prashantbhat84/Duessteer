@@ -28,8 +28,8 @@ struct RootView: View {
         NavigationStack{
             switch appState.route {
             case .setup:
-                SetupView()
-//                EscalationDebugView()
+                 SetupView()
+//               EscalationDebugView()
                 
             case .invoices:
                 InvoiceListView()

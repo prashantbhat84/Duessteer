@@ -97,7 +97,20 @@ enum StaticContent {
         
     }
     enum EditInvoice {
-        static let client = "Client"
-        
+        static let client = "Client"        
+    }
+    enum EscalationLadder {
+        static let escalation = "Escalation"
+        static let invoiceNumber = "Invoice #"
+        static let formattedAmount = "formattedAmount"
+        static let daysOverdue = "days overdue"
+        static let friendlyReminder = "Friendly Reminder"
+        static let firmReminder = "Firm Reminder"
+        static let finalNotice = "Final Notice"
+        static let formalDemandLetter = "Formal Demand Letter"
+        static let escalationCompleted = "Escalation Completed"
+        static let allStructuredRemindersSent = "All structured reminders have been sent"
+        static let seekProfessionalAssistance = "Seek Professional Assistance"
+        static let nextSteps = "Next Steps"
     }
 }

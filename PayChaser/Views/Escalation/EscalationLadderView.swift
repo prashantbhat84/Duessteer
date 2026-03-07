@@ -9,14 +9,14 @@ struct EscalationLadderView: View {
                 
                 // MARK: - Header Section
                 VStack(alignment: .center, spacing: 4) {
-                    Text("Escalation")
+                    Text(StaticContent.EscalationLadder.escalation)
                         .font(.system(size: 22, weight: .bold))
                     
-                    Text("Invoice #\(invoice.invoiceNumber) • \(invoice.formattedAmount)")
+                    Text("\(StaticContent.EscalationLadder.invoiceNumber)\(invoice.invoiceNumber) • \(invoice.formattedAmount)")
                         .font(.system(size: 14, weight: .medium))
                         .foregroundColor(.secondary)
                     
-                    Text("45 days overdue")
+                    Text(" 45 \(StaticContent.EscalationLadder.daysOverdue)")
                         .font(.system(size: 14))
                         .foregroundColor(.gray)
                 }
@@ -28,7 +28,7 @@ struct EscalationLadderView: View {
                     
                     // 1. Friendly Stage: Normal weight and soft blue
                     TimelineRow(
-                        title: "Friendly Reminder",
+                        title: StaticContent.EscalationLadder.friendlyReminder,
                         subtitle: "Monitoring started",
                         status: .completed,
                         seriousness: .friendly
@@ -36,7 +36,7 @@ struct EscalationLadderView: View {
 
                     // 2. Firm Stage: Medium weight and slightly darker node
                     TimelineRow(
-                        title: "Firm Reminder",
+                        title: StaticContent.EscalationLadder.firmReminder,
                         subtitle: "Sent on 27th Feb 2026",
                         status: .completed,
                         seriousness: .firm
@@ -44,7 +44,7 @@ struct EscalationLadderView: View {
 
                     // 3. Final Notice Stage: Bold label with specific supporting line
                     TimelineRow(
-                        title: "Final Notice",
+                        title: StaticContent.EscalationLadder.finalNotice,
                         subtitle: "Sent on 1st March 2026",
 //                        customSubtext: "Final reminder before formal demand.",
                         status: .completed,
@@ -60,7 +60,7 @@ struct EscalationLadderView: View {
 
                     // 4. Formal Demand Stage: Firm tone, +1pt size, and extra spacing
                     TimelineRow(
-                        title: "Formal Demand",
+                        title: StaticContent.EscalationLadder.formalDemandLetter,
                         subtitle: "Sent on 5th March 2026",
 //                        customSubtext: "Formal demand prior to external action.",
                         status: .completed,
@@ -83,21 +83,21 @@ struct EscalationLadderView: View {
                 
                 // MARK: - Next Steps / Action Section
                 VStack(spacing: 12) {
-                    Text("Escalation Completed")
+                    Text(StaticContent.EscalationLadder.escalationCompleted)
                         .font(.system(size: 18, weight: .bold))
-                    Text("All structured reminders have been sent")
+                    Text(StaticContent.EscalationLadder.allStructuredRemindersSent)
                         .font(.system(size: 12,weight: .regular))
                         .foregroundColor(.secondary)
                         .padding(.horizontal, 20)
                         .padding(.bottom,5)
-                    Text("Next Steps")
+                    Text(StaticContent.EscalationLadder.nextSteps)
                         .font(.system(size: 16, weight: .bold))
                     
 //                     Restored External Help Button
                     Button(action: {
                         handleProfessionalAssistance()
                     }) {
-                        Text("Seek Professional Assistance")
+                        Text(StaticContent.EscalationLadder.seekProfessionalAssistance)
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
@@ -109,7 +109,7 @@ struct EscalationLadderView: View {
                     Button(action: {
                         markAsPaid()
                     }) {
-                        Text("Mark as Paid")
+                        Text(StaticContent.InvoiceList.markAsPaidButton)
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundColor(.black)
                             .frame(maxWidth: .infinity)
