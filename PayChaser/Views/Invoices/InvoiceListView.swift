@@ -56,7 +56,7 @@ struct InvoiceListView: View {
                 invoiceListContent
             }
         }
-        .navigationTitle("Invoices")
+        .navigationTitle(StaticContent.Navigation.InvoiceTitle)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -109,7 +109,7 @@ struct InvoiceListView: View {
                     let deleted = invoices.filter { $0.deletedAt != nil }
 
                     if !active.isEmpty {
-                        Section("Active Invoices") {
+                        Section(StaticContent.InvoiceList.activeInvoices) {
                             ForEach(active) { invoice in
                                 row(invoice)
                             }
@@ -117,7 +117,7 @@ struct InvoiceListView: View {
                     }
 
                     if !deleted.isEmpty {
-                        Section("Archived Invoices") {
+                        Section(StaticContent.InvoiceList.archivedInvoices) {
                             ForEach(deleted) { invoice in
                                 NavigationLink {
                                     InvoiceDetailView(invoice: invoice)
@@ -161,14 +161,14 @@ struct InvoiceListView: View {
             Button(role: .destructive) {
                 delete(invoice)
             } label: {
-                Label("Archive Invoice", systemImage: "archivebox")
+                Label(StaticContent.InvoiceList.archiveInvoiceButton, systemImage: StaticContent.InvoiceList.archiveInvoiceIcon)
             }
 
             if invoice.paidAt == nil {
                 Button {
                     markAsPaid(invoice)
                 } label: {
-                    Label("Mark As Paid", systemImage: "checkmark.circle")
+                    Label(StaticContent.InvoiceList.markAsPaidButton, systemImage: StaticContent.checkmarkCircleIcon)
                 }
                 .tint(.green)
             }

@@ -27,14 +27,14 @@ struct InvoiceDetailView: View {
     }
     private var escalationButtonTitle: String {
         if recoveryState.currentStage == .awaitingPayment {
-                return "Start Escalation"
+                return StaticContent.InvoiceDetail.startEscalation
             }
 
             if let next = recoveryState.nextRecommendedStage {
-                return "Continue \(next.displayName)"
+                return "\(StaticContent.InvoiceDetail.continueEscalation) \(next.displayName)"
             }
 
-            return "View Escalation"
+            return StaticContent.InvoiceDetail.viewEscalation
     }
     
     // MARK: - Body
@@ -67,7 +67,7 @@ struct InvoiceDetailView: View {
                         } label: {
                             Label(
                                 escalationButtonTitle,
-                                systemImage: "paperplane.fill"
+                                systemImage: StaticContent.InvoiceDetail.escalationButtonTitleIcon
                             )
                         }
                     }
@@ -78,8 +78,8 @@ struct InvoiceDetailView: View {
                             handleExternalAction()
                         } label: {
                             Label(
-                                "Proceed to External Action",
-                                systemImage: "exclamationmark.triangle.fill"
+                                StaticContent.InvoiceDetail.proceedToExternalAction,
+                                systemImage: StaticContent.InvoiceDetail.proceedToExternalActionIcon
                             )
                         }
                     }
@@ -90,8 +90,8 @@ struct InvoiceDetailView: View {
                         EscalationHistoryView(invoice: invoice)
                     } label: {
                         Label(
-                            "Escalation History",
-                            systemImage: "clock.arrow.circlepath"
+                            StaticContent.InvoiceDetail.escalationHistory,
+                            systemImage: StaticContent.InvoiceDetail.escalationHistoryIcon
                         )
                     }
                 }
@@ -102,33 +102,33 @@ struct InvoiceDetailView: View {
             // MARK: Actions
             
             Section {
-                Button("Edit Invoice") {
+                Button(StaticContent.InvoiceDetail.editInvoice) {
                     showEditSheet = true
                 }
 
                 
                 if invoice.paidAt == nil {
-                    Button("Mark as Paid") {
+                    Button(StaticContent.InvoiceList.markAsPaidButton) {
                         markAsPaid()
                     }
                 }
                 
-                Button("Archive Invoice", role: .destructive) {
+                Button(StaticContent.InvoiceList.archiveInvoiceButton, role: .destructive) {
                     showDeleteConfirm = true
                 }
             }
         }
         .listStyle(.insetGrouped)
-        .navigationTitle("Invoice Details for \(invoice.clientName)")
+        .navigationTitle("\(StaticContent.InvoiceDetail.invoiceDetailsTitle) \(invoice.clientName)")
         .navigationBarTitleDisplayMode(.inline)
         
         // Delete Confirmation
         .confirmationDialog(
-            "Are you sure?",
+            StaticContent.InvoiceDetail.areYouSure,
             isPresented: $showDeleteConfirm,
             titleVisibility: .visible
         ) {
-            Button("Archive Invoice", role: .destructive) {
+            Button(StaticContent.InvoiceList.archiveInvoiceButton, role: .destructive) {
                 deleteInvoice()
             }
         }
@@ -174,7 +174,7 @@ private extension InvoiceDetailView {
     }
 
     
-    // MARK: Mail Result
+    // // MARK: Mail Result
     
     func handleMailResult(_ result: MFMailComposeResult) {
         
@@ -185,7 +185,7 @@ private extension InvoiceDetailView {
         completeEscalation()
     }
     
-    // MARK: Escalation Completion
+    // // MARK: Escalation Completion
     
     func completeEscalation() {
         invoice.advanceEscalation()
@@ -193,7 +193,7 @@ private extension InvoiceDetailView {
         try? context.save()
     }
     
-    // MARK: External Action
+    // // MARK: External Action
     
     func handleExternalAction() {
         // Phase 1 placeholder

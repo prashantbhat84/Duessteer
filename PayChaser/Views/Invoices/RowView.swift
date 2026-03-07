@@ -19,7 +19,7 @@ struct InvoiceRowView: View {
                     .font(.headline)
 
                 if invoice.deletedAt != nil {
-                    Text("Archived")
+                    Text(StaticContent.RowView.archived)
                         .font(.caption2)
                         .fontWeight(.medium)
                         .padding(.horizontal, 8)
@@ -36,7 +36,7 @@ struct InvoiceRowView: View {
             }
 
             if state.daysOverdue > 0 && invoice.paidAt == nil {
-                Text("\(state.daysOverdue) days overdue")
+                Text("\(state.daysOverdue) \(StaticContent.RowView.daysOverDue)")
                     .font(.subheadline)
                     .fontWeight(.semibold)
                     .foregroundColor(.red)
@@ -48,7 +48,7 @@ struct InvoiceRowView: View {
 
             if invoice.paidAt != nil {
                 if let next = state.nextRecommendedStage {
-                    Text("Next: \(stageTitle(next))")
+                    Text("\(StaticContent.RowView.next) \(stageTitle(next))")
                         .font(.footnote)
                         .foregroundColor(.blue)
                 }
@@ -59,25 +59,25 @@ struct InvoiceRowView: View {
 
     private var currentStageText: String {
         if invoice.paidAt != nil {
-            return "Stage: Completed"
+            return StaticContent.RowView.stageCompleted
         }
-        return "Stage: \(stageTitle(invoice.escalationStage))"
+        return "\(StaticContent.RowView.stage) \(stageTitle(invoice.escalationStage))"
     }
 
     private func stageTitle(_ stage: EscalationStage) -> String {
         switch stage {
         case .awaitingPayment:
-            return "Awaiting Payment"
+            return StaticContent.RowView.awaitingPayment
         case .friendlyReminder:
-            return "Friendly Reminder Sent"
+            return StaticContent.RowView.friendlyReminder
         case .firmReminder:
-            return "Firm Reminder Sent"
+            return StaticContent.RowView.firmReminder
         case .finalNotice:
-            return "Final Notice Sent"
+            return StaticContent.RowView.finalNotice
         case .formalDemandLetter:
-            return "Formal Demand Issued"
+            return StaticContent.RowView.formalDemandLetter
         case .externalAction:
-            return "External Action Suggested"
+            return StaticContent.RowView.externalAction
         }
     }
 }

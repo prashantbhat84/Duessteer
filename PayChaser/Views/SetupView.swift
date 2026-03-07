@@ -29,7 +29,7 @@ struct SetupView: View {
                             .frame(width: 48, height: 48)
                             .foregroundStyle(.black)
                 
-                Text("FirmStep")
+                Text(StaticContent.title)
                     .font(.title2)
                     .fontWeight(.semibold)
             }
@@ -39,11 +39,11 @@ struct SetupView: View {
             // MARK: - Headline
             
             VStack(spacing: 12) {
-                Text("Take Control of\nOverdue Payments")
+                Text(StaticContent.mainMessage)
                     .font(.system(size: 30, weight: .bold))
                     .multilineTextAlignment(.center)
                            
-                Text("Set up your Sender name for escalation emails ")
+                Text(StaticContent.secondaryMessage)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
               
@@ -52,10 +52,10 @@ struct SetupView: View {
             // MARK: - Input
             
             VStack(spacing: 16) {
-                TextField("Your Name", text: $senderName)
+                TextField(StaticContent.placeHolderContent, text: $senderName)
                     .textFieldStyle(.roundedBorder)
                 
-                Button("Continue") {
+                Button(StaticContent.continueButton) {
                     saveAndProceed()
                 }
                 .buttonStyle(.borderedProminent)

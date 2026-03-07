@@ -35,39 +35,39 @@ struct EditInvoiceView: View {
         NavigationStack {
             Form {
                 
-                Section("Client") {
-                    TextField("Client Name", text: $clientName)
-                    TextField("Client Email", text: $clientEmail)
+                Section(StaticContent.EditInvoice.client) {
+                    TextField(StaticContent.AddInvoice.clientName, text: $clientName)
+                    TextField(StaticContent.AddInvoice.clientEmail, text: $clientEmail)
                         .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 }
                 
-                Section("Invoice Details") {
-                    TextField("Invoice Number", text: $invoiceNumber)
+                Section(StaticContent.AddInvoice.invoiceDetails) {
+                    TextField(StaticContent.AddInvoice.invoiceNumber, text: $invoiceNumber)
                     
-                    TextField("Amount", value: $amount, format: .number)
+                    TextField(StaticContent.AddInvoice.amount, value: $amount, format: .number)
                         .keyboardType(.decimalPad)
                     
                     DatePicker(
-                        "Due Date",
+                        StaticContent.AddInvoice.invoiceDate,
                         selection: $dueDate,
                         displayedComponents: .date
                     )
                 }
             }
-            .navigationTitle("Edit Invoice")
+            .navigationTitle(StaticContent.InvoiceDetail.editInvoice)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") {
+                    Button(StaticContent.AddInvoice.cancelButton) {
                         dismiss()
                     }
                 }
                 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    Button(StaticContent.AddInvoice.saveButton) {
                         saveChanges()
                     }
                     .disabled(!isValid)

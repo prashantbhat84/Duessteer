@@ -32,33 +32,33 @@ struct FilterEmptyStateView: View {
     private var title: String {
         switch filter {
         case .all:
-            return "No invoices found."
+            return StaticContent.FilterEmptyState.all
         case .overdue:
-            return "No overdue invoices."
+            return StaticContent.FilterEmptyState.overdue
         case .paid:
-            return "No paid invoices."
+            return StaticContent.FilterEmptyState.paid
         }
     }
     
     private var message: String {
         switch filter {
         case .all:
-            return "Create an invoice to start tracking payments."
+            return StaticContent.FilterEmptyState.createInvoice
         case .overdue:
-            return "All invoices are currently on track."
+            return StaticContent.FilterEmptyState.allInvoices
         case .paid:
-            return "Paid invoices will appear here."
+            return StaticContent.FilterEmptyState.paidInvoices
         }
     }
     
     private var iconName: String {
         switch filter {
         case .all:
-            return "doc.text"
+            return StaticContent.FilterEmptyState.docText
         case .overdue:
-            return "checkmark.shield"
+            return StaticContent.FilterEmptyState.checkmarkShield
         case .paid:
-            return "checkmark.circle"
+            return StaticContent.checkmarkCircleIcon
         }
     }
 }
