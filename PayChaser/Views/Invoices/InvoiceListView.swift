@@ -10,6 +10,7 @@ struct InvoiceListView: View {
 
     @State private var showingAddInvoice = false
     @State private var selectedFilter: InvoiceFilter = .all
+    @State private var showSettings = false
 
     @Environment(\.modelContext) private var context
 
@@ -29,7 +30,7 @@ struct InvoiceListView: View {
         switch selectedFilter {
 
         case .all:
-            return invoices
+            return invoices.filter { $0.paidAt == nil }
 
         case .overdue:
             return invoices.filter {
@@ -58,16 +59,27 @@ struct InvoiceListView: View {
         }
         .navigationTitle(StaticContent.Navigation.InvoiceTitle)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+
+                Button {
+                    showSettings = true
+                } label: {
+                    Image(systemName: "gearshape")
+                }
+
                 Button {
                     showingAddInvoice = true
                 } label: {
-                    Image(systemName: "plus")
+                    Image(systemName: "plus.circle.fill")
+                        
                 }
             }
         }
         .sheet(isPresented: $showingAddInvoice) {
             AddInvoiceView()
+        }
+        .sheet(isPresented: $showSettings) {
+            SettingsView()
         }
     }
 
@@ -79,7 +91,7 @@ struct InvoiceListView: View {
     }
 
     private func markAsPaid(_ invoice: Invoice) {
-        invoice.paidAt = Date()
+        invoice.markAsPaid()
         try? context.save()
     }
 
@@ -105,7 +117,7 @@ struct InvoiceListView: View {
 
                 if selectedFilter == .all {
 
-                    let active = invoices.filter { $0.deletedAt == nil }
+                    let active = invoices.filter { $0.deletedAt == nil && $0.paidAt == nil }
                     let deleted = invoices.filter { $0.deletedAt != nil }
 
                     if !active.isEmpty {
@@ -120,7 +132,7 @@ struct InvoiceListView: View {
                         Section(StaticContent.InvoiceList.archivedInvoices) {
                             ForEach(deleted) { invoice in
                                 NavigationLink {
-                                    InvoiceDetailView(invoice: invoice)
+                                    InvoiceDetailView(invoice: invoice, viewModel:  EscalationViewModel(invoice: invoice))
                                 } label: {
                                     InvoiceRowView(
                                         invoice: invoice,
@@ -149,7 +161,7 @@ struct InvoiceListView: View {
     private func row(_ invoice: Invoice) -> some View {
 
         NavigationLink {
-            InvoiceDetailView(invoice: invoice)
+            InvoiceDetailView(invoice: invoice, viewModel:  EscalationViewModel(invoice: invoice))
         } label: {
             InvoiceRowView(
                 invoice: invoice,

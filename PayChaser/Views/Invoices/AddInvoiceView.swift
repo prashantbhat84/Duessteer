@@ -66,9 +66,12 @@ struct AddInvoiceView: View {
                         Text(currencySymbol)
                             .foregroundStyle(.secondary)
                         
-                        TextField(StaticContent.AddInvoice.amount, value: $amount, format: .number)
+                        TextField(StaticContent.AddInvoice.amount,
+                                  value: $amount,
+                                  format: .number.precision(.fractionLength(0...2))) // Limits to 2 decimal places
                             .keyboardType(.decimalPad)
                             .font(.system(size: 18, weight: .semibold))
+                        
                     }
                     
                     DatePicker(StaticContent.AddInvoice.invoiceDate,
@@ -123,7 +126,7 @@ struct AddInvoiceView: View {
         )
         
         modelContext.insert(invoice)
-        try? modelContext.save()        
+        invoice.addCreatedEvent()
         dismiss()
     }
 }

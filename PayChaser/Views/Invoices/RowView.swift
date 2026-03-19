@@ -35,20 +35,22 @@ struct InvoiceRowView: View {
                     .font(.headline)
             }
 
-            if state.daysOverdue > 0 && invoice.paidAt == nil {
-                Text("\(state.daysOverdue) \(StaticContent.RowView.daysOverDue)")
+            if state.daysOverdue > 0 && invoice.paidAt == nil  {
+                Text("\(state.daysOverdue) day\(state.daysOverdue == 1 ? "" : "s") overdue")
                     .font(.subheadline)
                     .fontWeight(.semibold)
-                    .foregroundColor(.red)
+                    .foregroundColor(invoice.deletedAt == nil ? .red : .secondary)
             }
-
-            Text(currentStageText)
-                .font(.footnote)
-                .foregroundColor(.secondary)
+            if invoice.deletedAt == nil {
+                Text(currentStageText)
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+            }
+            
 
             if invoice.paidAt != nil {
                 if let next = state.nextRecommendedStage {
-                    Text("\(StaticContent.RowView.next) \(stageTitle(next))")
+                    Text("\(StaticContent.RowView.next) \(StaticContent.InvoiceList.invoiceMarkedComplete)")
                         .font(.footnote)
                         .foregroundColor(.blue)
                 }
@@ -57,9 +59,10 @@ struct InvoiceRowView: View {
         .padding(.vertical, 4)
     }
 
+
     private var currentStageText: String {
         if invoice.paidAt != nil {
-            return StaticContent.RowView.stageCompleted
+            return StaticContent.InvoiceList.invoiceMarkedComplete
         }
         return "\(StaticContent.RowView.stage) \(stageTitle(invoice.escalationStage))"
     }
@@ -81,3 +84,4 @@ struct InvoiceRowView: View {
         }
     }
 }
+    

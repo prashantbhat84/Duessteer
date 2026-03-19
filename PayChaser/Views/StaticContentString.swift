@@ -55,6 +55,8 @@ enum StaticContent {
         static let archiveInvoiceButton = "Archive Invoice"
         static let markAsPaidButton = "Mark as Paid"
         static let archiveInvoiceIcon = "archivebox"
+        static let invoiceMarkedComplete = "Paid"
+        static let invoiceArchived = "Stopped pursuing"
     }
     // individual row component
     enum RowView {
@@ -63,9 +65,9 @@ enum StaticContent {
         static let next = "Next: "
         static let stageCompleted = "Stage: Completed"
         static let stage = "Stage: "
-        static let awaitingPayment = "Awaiting Payment"
-        static let friendlyReminder = "Friendly Reminder Sent"
-        static let firmReminder = "Firm Reminder Sent"
+        static let awaitingPayment = "No reminders sent"
+        static let friendlyReminder = "Reminder 1 sent"
+        static let firmReminder = "Reminder 2 sent"
         static let finalNotice = "Final Notice Sent"
         static let formalDemandLetter = "Formal Demand Issued"
         static let externalAction = "External Action Suggested"
@@ -87,13 +89,14 @@ enum StaticContent {
         static let continueEscalation = "Continue "
         static let viewEscalation = "View Escalation"
         static let escalationButtonTitleIcon = "paperplane.fill"
-        static let proceedToExternalAction = "Proceed to External Action"
+        static let proceedToExternalAction = "Escalate beyond Formal Demand"
         static let proceedToExternalActionIcon = "exclamationmark.triangle.fill"
         static let escalationHistory = "Escalation History"
         static let escalationHistoryIcon = "clock.arrow.circlepath"
         static let editInvoice = "Edit Invoice"
-        static let invoiceDetailsTitle = "Invoice Details for "
+        static let invoiceDetailsTitle = "Invoice"
         static let areYouSure = "Are you sure?"
+        static let invoiceNumber = "Invoice #"
         
     }
     enum EditInvoice {
@@ -112,5 +115,7 @@ enum StaticContent {
         static let allStructuredRemindersSent = "All structured reminders have been sent"
         static let seekProfessionalAssistance = "Seek Professional Assistance"
         static let nextSteps = "Next Steps"
+        static let sendFriendlyReminder = "Send Friendly Reminder"
+        static let sendFirmReminder = "Send Firm Reminder"
     }
 }

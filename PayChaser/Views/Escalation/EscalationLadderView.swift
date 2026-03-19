@@ -1,8 +1,18 @@
 import SwiftUI
+import SwiftData
 
 struct EscalationLadderView: View {
     let invoice: Invoice
+    @State private var viewModel: EscalationViewModel
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
     
+
+    init(invoice: Invoice) {
+        self.invoice = invoice
+        _viewModel = State(initialValue: EscalationViewModel(invoice: invoice))
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
@@ -12,68 +22,73 @@ struct EscalationLadderView: View {
                     Text(StaticContent.EscalationLadder.escalation)
                         .font(.system(size: 22, weight: .bold))
                     
-                    Text("\(StaticContent.EscalationLadder.invoiceNumber)\(invoice.invoiceNumber) • \(invoice.formattedAmount)")
+                    Text("\(StaticContent.EscalationLadder.invoiceNumber)\(viewModel.invoice.invoiceNumber) • \(viewModel.invoice.formattedAmount)")
                         .font(.system(size: 14, weight: .medium))
                         .foregroundColor(.secondary)
                     
-                    Text(" 45 \(StaticContent.EscalationLadder.daysOverdue)")
+                    // Uses real-time calculation from the engine
+                    Text("\(viewModel.recoveryState?.daysOverdue ?? 0) \(StaticContent.EscalationLadder.daysOverdue)")
                         .font(.system(size: 14))
                         .foregroundColor(.gray)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.top, 10)
-
+                
                 // MARK: - Timeline Section
                 VStack(alignment: .leading, spacing: 0) {
                     
-                    // 1. Friendly Stage: Normal weight and soft blue
                     TimelineRow(
                         title: StaticContent.EscalationLadder.friendlyReminder,
-                        subtitle: "Monitoring started",
-                        status: .completed,
-                        seriousness: .friendly
-                    )
+                        subtitle: rowSubtitle(for: .friendlyReminder),
+                        status: rowStatus(for: .friendlyReminder),
+                        seriousness: .friendly,
+                        buttonTitle: viewModel.recoveryState?.nextRecommendedStage == .friendlyReminder ? StaticContent.EscalationLadder.sendFriendlyReminder : nil,
+                        isButtonEnabled: viewModel.recoveryState?.nextRecommendedStage == .friendlyReminder,
+                        buttonAction: {
+                            handleEscalationButton()
+                        }
 
-                    // 2. Firm Stage: Medium weight and slightly darker node
+                    )
+                    
                     TimelineRow(
                         title: StaticContent.EscalationLadder.firmReminder,
-                        subtitle: "Sent on 27th Feb 2026",
-                        status: .completed,
-                        seriousness: .firm
+                        subtitle: rowSubtitle(for: .firmReminder),
+                        status: rowStatus(for: .firmReminder),
+                        seriousness: .firm,
+                        buttonTitle: viewModel.recoveryState?.nextRecommendedStage == .firmReminder ? StaticContent.EscalationLadder.sendFirmReminder : nil,
+                        isButtonEnabled: viewModel.recoveryState?.nextRecommendedStage == .firmReminder,
+                        buttonAction: {
+                            handleEscalationButton()
+                        }
                     )
-
-                    // 3. Final Notice Stage: Bold label with specific supporting line
+                    
                     TimelineRow(
                         title: StaticContent.EscalationLadder.finalNotice,
-                        subtitle: "Sent on 1st March 2026",
-//                        customSubtext: "Final reminder before formal demand.",
-                        status: .completed,
+                        subtitle: rowSubtitle(for: .finalNotice),
+                        status: rowStatus(for: .finalNotice),
                         seriousness: .finalNotice,
-                        buttonTitle: "Send Final Notice",
-                        isButtonEnabled: true,
-//                        buttonAction: {
-//                            handleEscalationButton()
-//                        },
-//                        fontSize: 15,
+                        buttonTitle: viewModel.recoveryState?.nextRecommendedStage == .finalNotice ? StaticContent.EscalationLadder.finalNotice : nil,
+                        isButtonEnabled: viewModel.recoveryState?.nextRecommendedStage == .finalNotice,
+                        buttonAction: {
+                            handleEscalationButton()
+                        }
                         
                     )
-
-                    // 4. Formal Demand Stage: Firm tone, +1pt size, and extra spacing
+                    
                     TimelineRow(
                         title: StaticContent.EscalationLadder.formalDemandLetter,
-                        subtitle: "Sent on 5th March 2026",
-//                        customSubtext: "Formal demand prior to external action.",
-                        status: .completed,
+                        subtitle: rowSubtitle(for: .formalDemandLetter),
+                        status: rowStatus(for: .formalDemandLetter),
                         seriousness: .formalDemand,
                         isLast: true,
-                        buttonTitle: "Send Formal Demand",
+                        buttonTitle: viewModel.recoveryState?.nextRecommendedStage == .formalDemandLetter ? StaticContent.EscalationLadder.formalDemandLetter : nil,
                         
-                                                buttonAction: {
-                                                    handleEscalationButton()
-                                                },
-                                                fontSize: 15,
+                        isButtonEnabled: viewModel.recoveryState?.nextRecommendedStage == .formalDemandLetter,
+                        buttonAction: {
+                            handleEscalationButton()
+                        }
                         
-//                        extraTopSpacing: // 🔹 Increased spacing before node
+                        
                     )
                 }
                 .padding(.vertical, 10)
@@ -81,34 +96,18 @@ struct EscalationLadderView: View {
                 Divider()
                     .padding(.vertical, 10)
                 
-                // MARK: - Next Steps / Action Section
+                // MARK: - Dynamic Action Section
                 VStack(spacing: 12) {
-                    Text(StaticContent.EscalationLadder.escalationCompleted)
-                        .font(.system(size: 18, weight: .bold))
-                    Text(StaticContent.EscalationLadder.allStructuredRemindersSent)
-                        .font(.system(size: 12,weight: .regular))
-                        .foregroundColor(.secondary)
-                        .padding(.horizontal, 20)
-                        .padding(.bottom,5)
-                    Text(StaticContent.EscalationLadder.nextSteps)
-                        .font(.system(size: 16, weight: .bold))
-                    
-//                     Restored External Help Button
-                    Button(action: {
-                        handleProfessionalAssistance()
-                    }) {
-                        Text(StaticContent.EscalationLadder.seekProfessionalAssistance)
-                            .font(.system(size: 15, weight: .semibold))
-                            .foregroundColor(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(Color(red: 25/255, green: 43/255, blue: 76/255))
-                            .cornerRadius(8)
+                    if viewModel.recoveryState?.escalationExhausted == true {
+                        // All steps finished
+                        exhaustedActionView
+                    } else {
+                        // Steps still available or waiting
+                        standardActionView
                     }
                     
-                    Button(action: {
-                        markAsPaid()
-                    }) {
+                    // Always show Mark as Paid
+                    Button(action: { markAsPaid() }) {
                         Text(StaticContent.InvoiceList.markAsPaidButton)
                             .font(.system(size: 15, weight: .semibold))
                             .foregroundColor(.black)
@@ -129,19 +128,122 @@ struct EscalationLadderView: View {
         }
         .background(Color(uiColor: .systemGroupedBackground))
         .navigationBarTitleDisplayMode(.inline)
+       
     }
 
-    // MARK: - Private Functions
+    // MARK: - Action View Variants
     
-    private func handleEscalationButton() {
-        print("Escalation Action Triggered")
+
+    private var standardActionView: some View {
+        VStack(spacing: 8) {
+
+            Text(viewModel.recoveryState?.recommendationReason ?? "")
+                .font(.system(size: 13))
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal)
+
+            if viewModel.recoveryState?.externalActionAvailable == true {
+                Button(action: { handleProfessionalAssistance() }) {
+                    Text("Take External Action")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color(red: 25/255, green: 43/255, blue: 76/255))
+                        .cornerRadius(8)
+                }
+            }
+        }
     }
     
+    private var exhaustedActionView: some View {
+        VStack(spacing: 12) {
+            Text(StaticContent.EscalationLadder.escalationCompleted)
+                .font(.system(size: 18, weight: .bold))
+            Text(viewModel.recoveryState?.recommendationReason ?? "")
+                .font(.system(size: 12))
+                .foregroundColor(.secondary)
+                .padding(.bottom, 5)
+            
+            Button(action: { handleProfessionalAssistance() }) {
+                Text(StaticContent.EscalationLadder.seekProfessionalAssistance)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color(red: 25/255, green: 43/255, blue: 76/255))
+                    .cornerRadius(8)
+            }
+        }
+    }
+
+    // MARK: - Logic Helpers
+    
+    private var dynamicButtonTitle: String {
+//        if viewModel.recoveryState?.status == .waiting {
+//            return "Escalation Unavailable"
+//        }
+//        if let next = viewModel.recoveryState?.nextRecommendedStage {
+//            return "Send \(next.displayName)"
+//        }
+//        return "Start Escalation"
+      
+        if let state = viewModel.recoveryState {
+
+            // 🔥 KEY FIX
+            if state.externalActionAvailable {
+                return "View External Action"
+            }
+
+            if state.status == .waiting {
+                return "Awaiting Response"
+            }
+
+            if let next = state.nextRecommendedStage {
+                return "Send \(next.displayName)"
+            }
+        }
+
+        return "Start Escalation"
+    }
+
+    private func rowStatus(for stage: EscalationStage) -> StepStatus {
+       
+        // If the invoice has already passed this stage
+        if viewModel.invoice.escalationStageRaw >= stage.rawValue {
+            return .completed
+        }
+        // If the engine recommends this stage next
+        else if viewModel.recoveryState?.nextRecommendedStage == stage {
+            return .active
+        }
+        return .pending
+    }
+    
+    private func rowSubtitle(for stage: EscalationStage) -> String {
+        if viewModel.invoice.escalationStageRaw >= stage.rawValue {
+            return "Action Sent"
+        }
+        if viewModel.recoveryState?.nextRecommendedStage == stage {
+            return "Recommendation: Send now"
+        }
+        return "Pending"
+    }
+
+    // MARK: - Actions
+    private func handleEscalationButton() {
+        viewModel.performEscalation(context: context){
+            dismiss()
+        }
+    }
+
     private func handleProfessionalAssistance() {
         print("Redirecting to Professional Assistance")
     }
-    
+
     private func markAsPaid() {
-        print("Invoice marked as paid")
+        invoice.markAsPaid()
+        try? context.save()
     }
 }

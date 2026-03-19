@@ -1,6 +1,6 @@
 import Foundation
 struct RecoveryState: Identifiable {
-    let id = UUID()
+    let id :UUID
     let currentStage: EscalationStage
     let nextRecommendedStage: EscalationStage?
     let daysOverdue: Int

@@ -17,6 +17,10 @@ final class Invoice {
     var lastEscalationSentAt: Date?
     var formalDemandDeadline: Date?
     var deletedAt: Date?
+    var formalDemandSentAt: Date?
+    
+    @Relationship(deleteRule: .cascade)
+    var escalationEvents: [EscalationEvent] = []
 
     var escalationStage: EscalationStage {
         get { EscalationStage(rawValue: escalationStageRaw) ?? .awaitingPayment }
@@ -36,22 +40,88 @@ final class Invoice {
         self.escalationStageRaw = EscalationStage.awaitingPayment.rawValue
     }
 
-    func advanceEscalation(to next: EscalationStage, now: Date = Date()) {
-        // Ensure we are actually advancing (Rule 9 & 10)
+
+    func advanceEscalation(
+        to next: EscalationStage,
+        messagePreview: String,
+        now: Date = Date()
+    ) {
         guard next.rawValue == self.escalationStage.rawValue + 1 else { return }
-        
+
         self.escalationStage = next
         self.lastEscalationSentAt = now
 
-        // If we just entered formal demand, set the legal deadline (Rule 13)
+        // ✅ CREATE EVENT
+        let event = EscalationEvent(
+            type:.escalation,
+            stage: next,
+            sentAt: now,
+            messagePreview: messagePreview,
+            status: "Sent",
+            invoice: self
+        )
+
+        self.escalationEvents.append(event)
+
+        // Formal demand logic
         if next == .formalDemandLetter {
-            self.formalDemandDeadline = Calendar.current.date(byAdding: .day, value: 7, to: now)
+            self.formalDemandSentAt = now
+            
+            self.formalDemandDeadline = Calendar.current.date(
+                byAdding: .day,
+                value: 7,
+                to: now
+            )
         }
     }
+//    func softDelete() {
+//           guard deletedAt == nil else { return }
+//           deletedAt = Date()
+//       }
     func softDelete() {
-           guard deletedAt == nil else { return }
-           deletedAt = Date()
-       }
+        guard deletedAt == nil else { return }
+        deletedAt = Date()
+        
+        let event = EscalationEvent(
+            
+            type:.archived,
+            messagePreview: "Invoice archived"
+        
+        )
+        
+        event.invoice = self
+        self.escalationEvents.append(event)
+    }
+    func markAsPaid(){
+        guard paidAt == nil else { return }
+       paidAt = Date()
+            let event = EscalationEvent(
+                type:.paid,
+                messagePreview: "Invoice marked as paid"
+            )
+            event.invoice = self
+        self.escalationEvents.append(event)
+        
+    }
+    func  addCreatedEvent(){
+        let event = EscalationEvent(
+            type:.created,
+            sentAt: createdAt,
+            messagePreview: "Invoice created for \(clientName) with amount \(formattedAmount)"
+        )
+        event.invoice = self
+        self.escalationEvents.append(event)
+        
+    }
+    func addEditedEvent(){
+        let event = EscalationEvent(
+            type:.edited,
+            sentAt: Date(),
+            messagePreview: "Invoice edited"
+        )
+        event.invoice = self
+        self.escalationEvents.append(event)
+    }
     var formattedAmount: String {
           amount.formatted(
               .currency(code: currency.uppercased())
@@ -60,3 +130,5 @@ final class Invoice {
       }
   
 }
+
+

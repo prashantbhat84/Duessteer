@@ -1,0 +1,66 @@
+//
+//  EscalationEvent.swift
+//  PayChaser
+//
+//  Created by Prashant Bhat on 19/03/26.
+//
+
+import Foundation
+import SwiftData
+enum EscalationEventType: String, Codable {
+    case escalation
+    case paid
+    case archived
+    case created
+    case edited
+}
+
+@Model
+final class EscalationEvent {
+    
+    var id: UUID
+    
+    // NEW
+    var typeRaw: String
+    
+    // EXISTING (keep it optional now)
+    var stageRaw: Int?
+  
+    
+    var sentAt: Date
+    var messagePreview: String?
+    var status: String
+    
+    @Relationship(inverse: \Invoice.escalationEvents)
+    var invoice: Invoice?
+
+    // MARK: - Computed
+    
+    var type: EscalationEventType {
+        EscalationEventType(rawValue: typeRaw) ?? .escalation
+    }
+
+    var stage: EscalationStage? {
+        guard let stageRaw else { return nil }
+        return EscalationStage(rawValue: stageRaw)
+    }
+
+    // MARK: - Init
+    
+    init(
+        type: EscalationEventType,
+        stage: EscalationStage? = nil,
+        sentAt: Date = Date(),
+        messagePreview: String? = nil,
+        status: String = "Sent",
+        invoice: Invoice? = nil
+    ) {
+        self.id = UUID()
+        self.typeRaw = type.rawValue
+        self.stageRaw = stage?.rawValue
+        self.sentAt = sentAt
+        self.messagePreview = messagePreview
+        self.status = status
+        self.invoice = invoice
+    }
+}

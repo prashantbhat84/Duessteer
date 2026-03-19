@@ -167,17 +167,17 @@ struct EscalationDebugView: View {
 
     private func evaluate() {
 
-        let invoice = Invoice.makeTestInvoice(
-            stage: stage,
-            daysFromDueDate: daysFromDue,
-            gracePeriodDays: grace,
-            paid: paid,
-            lastEscalationDaysAgo: lastEscDays >= 0 ? lastEscDays : nil,
-            formalDeadlineDaysFromNow: includeDeadline ? deadlineOffset : nil
-        )
-
-        result = engine.evaluate(invoice: invoice)
-        print(result)
+//        let invoice = Invoice.makeTestInvoice(
+//            stage: stage,
+//            daysFromDueDate: daysFromDue,
+//            gracePeriodDays: grace,
+//            paid: paid,
+//            lastEscalationDaysAgo: lastEscDays >= 0 ? lastEscDays : nil,
+//            formalDeadlineDaysFromNow: includeDeadline ? deadlineOffset : nil
+//        )
+//
+//        result = engine.evaluate(invoice: invoice)
+        print("result")
     }
 }
 
