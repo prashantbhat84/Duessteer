@@ -13,6 +13,8 @@ enum EscalationEventType: String, Codable {
     case archived
     case created
     case edited
+    case paused
+    case resumed
 }
 
 @Model
@@ -52,7 +54,7 @@ final class EscalationEvent {
         stage: EscalationStage? = nil,
         sentAt: Date = Date(),
         messagePreview: String? = nil,
-        status: String = "Sent",
+        status: String = StaticContent.EscalationEvent.sent,
         invoice: Invoice? = nil
     ) {
         self.id = UUID()

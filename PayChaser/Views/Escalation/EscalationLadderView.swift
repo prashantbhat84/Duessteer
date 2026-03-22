@@ -181,17 +181,9 @@ struct EscalationLadderView: View {
     // MARK: - Logic Helpers
     
     private var dynamicButtonTitle: String {
-//        if viewModel.recoveryState?.status == .waiting {
-//            return "Escalation Unavailable"
-//        }
-//        if let next = viewModel.recoveryState?.nextRecommendedStage {
-//            return "Send \(next.displayName)"
-//        }
-//        return "Start Escalation"
       
         if let state = viewModel.recoveryState {
 
-            // 🔥 KEY FIX
             if state.externalActionAvailable {
                 return "View External Action"
             }

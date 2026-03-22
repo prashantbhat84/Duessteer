@@ -27,17 +27,17 @@ enum EscalationStage: Int, Codable, CaseIterable {
     var displayName: String {
         switch self {
         case .awaitingPayment:
-            return "Awaiting Payment"
+            return StaticContent.EscalationStage.awaitingPayment
         case .friendlyReminder:
-            return "Friendly Reminder"
+            return  StaticContent.EscalationLadder.friendlyReminder
         case .firmReminder:
-            return "Firm Reminder"
+            return StaticContent.EscalationLadder.firmReminder
         case .finalNotice:
-            return "Final Notice"
+            return  StaticContent.EscalationLadder.finalNotice
         case .formalDemandLetter:
-            return "Formal Demand Letter"
+            return StaticContent.EscalationStage.formalDemandLetter
         case .externalAction:
-            return "External Action"
+            return StaticContent.EscalationStage.externalAction
         
         }
     }

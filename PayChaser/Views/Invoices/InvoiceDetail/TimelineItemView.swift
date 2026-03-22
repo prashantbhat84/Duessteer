@@ -10,36 +10,6 @@ struct TimelineItemView: View {
     
     let event: EscalationEvent
     let isLatest:Bool
-
-//    var body: some View {
-//        VStack(alignment: .leading, spacing: 8) {
-//            
-//            HStack {
-//                Text(title(for: event)) // 👈 HERE
-//                    .font(.headline)
-//                
-//                Spacer()
-//                
-//                if event.type == .escalation {
-//                    Text(statusText(for: event))
-//                        .font(.caption)
-//                        .foregroundColor(.green)
-//                }
-//            }
-//            
-//            Text(event.sentAt.formatted(date: .abbreviated, time: .shortened))
-//                .font(.caption)
-//                .foregroundStyle(.secondary)
-//            
-////            if let preview = event.messagePreview {
-////                Text(preview)
-////                    .lineLimit(3)
-////            }
-//        }
-//        .padding()
-////        .background(Color(.systemGray6))
-////        .cornerRadius(12)
-//    }
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             
@@ -87,6 +57,10 @@ struct TimelineItemView: View {
             return "Invoice Created"
         case .edited:
             return "Invoice Edited"
+        case .paused:
+            return "Escalation Paused"
+        case .resumed:
+            return "Escalation Resumed"
         }
         
         
@@ -103,6 +77,10 @@ struct TimelineItemView: View {
              return "Created"
         case .edited:
             return "Edited"
+        case .paused:
+            return "Paused"
+        case .resumed:
+            return "Resumed"
         }
     }
 }

@@ -14,13 +14,14 @@ struct InvoiceDetailView: View {
     @Query private var settings: [AppSettings]
     
     @State private var showDeleteConfirm = false
+    @State private var showPauseConfirm = false
     @State private var showMailComposer = false
     @State private var pendingEscalation: EscalationStage?
     @State private var showEditSheet = false
     
-
+    
     let timer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
-
+    
     // Use the engine directly to ensure consistency with the List view
     private var recoveryState: RecoveryState? {
         viewModel.recoveryState
@@ -38,120 +39,154 @@ struct InvoiceDetailView: View {
         }
         return StaticContent.InvoiceDetail.viewEscalation
     }
-
+    
     var body: some View {
-        List {
-            Section {
-                if let recoveryState {
-                    StatusHeaderView(invoice: invoice, state: recoveryState)
+        ZStack{
+            List {
+                Section {
+                    if let recoveryState {
+                        StatusHeaderView(invoice: invoice, state: recoveryState)
+                    }
                 }
-            }
-            
-            Section {
-                if invoice.paidAt == nil, invoice.deletedAt == nil {
-                    if let recoveryState,!recoveryState.externalActionAvailable {
-                        NavigationLink{
-                            EscalationLadderView(invoice: invoice)
-                    } label: {
-                            HStack {
-                                Label(escalationButtonTitle, systemImage: StaticContent.InvoiceDetail.escalationButtonTitleIcon)
-                                Spacer()
-                                if !recoveryState.canEscalate {
-                                    Image(systemName: "clock").foregroundColor(.secondary).font(.caption)
+                
+                Section {
+                    if invoice.paidAt == nil, invoice.deletedAt == nil {
+                        if let recoveryState,!recoveryState.externalActionAvailable {
+                            NavigationLink{
+                                EscalationLadderView(invoice: invoice)
+                            } label: {
+                                HStack {
+                                    Label(escalationButtonTitle, systemImage: StaticContent.InvoiceDetail.escalationButtonTitleIcon)
+                                    Spacer()
+                                    if !recoveryState.canEscalate {
+                                        Image(systemName: "clock").foregroundColor(.secondary).font(.caption)
+                                    }
                                 }
                             }
+                            .disabled({
+                                guard let state = self.recoveryState else { return true }
+                                return !state.canEscalate && state.currentStage != .awaitingPayment
+                            }())
                         }
-                        .disabled({
-                            guard let state = self.recoveryState else { return true }
-                            return !state.canEscalate && state.currentStage != .awaitingPayment
-                        }())
+                        
+                        if let recoveryState, recoveryState.externalActionAvailable {
+                            Button { handleExternalAction() } label: {
+                                Label(StaticContent.InvoiceDetail.proceedToExternalAction, systemImage: StaticContent.InvoiceDetail.proceedToExternalActionIcon)
+                                    .foregroundColor(.orange)
+                            }
+                        }
+                        
+                        
+                    }
+                    NavigationLink {
+                        EscalationHistoryView(invoice: invoice)
+                    } label: {
+                        Label(StaticContent.InvoiceDetail.escalationHistory, systemImage: StaticContent.InvoiceDetail.escalationHistoryIcon)
+                    }
+                }
+                Section{
+                    // pause escalation.
+                    Button {
+                        showPauseConfirm = true
+                    } label: {
+                        Label(StaticContent.InvoiceDetail.pauseEscalationButtonTitle, systemImage: "pause.circle.fill")
+                            .foregroundColor(.blue)
                     }
                     
-                    if let recoveryState, recoveryState.externalActionAvailable {
-                        Button { handleExternalAction() } label: {
-                            Label(StaticContent.InvoiceDetail.proceedToExternalAction, systemImage: StaticContent.InvoiceDetail.proceedToExternalActionIcon)
-                                .foregroundColor(.orange)
-                        }
-                    }
-
-                 
                 }
-                NavigationLink {
-                    EscalationHistoryView(invoice: invoice)
-                } label: {
-                    Label(StaticContent.InvoiceDetail.escalationHistory, systemImage: StaticContent.InvoiceDetail.escalationHistoryIcon)
+                
+                Section {
+                    if invoice.paidAt == nil && invoice.deletedAt == nil {
+                        if let recoveryState,!recoveryState.externalActionAvailable {
+                            Button(StaticContent.InvoiceDetail.editInvoice) { showEditSheet = true }
+                        }
+                        
+                        Button(StaticContent.InvoiceList.markAsPaidButton) { markAsPaid() }
+                        
+                        Button(StaticContent.InvoiceList.archiveInvoiceButton, role: .destructive) { showDeleteConfirm = true }
+                    }
                 }
             }
+            .listStyle(.insetGrouped)
+            .navigationTitle("\(StaticContent.InvoiceDetail.invoiceNumber) \(invoice.invoiceNumber)")
+            .disabled(showPauseConfirm) // Prevents clicking the list while dialog is open
+            .blur(radius: showPauseConfirm ? 3 : 0) // Aesthetic touch
             
-            Section {
-                if invoice.paidAt == nil && invoice.deletedAt == nil {
-                    if let recoveryState,!recoveryState.externalActionAvailable {
-                        Button(StaticContent.InvoiceDetail.editInvoice) { showEditSheet = true }
+            .onAppear {
+                viewModel.refreshState()
+            }
+            .onReceive(timer) { _ in
+                viewModel.refreshState()
+            }
+            .confirmationDialog(StaticContent.InvoiceDetail.areYouSure, isPresented: $showDeleteConfirm, titleVisibility: .visible) {
+                Button(StaticContent.InvoiceList.archiveInvoiceButton, role: .destructive) { deleteInvoice() }
+            }
+            .sheet(isPresented: $showMailComposer) {
+                if let stage = pendingEscalation {
+                    MailComposerView(recipient: invoice.clientEmail, subject: emailSubject(for: stage), body: emailBody(for: stage)) { result in
+                        //                    handleMailResult(result)
                     }
-                    
-                    Button(StaticContent.InvoiceList.markAsPaidButton) { markAsPaid() }
-                    
-                    Button(StaticContent.InvoiceList.archiveInvoiceButton, role: .destructive) { showDeleteConfirm = true }
                 }
             }
-        }
-        .listStyle(.insetGrouped)
-        .navigationTitle("\(StaticContent.InvoiceDetail.invoiceNumber) \(invoice.invoiceNumber)")
-        .onAppear {
-            viewModel.refreshState()
-        }
-        .onReceive(timer) { _ in
-            viewModel.refreshState()
-        }
-        .confirmationDialog(StaticContent.InvoiceDetail.areYouSure, isPresented: $showDeleteConfirm, titleVisibility: .visible) {
-            Button(StaticContent.InvoiceList.archiveInvoiceButton, role: .destructive) { deleteInvoice() }
-        }
-        .sheet(isPresented: $showMailComposer) {
-            if let stage = pendingEscalation {
-                MailComposerView(recipient: invoice.clientEmail, subject: emailSubject(for: stage), body: emailBody(for: stage)) { result in
-//                    handleMailResult(result)
-                }
+            .sheet(isPresented: $showEditSheet) {
+                EditInvoiceView(invoice: invoice)
             }
-        }
-        .sheet(isPresented: $showEditSheet) {
-            EditInvoiceView(invoice: invoice)
-        }
-    }
+            if showPauseConfirm {
+                           // Dimmed background
+                           Color.black.opacity(0.35)
+                               .ignoresSafeArea()
+                               .onTapGesture {
+                                   withAnimation { showPauseConfirm = false }
+                               }
 
-    // MARK: - Missing Helper Methods (Fixed Scope)
+                           // Centered Dialog
+                           VStack(spacing: 20) {
+                               PauseEscalationView(isPresented: $showPauseConfirm, invoice: invoice)
+                           }
+                           .padding(25)
+                           .zIndex(1) // Ensures it sits above the background
+                       }
+           
+        }
+            
+        }
+        
+        
+        // MARK: - Missing Helper Methods (Fixed Scope)
+        
+        func handleExternalAction() {
+            // Logic for handing off to collections
+        }
+        
+        func markAsPaid() {
+            invoice.markAsPaid()
+            try? context.save()
+            dismiss()
+        }
+        
+        func deleteInvoice() {
+            invoice.softDelete()
+            try? context.save()
+            dismiss()
+        }
+        
+        //    func handleMailResult(_ result: MFMailComposeResult) {
+        //        if result == .sent {
+        //            if let recoveryState, let next = recoveryState.nextRecommendedStage {
+        //                invoice.advanceEscalation(to: next)
+        //                try? context.save()
+        //            }
+        //        }
+        //    }
+        
+        func emailSubject(for stage: EscalationStage) -> String {
+            "Reminder: Invoice \(invoice.invoiceNumber)"
+        }
+        
+        func emailBody(for stage: EscalationStage) -> String {
+            let sender = settings.first?.senderName ?? "Accounts Dept"
+            return "Hi \(invoice.clientName), this is a \(stage.displayName) for \(invoice.formattedAmount)."
+        }
+    //}
     
-    func handleExternalAction() {
-        // Logic for handing off to collections
-    }
-    
-    func markAsPaid() {
-        invoice.markAsPaid()
-        try? context.save()
-        dismiss()
-    }
-    
-    func deleteInvoice() {
-        invoice.softDelete()
-        try? context.save()
-        dismiss()
-    }
-    
-//    func handleMailResult(_ result: MFMailComposeResult) {
-//        if result == .sent {
-//            if let recoveryState, let next = recoveryState.nextRecommendedStage {
-//                invoice.advanceEscalation(to: next)
-//                try? context.save()
-//            }
-//        }
-//    }
-    
-    func emailSubject(for stage: EscalationStage) -> String {
-        "Reminder: Invoice \(invoice.invoiceNumber)"
-    }
-    
-    func emailBody(for stage: EscalationStage) -> String {
-        let sender = settings.first?.senderName ?? "Accounts Dept"
-        return "Hi \(invoice.clientName), this is a \(stage.displayName) for \(invoice.formattedAmount)."
-    }
 }
-

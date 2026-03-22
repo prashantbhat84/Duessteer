@@ -46,6 +46,13 @@ enum StaticContent {
         static let errorTitle = "Error"
         static let defaultCurrency = "USD"
         static let amount = "Amount"
+        static let archivedInvoiceMessage = "Invoice Archived"
+        static let paidInvoiceMessage = "Invoice marked as paid"
+        static let editedInvoiceMessage = "Invoice edited"
+        static func addInvoiceCreatedEventMessage(clientName:String,formattedAmount:String)->String{
+            return "Invoice created for \(clientName) with amount \(formattedAmount)"
+
+        } 
     }
     
     //Invoice List Screen
@@ -57,6 +64,7 @@ enum StaticContent {
         static let archiveInvoiceIcon = "archivebox"
         static let invoiceMarkedComplete = "Paid"
         static let invoiceArchived = "Stopped pursuing"
+        
     }
     // individual row component
     enum RowView {
@@ -97,6 +105,7 @@ enum StaticContent {
         static let invoiceDetailsTitle = "Invoice"
         static let areYouSure = "Are you sure?"
         static let invoiceNumber = "Invoice #"
+        static let pauseEscalationButtonTitle = "Pause Escalation"
         
     }
     enum EditInvoice {
@@ -117,5 +126,14 @@ enum StaticContent {
         static let nextSteps = "Next Steps"
         static let sendFriendlyReminder = "Send Friendly Reminder"
         static let sendFirmReminder = "Send Firm Reminder"
+    }
+    enum EscalationEvent {
+        static let sent = "Sent"
+    }
+    enum EscalationStage {
+        static let awaitingPayment = "Awaiting Payment"
+        static let externalAction = "External Action"
+        static  let formalDemandLetter = "Formal Demand Letter"
+        
     }
 }

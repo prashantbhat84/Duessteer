@@ -17,8 +17,21 @@ final class Invoice {
     var lastEscalationSentAt: Date?
     var formalDemandDeadline: Date?
     var deletedAt: Date?
+    var isPaused: Bool = false
     var formalDemandSentAt: Date?
-    
+    var pauseReasonRaw: String?
+    var pauseUntil: Date?
+    var pausedAt: Date?
+    enum PauseReason: String {
+            case clientRequestedExtension
+            case dispute
+            case internalHold
+            case manual
+        }
+        var pauseReason: PauseReason? {
+            get { pauseReasonRaw.flatMap { PauseReason(rawValue: $0) } }
+            set { pauseReasonRaw = newValue?.rawValue }
+        }
     @Relationship(deleteRule: .cascade)
     var escalationEvents: [EscalationEvent] = []
 
@@ -57,7 +70,7 @@ final class Invoice {
             stage: next,
             sentAt: now,
             messagePreview: messagePreview,
-            status: "Sent",
+            status: StaticContent.EscalationEvent.sent,
             invoice: self
         )
 
@@ -74,10 +87,7 @@ final class Invoice {
             )
         }
     }
-//    func softDelete() {
-//           guard deletedAt == nil else { return }
-//           deletedAt = Date()
-//       }
+
     func softDelete() {
         guard deletedAt == nil else { return }
         deletedAt = Date()
@@ -85,7 +95,7 @@ final class Invoice {
         let event = EscalationEvent(
             
             type:.archived,
-            messagePreview: "Invoice archived"
+            messagePreview: StaticContent.AddInvoice.archivedInvoiceMessage
         
         )
         
@@ -97,7 +107,7 @@ final class Invoice {
        paidAt = Date()
             let event = EscalationEvent(
                 type:.paid,
-                messagePreview: "Invoice marked as paid"
+                messagePreview: StaticContent.AddInvoice.paidInvoiceMessage
             )
             event.invoice = self
         self.escalationEvents.append(event)
@@ -107,7 +117,7 @@ final class Invoice {
         let event = EscalationEvent(
             type:.created,
             sentAt: createdAt,
-            messagePreview: "Invoice created for \(clientName) with amount \(formattedAmount)"
+            messagePreview: StaticContent.AddInvoice.addInvoiceCreatedEventMessage(clientName:clientName, formattedAmount:formattedAmount)
         )
         event.invoice = self
         self.escalationEvents.append(event)
@@ -117,7 +127,7 @@ final class Invoice {
         let event = EscalationEvent(
             type:.edited,
             sentAt: Date(),
-            messagePreview: "Invoice edited"
+            messagePreview: StaticContent.AddInvoice.editedInvoiceMessage
         )
         event.invoice = self
         self.escalationEvents.append(event)
