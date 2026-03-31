@@ -114,8 +114,6 @@ struct InvoiceDetailView: View {
             .blur(radius: showPauseConfirm ? 3 : 0) // Aesthetic touch
             
             .onAppear {
-//                print(viewModel.invoice.clientType)
-                print(viewModel.recoveryState)
                 viewModel.refreshState()
             }
             .onReceive(timer) { _ in

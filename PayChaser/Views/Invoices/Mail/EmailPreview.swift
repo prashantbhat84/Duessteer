@@ -14,7 +14,18 @@ struct EmailPreviewView: View {
         _viewModel = State(initialValue: EscalationViewModel(invoice: invoice))
     }
     
-    private let subject = "Payment reminder for invoice #20095678"
+    private var invoiceIDText: String { "ID: #\(viewModel.invoice.invoiceNumber)" }
+    private var amountText: String { String(format: "Amount: %.2f", viewModel.invoice.amount) }
+    private var daysOverdueText: String {
+        if let days = viewModel.recoveryState?.daysOverdue {
+            return "Status: \(days) days overdue"
+        } else {
+            return "Status: unknown days overdue"
+        }
+    }
+    private let typeText: String = "Type: Firm Reminder"
+    
+    private var subject: String { "Payment reminder for invoice #\(viewModel.invoice.invoiceNumber)" }
     private let emailBody = """
     Dear [Client Name],
     
@@ -34,15 +45,15 @@ struct EmailPreviewView: View {
                 // Metadata Header
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Text("ID: #\(viewModel.invoice.invoiceNumber)")
+                        Text(invoiceIDText)
                         Text("•")
-                        Text("Amount: ₹56,779")
+                        Text(amountText)
                         Text("•")
                     }
                     HStack {
-                        Text("Status: 76 days overdue")
+                        Text(daysOverdueText)
                         Text("•")
-                        Text("Type: Firm Reminder")
+                        Text(typeText)
                     }
                 }
                 .font(.system(size: 14))
@@ -81,7 +92,7 @@ struct EmailPreviewView: View {
                         .font(.system(size: 14))
                         .foregroundColor(.primary)
                     
-                    Button(action: { /* Send action */ }) {
+                    Button(action: { /* no-op for now */ }) {
                         Text("Send via Email App")
                             .font(.headline)
                             .foregroundColor(.white)
@@ -107,10 +118,7 @@ struct EmailPreviewView: View {
                 VStack {
                     Spacer()
                     HStack(spacing: 10) {
-                        Text("""
-                            Email Copied.
-                            (Includes both subject and body)
-                            """)
+                        Text("Email Copied.\n(Includes both subject and body)")
                     }
                     .font(.subheadline)
                     .foregroundColor(.white)
@@ -127,6 +135,11 @@ struct EmailPreviewView: View {
                 .padding(.bottom, 120)
                 .zIndex(1)
             }
+        }
+        .onAppear {
+            print("Invoice #", viewModel.invoice.invoiceNumber)
+            let days = viewModel.recoveryState.map { String($0.daysOverdue) } ?? "unknown"
+            print("Days overdue:", days)
         }
         .navigationTitle("Email Preview")
         .navigationBarTitleDisplayMode(.inline)
@@ -160,7 +173,7 @@ struct EmailPreviewView: View {
             showToast = true
         }
         
-        // --- 10 SECOND DURATION ---
+        // Toast visible ~2.5s, then show bottom sheet after 1.5s
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
             withAnimation {
                 showToast = false
@@ -171,5 +184,4 @@ struct EmailPreviewView: View {
         }
     }
 }
-
 

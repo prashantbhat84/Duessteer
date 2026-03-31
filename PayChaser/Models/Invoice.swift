@@ -55,7 +55,7 @@ final class Invoice {
         }
    
     var clientType: ClientType {
-            get { ClientType(rawValue: clientTypeRaw ?? ClientType.newClient.rawValue) ?? .newClient }
+            get { ClientType(rawValue: clientTypeRaw) ?? .newClient }
             set { clientTypeRaw = newValue.rawValue }
         }
     @Relationship(deleteRule: .cascade)
@@ -169,5 +169,4 @@ final class Invoice {
       }
   
 }
-
 
