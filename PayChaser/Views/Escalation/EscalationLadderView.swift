@@ -7,9 +7,13 @@ struct EscalationLadderView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     
+    
+    // 1. Add State variable for navigation
+    @State private var isShowingEmailPreview = false
 
     init(invoice: Invoice) {
         self.invoice = invoice
+        
         _viewModel = State(initialValue: EscalationViewModel(invoice: invoice))
     }
 
@@ -26,7 +30,6 @@ struct EscalationLadderView: View {
                         .font(.system(size: 14, weight: .medium))
                         .foregroundColor(.secondary)
                     
-                    // Uses real-time calculation from the engine
                     Text("\(viewModel.recoveryState?.daysOverdue ?? 0) \(StaticContent.EscalationLadder.daysOverdue)")
                         .font(.system(size: 14))
                         .foregroundColor(.gray)
@@ -47,7 +50,6 @@ struct EscalationLadderView: View {
                         buttonAction: {
                             handleEscalationButton()
                         }
-
                     )
                     
                     TimelineRow(
@@ -72,7 +74,6 @@ struct EscalationLadderView: View {
                         buttonAction: {
                             handleEscalationButton()
                         }
-                        
                     )
                     
                     TimelineRow(
@@ -82,13 +83,10 @@ struct EscalationLadderView: View {
                         seriousness: .formalDemand,
                         isLast: true,
                         buttonTitle: viewModel.recoveryState?.nextRecommendedStage == .formalDemandLetter ? StaticContent.EscalationLadder.formalDemandLetter : nil,
-                        
                         isButtonEnabled: viewModel.recoveryState?.nextRecommendedStage == .formalDemandLetter,
                         buttonAction: {
                             handleEscalationButton()
                         }
-                        
-                        
                     )
                 }
                 .padding(.vertical, 10)
@@ -99,14 +97,11 @@ struct EscalationLadderView: View {
                 // MARK: - Dynamic Action Section
                 VStack(spacing: 12) {
                     if viewModel.recoveryState?.escalationExhausted == true {
-                        // All steps finished
                         exhaustedActionView
                     } else {
-                        // Steps still available or waiting
                         standardActionView
                     }
                     
-                    // Always show Mark as Paid
                     Button(action: { markAsPaid() }) {
                         Text(StaticContent.InvoiceList.markAsPaidButton)
                             .font(.system(size: 15, weight: .semibold))
@@ -128,15 +123,14 @@ struct EscalationLadderView: View {
         }
         .background(Color(uiColor: .systemGroupedBackground))
         .navigationBarTitleDisplayMode(.inline)
-       
+        .sheet(isPresented: $isShowingEmailPreview) {
+            EmailPreviewView(invoice:invoice)
+        }
     }
 
     // MARK: - Action View Variants
-    
-
     private var standardActionView: some View {
         VStack(spacing: 8) {
-
             Text(viewModel.recoveryState?.recommendationReason ?? "")
                 .font(.system(size: 13))
                 .foregroundColor(.secondary)
@@ -179,35 +173,10 @@ struct EscalationLadderView: View {
     }
 
     // MARK: - Logic Helpers
-    
-    private var dynamicButtonTitle: String {
-      
-        if let state = viewModel.recoveryState {
-
-            if state.externalActionAvailable {
-                return "View External Action"
-            }
-
-            if state.status == .waiting {
-                return "Awaiting Response"
-            }
-
-            if let next = state.nextRecommendedStage {
-                return "Send \(next.displayName)"
-            }
-        }
-
-        return "Start Escalation"
-    }
-
     private func rowStatus(for stage: EscalationStage) -> StepStatus {
-       
-        // If the invoice has already passed this stage
         if viewModel.invoice.escalationStageRaw >= stage.rawValue {
             return .completed
-        }
-        // If the engine recommends this stage next
-        else if viewModel.recoveryState?.nextRecommendedStage == stage {
+        } else if viewModel.recoveryState?.nextRecommendedStage == stage {
             return .active
         }
         return .pending
@@ -225,9 +194,12 @@ struct EscalationLadderView: View {
 
     // MARK: - Actions
     private func handleEscalationButton() {
-        viewModel.performEscalation(context: context){
-            dismiss()
-        }
+        // 3. Set the state to true to trigger navigation
+        isShowingEmailPreview = true
+        
+        // viewModel.performEscalation(context: context){
+        //     dismiss()
+        // }
     }
 
     private func handleProfessionalAssistance() {

@@ -18,6 +18,7 @@ struct InvoiceDetailView: View {
     @State private var showMailComposer = false
     @State private var pendingEscalation: EscalationStage?
     @State private var showEditSheet = false
+//    @Binding var path = NavigationPath()
     
     
     let timer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
@@ -53,7 +54,7 @@ struct InvoiceDetailView: View {
                     if invoice.paidAt == nil, invoice.deletedAt == nil {
                         if let recoveryState,!recoveryState.externalActionAvailable {
                             NavigationLink{
-                                EscalationLadderView(invoice: invoice)
+                                EscalationLadderView(invoice:invoice)
                             } label: {
                                 HStack {
                                     Label(escalationButtonTitle, systemImage: StaticContent.InvoiceDetail.escalationButtonTitleIcon)
@@ -113,6 +114,8 @@ struct InvoiceDetailView: View {
             .blur(radius: showPauseConfirm ? 3 : 0) // Aesthetic touch
             
             .onAppear {
+//                print(viewModel.invoice.clientType)
+                print(viewModel.recoveryState)
                 viewModel.refreshState()
             }
             .onReceive(timer) { _ in
@@ -121,13 +124,7 @@ struct InvoiceDetailView: View {
             .confirmationDialog(StaticContent.InvoiceDetail.areYouSure, isPresented: $showDeleteConfirm, titleVisibility: .visible) {
                 Button(StaticContent.InvoiceList.archiveInvoiceButton, role: .destructive) { deleteInvoice() }
             }
-            .sheet(isPresented: $showMailComposer) {
-                if let stage = pendingEscalation {
-                    MailComposerView(recipient: invoice.clientEmail, subject: emailSubject(for: stage), body: emailBody(for: stage)) { result in
-                        //                    handleMailResult(result)
-                    }
-                }
-            }
+        
             .sheet(isPresented: $showEditSheet) {
                 EditInvoiceView(invoice: invoice)
             }
@@ -170,23 +167,7 @@ struct InvoiceDetailView: View {
             dismiss()
         }
         
-        //    func handleMailResult(_ result: MFMailComposeResult) {
-        //        if result == .sent {
-        //            if let recoveryState, let next = recoveryState.nextRecommendedStage {
-        //                invoice.advanceEscalation(to: next)
-        //                try? context.save()
-        //            }
-        //        }
-        //    }
-        
-        func emailSubject(for stage: EscalationStage) -> String {
-            "Reminder: Invoice \(invoice.invoiceNumber)"
-        }
-        
-        func emailBody(for stage: EscalationStage) -> String {
-            let sender = settings.first?.senderName ?? "Accounts Dept"
-            return "Hi \(invoice.clientName), this is a \(stage.displayName) for \(invoice.formattedAmount)."
-        }
+      
     //}
     
 }

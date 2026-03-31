@@ -43,6 +43,8 @@ struct PausedRecoveryEvaluator {
             canEscalate: false,
             escalationExhausted: base.escalationExhausted,
             externalActionAvailable: false, //  block legal escalation too
+//            recommendedMessage: pauseMessage(invoice: invoice),
+            templateKey: nil, // block messaging templates
             status: .waiting // key: force waiting
         )
     }

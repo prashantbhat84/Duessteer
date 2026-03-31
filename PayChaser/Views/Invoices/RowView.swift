@@ -57,8 +57,8 @@ struct InvoiceRowView: View {
             }
         }
         .padding(.vertical, 4)
+       
     }
-
 
     private var currentStageText: String {
         if invoice.paidAt != nil {
@@ -81,7 +81,10 @@ struct InvoiceRowView: View {
             return StaticContent.RowView.formalDemandLetter
         case .externalAction:
             return StaticContent.RowView.externalAction
+        case .paid:
+            return StaticContent.EscalationStage.paid
         }
+    
     }
 }
     

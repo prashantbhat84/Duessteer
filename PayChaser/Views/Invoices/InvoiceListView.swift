@@ -11,6 +11,7 @@ struct InvoiceListView: View {
     @State private var showingAddInvoice = false
     @State private var selectedFilter: InvoiceFilter = .all
     @State private var showSettings = false
+    @State private  var navigationPath = NavigationPath()
 
     @Environment(\.modelContext) private var context
 
@@ -51,36 +52,40 @@ struct InvoiceListView: View {
 
     var body: some View {
         Group {
-            if invoices.isEmpty {
-                InvoiceEmptyStateView()
-            } else {
-                invoiceListContent
-            }
-        }
-        .navigationTitle(StaticContent.Navigation.InvoiceTitle)
-        .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-
-                Button {
-                    showSettings = true
-                } label: {
-                    Image(systemName: "gearshape")
-                }
-
-                Button {
-                    showingAddInvoice = true
-                } label: {
-                    Image(systemName: "plus.circle.fill")
-                        
+            NavigationStack(path: $navigationPath) {
+                if invoices.isEmpty {
+                    InvoiceEmptyStateView()
+                } else {
+                    invoiceListContent
                 }
             }
-        }
-        .sheet(isPresented: $showingAddInvoice) {
-            AddInvoiceView()
-        }
-        .sheet(isPresented: $showSettings) {
-            SettingsView()
-        }
+            .navigationTitle(StaticContent.Navigation.InvoiceTitle)
+            .toolbar {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+
+                    Button {
+                        showSettings = true
+                    } label: {
+                        Image(systemName: "gearshape")
+                    }
+
+                    Button {
+                        showingAddInvoice = true
+                    } label: {
+                        Image(systemName: "plus.circle.fill")
+                            
+                    }
+                }
+            }
+            .sheet(isPresented: $showingAddInvoice) {
+                AddInvoiceView()
+            }
+            .sheet(isPresented: $showSettings) {
+                SettingsView()
+            }
+            }
+            
+      
     }
 
     // MARK: - Actions

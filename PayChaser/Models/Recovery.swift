@@ -9,6 +9,8 @@ struct RecoveryState: Identifiable {
     let canEscalate: Bool
     let escalationExhausted: Bool
     let externalActionAvailable: Bool
+//    let recommendedMessage: String?
+    let templateKey: TemplateKey?
     
     // NEW: Explicit status for the UI
     let status: RecoveryStatus
@@ -21,7 +23,13 @@ struct RecoveryState: Identifiable {
         case completed       // Paid or finished
     }
 
-    enum UrgencyLevel: Int {
+    enum UrgencyLevel: Int, Comparable {
         case none = 0, low, medium, high
+
+        static func < (lhs: RecoveryState.UrgencyLevel, rhs: RecoveryState.UrgencyLevel) -> Bool {
+            lhs.rawValue < rhs.rawValue
+        }
     }
+
 }
+ 

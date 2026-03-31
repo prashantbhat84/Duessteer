@@ -1,3 +1,4 @@
+ 
 
 import SwiftUI
 import SwiftData
@@ -12,13 +13,12 @@ struct AddInvoiceView: View {
     @State private var invoiceNumber = ""
     @State private var amount : Double?
     @State private var dueDate = Date()
-    @State private var gracePeriod : Int?
-    var currencySymbol: String {
-        Locale.current.currencySymbol ?? "₹"
-    }
-    @State private var currency: String = Locale.current.currency?.identifier ?? StaticContent.AddInvoice.defaultCurrency
+    @State private var gracePeriod: Int = 0
+    @State private var clientType: Invoice.ClientType = .newClient
     
-    // MARK: - Validation
+    var currencySymbol: String {
+        Locale.current.currencySymbol ?? "$"
+    }
     
     var isFormValid: Bool {
         guard
@@ -30,104 +30,135 @@ struct AddInvoiceView: View {
         else {
             return false
         }
-        
         return true
     }
     
     var body: some View {
         NavigationStack {
             Form {
-                
                 // MARK: - Client Details
-                
                 Section {
-                    TextField(StaticContent.AddInvoice.clientName, text: $clientName)
-                        .textContentType(.name)
-                        .submitLabel(.next)
+                    HStack {
+                        Text(StaticContent.AddInvoice.clientName)
+                        Spacer()
+                        TextField(StaticContent.AddInvoice.clientName, text: $clientName)
+                            .multilineTextAlignment(.trailing)
+                    }
                     
-                    TextField(StaticContent.AddInvoice.clientEmail, text: $clientEmail)
-                        .keyboardType(.emailAddress)
-                        .textInputAutocapitalization(.never)
-                        .submitLabel(.next)
+                    HStack {
+                        Text(StaticContent.AddInvoice.clientEmail)
+                        Spacer()
+                        TextField(StaticContent.AddInvoice.required, text: $clientEmail)
+                            .keyboardType(.emailAddress)
+                            .textInputAutocapitalization(.never)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    
+                    VStack(alignment: .leading, spacing: 4) {
+                        Picker(StaticContent.AddInvoice.paymentBehaviour, selection: $clientType) {
+                            ForEach(Invoice.ClientType.allCases) { type in
+                                Text(type.rawValue).tag(type)
+                            }
+                        }
+                        .pickerStyle(.navigationLink)
+                        
+                        Text(StaticContent.AddInvoice.helperTextforPaymentBehavior)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .padding(.leading, 2)
+                    }
+                    .padding(.vertical, 4)
+                    
                 } header: {
                     Text(StaticContent.AddInvoice.clientDetails)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .textCase(.uppercase)
+                        
                 }
                 
                 // MARK: - Invoice Details
-                
                 Section {
-                    TextField(StaticContent.AddInvoice.invoiceNumber, text: $invoiceNumber)
-                        .submitLabel(.next)
+                    HStack {
+                        Text(StaticContent.AddInvoice.invoiceNumber)
+                        Spacer()
+                        TextField(StaticContent.AddInvoice.invoiceNumberPlaceHolderText, text: $invoiceNumber)
+                            .multilineTextAlignment(.trailing)
+                    }
                     
                     HStack {
+                        Text(StaticContent.AddInvoice.amount)
+                        Spacer()
                         Text(currencySymbol)
                             .foregroundStyle(.secondary)
-                        
-                        TextField(StaticContent.AddInvoice.amount,
-                                  value: $amount,
-                                  format: .number.precision(.fractionLength(0...2))) // Limits to 2 decimal places
+                        TextField(StaticContent.AddInvoice.amountPlaceHolderText, value: $amount, format: .number.precision(.fractionLength(0...2)))
                             .keyboardType(.decimalPad)
-                            .font(.system(size: 18, weight: .semibold))
-                        
+                            .multilineTextAlignment(.trailing)
+                            .font(.system(size: 17, weight: .semibold))
+                            .fixedSize()
                     }
                     
-                    DatePicker(StaticContent.AddInvoice.invoiceDate,
-                               selection: $dueDate,
-                               displayedComponents: .date)
-                    TextField(StaticContent.AddInvoice.gracePeriod, value: $gracePeriod, format: .number)
-                        .keyboardType(.decimalPad)
-                        .font(.system(size: 18, weight: .semibold))
+                    DatePicker(StaticContent.AddInvoice.invoiceDate, selection: $dueDate, displayedComponents: .date)
+                    
+                    HStack {
+                        Text(StaticContent.AddInvoice.gracePeriod)
+                        Spacer()
+                        HStack(spacing: 0) {
+                            Button(action: { if gracePeriod > 0 { gracePeriod -= 1 } }) {
+                                Image(systemName: "minus").font(.system(size: 14, weight: .bold))
+                                    .padding(.horizontal, 12).padding(.vertical, 8)
+                            }
+                            .buttonStyle(.plain)
+                            .foregroundStyle(gracePeriod > 0 ? .primary : .secondary)
+                            
+                            Divider().frame(height: 20)
+                            
+                            Text("\(gracePeriod) \(StaticContent.AddInvoice.days)")
+                                .font(.system(size: 17, weight: .medium))
+                                .frame(minWidth: 35).multilineTextAlignment(.center)
+                            
+                            Divider().frame(height: 20)
+                            
+                            Button(action: { gracePeriod += 1 }) {
+                                Image(systemName: "plus").font(.system(size: 14, weight: .bold))
+                                    .padding(.horizontal, 12).padding(.vertical, 8)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .background(Color(UIColor.systemGray6))
+                        .cornerRadius(8)
+                    }
+                    .padding(.vertical, 2)
+                    
                 } header: {
                     Text(StaticContent.AddInvoice.invoiceDetails)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .textCase(.uppercase)
                 }
-               
-                
             }
-            .navigationTitle(StaticContent.AddInvoice.addInvoiceButton)
-            .navigationBarTitleDisplayMode(.large)
+            .tint(.primary)
+            .navigationTitle(StaticContent.Navigation.AddInvoiceTitle)
             .toolbar {
-                
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(StaticContent.AddInvoice.cancelButton) {
-                        dismiss()
-                    }
+                    Button(StaticContent.AddInvoice.cancelButton) { dismiss() }
                 }
-                
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(StaticContent.AddInvoice.addInvoiceButton) {
-                        saveInvoice()
-                    }
-                    .disabled(!isFormValid)
+                    Button(StaticContent.AddInvoice.addInvoiceButton) { saveInvoice() }
+                        .disabled(!isFormValid)
                 }
             }
         }
     }
     
-    // MARK: - Save
-    
     private func saveInvoice() {
         guard let amount else { return }
-        
         let invoice = Invoice(
-            clientName: clientName.trimmingCharacters(in: .whitespaces),
-            invoiceNumber: invoiceNumber.trimmingCharacters(in: .whitespaces),
+            clientName: clientName,
+            invoiceNumber: invoiceNumber,
             amount: amount,
-            clientEmail: clientEmail.trimmingCharacters(in: .whitespaces),
-            currency: currency,
+            clientEmail: clientEmail,
+            currency: Locale.current.currency?.identifier ?? "USD",
             dueDate: dueDate,
-            gracePeriod: gracePeriod ?? 0
-            
+            gracePeriod: gracePeriod,
+            clientType: clientType
         )
-        
         modelContext.insert(invoice)
         invoice.addCreatedEvent()
         dismiss()
     }
 }
-

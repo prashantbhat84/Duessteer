@@ -15,6 +15,7 @@ enum EscalationStage: Int, Codable, CaseIterable {
     case finalNotice
     case formalDemandLetter
     case externalAction
+    case paid
     
     // MARK: - Navigation
     
@@ -38,6 +39,8 @@ enum EscalationStage: Int, Codable, CaseIterable {
             return StaticContent.EscalationStage.formalDemandLetter
         case .externalAction:
             return StaticContent.EscalationStage.externalAction
+        case .paid:
+            return StaticContent.EscalationStage.paid
         
         }
     }
@@ -56,6 +59,8 @@ enum EscalationStage: Int, Codable, CaseIterable {
             return "Stage 4"
         case .externalAction:
             return "Stage 5"
+        case .paid:
+            return "Paid"
         }
     }
 }

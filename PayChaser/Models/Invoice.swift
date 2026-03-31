@@ -22,15 +22,41 @@ final class Invoice {
     var pauseReasonRaw: String?
     var pauseUntil: Date?
     var pausedAt: Date?
+    var clientTypeRaw: String = ClientType.newClient.rawValue
     enum PauseReason: String {
             case clientRequestedExtension
             case dispute
             case internalHold
             case manual
         }
-        var pauseReason: PauseReason? {
+    enum ClientType: String, CaseIterable, Identifiable {
+            case newClient = "New client"
+            case paysOnTime = "Usually pays on time"
+            case paysLate = "Often pays late"
+            case hardToReach = "Hard to get a response"
+            
+            var id: String { self.rawValue }
+        var escalationInterval : Int{
+            switch self{
+            case .paysOnTime:
+                return 14
+            case .newClient:
+                return 7
+            case .paysLate:
+                return 5
+            case .hardToReach:
+                return 3
+            }
+        }
+        }
+    var pauseReason: PauseReason? {
             get { pauseReasonRaw.flatMap { PauseReason(rawValue: $0) } }
             set { pauseReasonRaw = newValue?.rawValue }
+        }
+   
+    var clientType: ClientType {
+            get { ClientType(rawValue: clientTypeRaw ?? ClientType.newClient.rawValue) ?? .newClient }
+            set { clientTypeRaw = newValue.rawValue }
         }
     @Relationship(deleteRule: .cascade)
     var escalationEvents: [EscalationEvent] = []
@@ -39,8 +65,9 @@ final class Invoice {
         get { EscalationStage(rawValue: escalationStageRaw) ?? .awaitingPayment }
         set { escalationStageRaw = newValue.rawValue }
     }
+    
 
-    init(id: UUID = UUID(), clientName: String, invoiceNumber: String, amount: Double, clientEmail: String, currency: String, createdAt: Date = Date(), dueDate: Date, gracePeriod: Int = 0) {
+    init(id: UUID = UUID(), clientName: String, invoiceNumber: String, amount: Double, clientEmail: String, currency: String, createdAt: Date = Date(), dueDate: Date, gracePeriod: Int = 0, clientType: ClientType = .newClient) {
         self.id = id
         self.clientName = clientName
         self.invoiceNumber = invoiceNumber
@@ -51,6 +78,8 @@ final class Invoice {
         self.dueDate = dueDate
         self.gracePeriod = gracePeriod
         self.escalationStageRaw = EscalationStage.awaitingPayment.rawValue
+        self.clientTypeRaw = clientType.rawValue
+        
     }
 
 
