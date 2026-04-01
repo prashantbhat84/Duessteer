@@ -8,43 +8,36 @@
 import MessageUI
 import SwiftUI
 
-struct MailComposerView: UIViewControllerRepresentable {
-    var recipient: String
-    var subject: String
-    var body: String
-    var onResult: (MFMailComposeResult) -> Void
-
-    func makeCoordinator() -> Coordinator {
-        Coordinator(onResult: onResult)
-    }
+struct MailView: UIViewControllerRepresentable {
+    let subject: String
+    let body: String
+    let to: String
+    @Binding var isShowing: Bool
 
     func makeUIViewController(context: Context) -> MFMailComposeViewController {
         let vc = MFMailComposeViewController()
-        vc.mailComposeDelegate = context.coordinator
-
-        vc.setToRecipients([recipient])
         vc.setSubject(subject)
         vc.setMessageBody(body, isHTML: false)
-
+        vc.setToRecipients([to])
+        vc.mailComposeDelegate = context.coordinator
         return vc
     }
 
-    func updateUIViewController(_: MFMailComposeViewController, context _: Context) {}
+    func updateUIViewController(_ uiViewController: MFMailComposeViewController, context: Context) {}
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(isShowing: $isShowing)
+    }
 
     class Coordinator: NSObject, MFMailComposeViewControllerDelegate {
-        var onResult: (MFMailComposeResult) -> Void
+        @Binding var isShowing: Bool
 
-        init(onResult: @escaping (MFMailComposeResult) -> Void) {
-            self.onResult = onResult
+        init(isShowing: Binding<Bool>) {
+            _isShowing = isShowing
         }
 
-        func mailComposeController(
-            _ controller: MFMailComposeViewController,
-            didFinishWith result: MFMailComposeResult,
-            error _: Error?
-        ) {
-            controller.dismiss(animated: true)
-            onResult(result)
+        func mailComposeController(_ controller: MFMailComposeViewController, didFinishWith result: MFMailComposeResult, error: Error?) {
+            isShowing = false
         }
     }
 }
