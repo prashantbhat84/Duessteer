@@ -7,33 +7,31 @@
 import SwiftUI
 
 struct TimelineItemView: View {
-    
     let event: EscalationEvent
-    let isLatest:Bool
+    let isLatest: Bool
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            
             // MARK: - Dot
+
             Circle()
                 .fill(isLatest ? Color.black : Color.gray.opacity(0.4))
                 .frame(width: 8, height: 8)
                 .padding(.top, 6)
-            
+
             VStack(alignment: .leading, spacing: 8) {
-                
                 HStack {
                     Text(title(for: event))
                         .font(.headline)
-                    
+
                     Spacer()
-                    
+
                     if event.type == .escalation {
                         Text(statusText(for: event))
                             .font(.caption)
                             .foregroundColor(.green)
                     }
                 }
-                
+
                 Text(event.sentAt.formatted(date: .abbreviated, time: .shortened))
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -41,16 +39,14 @@ struct TimelineItemView: View {
         }
         .padding(.vertical, 8)
     }
-    
-    // 👇 KEEP IT HERE
+
+    /// 👇 KEEP IT HERE
     private func title(for event: EscalationEvent) -> String {
         switch event.type {
         case .escalation:
             return event.stage?.displayName ?? ""
-            
         case .paid:
             return "Marked as Paid"
-            
         case .archived:
             return "Archived"
         case .created:
@@ -62,9 +58,8 @@ struct TimelineItemView: View {
         case .resumed:
             return "Escalation Resumed"
         }
-        
-        
     }
+
     func statusText(for event: EscalationEvent) -> String {
         switch event.type {
         case .escalation:
@@ -74,7 +69,7 @@ struct TimelineItemView: View {
         case .archived:
             return "Archived"
         case .created:
-             return "Created"
+            return "Created"
         case .edited:
             return "Edited"
         case .paused:

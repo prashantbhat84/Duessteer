@@ -24,20 +24,24 @@ final class Invoice {
     var pausedAt: Date?
     var clientTypeRaw: String = ClientType.newClient.rawValue
     enum PauseReason: String {
-            case clientRequestedExtension
-            case dispute
-            case internalHold
-            case manual
-        }
+        case clientRequestedExtension
+        case dispute
+        case internalHold
+        case manual
+    }
+
     enum ClientType: String, CaseIterable, Identifiable {
-            case newClient = "New client"
-            case paysOnTime = "Usually pays on time"
-            case paysLate = "Often pays late"
-            case hardToReach = "Hard to get a response"
-            
-            var id: String { self.rawValue }
-        var escalationInterval : Int{
-            switch self{
+        case newClient = "New client"
+        case paysOnTime = "Usually pays on time"
+        case paysLate = "Often pays late"
+        case hardToReach = "Hard to get a response"
+
+        var id: String {
+            rawValue
+        }
+
+        var escalationInterval: Int {
+            switch self {
             case .paysOnTime:
                 return 14
             case .newClient:
@@ -48,16 +52,18 @@ final class Invoice {
                 return 3
             }
         }
-        }
+    }
+
     var pauseReason: PauseReason? {
-            get { pauseReasonRaw.flatMap { PauseReason(rawValue: $0) } }
-            set { pauseReasonRaw = newValue?.rawValue }
-        }
-   
+        get { pauseReasonRaw.flatMap { PauseReason(rawValue: $0) } }
+        set { pauseReasonRaw = newValue?.rawValue }
+    }
+
     var clientType: ClientType {
-            get { ClientType(rawValue: clientTypeRaw) ?? .newClient }
-            set { clientTypeRaw = newValue.rawValue }
-        }
+        get { ClientType(rawValue: clientTypeRaw) ?? .newClient }
+        set { clientTypeRaw = newValue.rawValue }
+    }
+
     @Relationship(deleteRule: .cascade)
     var escalationEvents: [EscalationEvent] = []
 
@@ -65,7 +71,6 @@ final class Invoice {
         get { EscalationStage(rawValue: escalationStageRaw) ?? .awaitingPayment }
         set { escalationStageRaw = newValue.rawValue }
     }
-    
 
     init(id: UUID = UUID(), clientName: String, invoiceNumber: String, amount: Double, clientEmail: String, currency: String, createdAt: Date = Date(), dueDate: Date, gracePeriod: Int = 0, clientType: ClientType = .newClient) {
         self.id = id
@@ -77,25 +82,23 @@ final class Invoice {
         self.createdAt = createdAt
         self.dueDate = dueDate
         self.gracePeriod = gracePeriod
-        self.escalationStageRaw = EscalationStage.awaitingPayment.rawValue
-        self.clientTypeRaw = clientType.rawValue
-        
+        escalationStageRaw = EscalationStage.awaitingPayment.rawValue
+        clientTypeRaw = clientType.rawValue
     }
-
 
     func advanceEscalation(
         to next: EscalationStage,
         messagePreview: String,
         now: Date = Date()
     ) {
-        guard next.rawValue == self.escalationStage.rawValue + 1 else { return }
+        guard next.rawValue == escalationStage.rawValue + 1 else { return }
 
-        self.escalationStage = next
-        self.lastEscalationSentAt = now
+        escalationStage = next
+        lastEscalationSentAt = now
 
         // ✅ CREATE EVENT
         let event = EscalationEvent(
-            type:.escalation,
+            type: .escalation,
             stage: next,
             sentAt: now,
             messagePreview: messagePreview,
@@ -103,13 +106,13 @@ final class Invoice {
             invoice: self
         )
 
-        self.escalationEvents.append(event)
+        escalationEvents.append(event)
 
         // Formal demand logic
         if next == .formalDemandLetter {
-            self.formalDemandSentAt = now
-            
-            self.formalDemandDeadline = Calendar.current.date(
+            formalDemandSentAt = now
+
+            formalDemandDeadline = Calendar.current.date(
                 byAdding: .day,
                 value: 7,
                 to: now
@@ -120,53 +123,51 @@ final class Invoice {
     func softDelete() {
         guard deletedAt == nil else { return }
         deletedAt = Date()
-        
+
         let event = EscalationEvent(
-            
-            type:.archived,
+            type: .archived,
             messagePreview: StaticContent.AddInvoice.archivedInvoiceMessage
-        
         )
-        
+
         event.invoice = self
-        self.escalationEvents.append(event)
+        escalationEvents.append(event)
     }
-    func markAsPaid(){
+
+    func markAsPaid() {
         guard paidAt == nil else { return }
-       paidAt = Date()
-            let event = EscalationEvent(
-                type:.paid,
-                messagePreview: StaticContent.AddInvoice.paidInvoiceMessage
-            )
-            event.invoice = self
-        self.escalationEvents.append(event)
-        
-    }
-    func  addCreatedEvent(){
+        paidAt = Date()
         let event = EscalationEvent(
-            type:.created,
-            sentAt: createdAt,
-            messagePreview: StaticContent.AddInvoice.addInvoiceCreatedEventMessage(clientName:clientName, formattedAmount:formattedAmount)
+            type: .paid,
+            messagePreview: StaticContent.AddInvoice.paidInvoiceMessage
         )
         event.invoice = self
-        self.escalationEvents.append(event)
-        
+        escalationEvents.append(event)
     }
-    func addEditedEvent(){
+
+    func addCreatedEvent() {
         let event = EscalationEvent(
-            type:.edited,
+            type: .created,
+            sentAt: createdAt,
+            messagePreview: StaticContent.AddInvoice.addInvoiceCreatedEventMessage(clientName: clientName, formattedAmount: formattedAmount)
+        )
+        event.invoice = self
+        escalationEvents.append(event)
+    }
+
+    func addEditedEvent() {
+        let event = EscalationEvent(
+            type: .edited,
             sentAt: Date(),
             messagePreview: StaticContent.AddInvoice.editedInvoiceMessage
         )
         event.invoice = self
-        self.escalationEvents.append(event)
+        escalationEvents.append(event)
     }
-    var formattedAmount: String {
-          amount.formatted(
-              .currency(code: currency.uppercased())
-              .locale(.current)
-          )
-      }
-  
-}
 
+    var formattedAmount: String {
+        amount.formatted(
+            .currency(code: currency.uppercased())
+                .locale(.current)
+        )
+    }
+}

@@ -1,45 +1,46 @@
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct EscalationLadderView: View {
     let invoice: Invoice
+    @Binding var path: NavigationPath
     @State private var viewModel: EscalationViewModel
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    
-    
-    // 1. Add State variable for navigation
+
+    /// 1. Add State variable for navigation
     @State private var isShowingEmailPreview = false
 
-    init(invoice: Invoice) {
+    init(invoice: Invoice, path: Binding<NavigationPath>) {
         self.invoice = invoice
-        
+        _path = path
+
         _viewModel = State(initialValue: EscalationViewModel(invoice: invoice))
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                
                 // MARK: - Header Section
+
                 VStack(alignment: .center, spacing: 4) {
                     Text(StaticContent.EscalationLadder.escalation)
                         .font(.system(size: 22, weight: .bold))
-                    
+
                     Text("\(StaticContent.EscalationLadder.invoiceNumber)\(viewModel.invoice.invoiceNumber) • \(viewModel.invoice.formattedAmount)")
                         .font(.system(size: 14, weight: .medium))
                         .foregroundColor(.secondary)
-                    
+
                     Text("\(viewModel.recoveryState?.daysOverdue ?? 0) \(StaticContent.EscalationLadder.daysOverdue)")
                         .font(.system(size: 14))
                         .foregroundColor(.gray)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.top, 10)
-                
+
                 // MARK: - Timeline Section
+
                 VStack(alignment: .leading, spacing: 0) {
-                    
                     TimelineRow(
                         title: StaticContent.EscalationLadder.friendlyReminder,
                         subtitle: rowSubtitle(for: .friendlyReminder),
@@ -51,7 +52,7 @@ struct EscalationLadderView: View {
                             handleEscalationButton()
                         }
                     )
-                    
+
                     TimelineRow(
                         title: StaticContent.EscalationLadder.firmReminder,
                         subtitle: rowSubtitle(for: .firmReminder),
@@ -63,7 +64,7 @@ struct EscalationLadderView: View {
                             handleEscalationButton()
                         }
                     )
-                    
+
                     TimelineRow(
                         title: StaticContent.EscalationLadder.finalNotice,
                         subtitle: rowSubtitle(for: .finalNotice),
@@ -75,7 +76,7 @@ struct EscalationLadderView: View {
                             handleEscalationButton()
                         }
                     )
-                    
+
                     TimelineRow(
                         title: StaticContent.EscalationLadder.formalDemandLetter,
                         subtitle: rowSubtitle(for: .formalDemandLetter),
@@ -90,18 +91,19 @@ struct EscalationLadderView: View {
                     )
                 }
                 .padding(.vertical, 10)
-                
+
                 Divider()
                     .padding(.vertical, 10)
-                
+
                 // MARK: - Dynamic Action Section
+
                 VStack(spacing: 12) {
                     if viewModel.recoveryState?.escalationExhausted == true {
                         exhaustedActionView
                     } else {
                         standardActionView
                     }
-                    
+
                     Button(action: { markAsPaid() }) {
                         Text(StaticContent.InvoiceList.markAsPaidButton)
                             .font(.system(size: 15, weight: .semibold))
@@ -124,11 +126,14 @@ struct EscalationLadderView: View {
         .background(Color(uiColor: .systemGroupedBackground))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $isShowingEmailPreview) {
-            EmailPreviewView(invoice:invoice)
+            EmailPreviewView(invoice: invoice, path: $path) {
+                path = NavigationPath([invoice]) // Reset the path to pop back to  invoice details
+            }
         }
     }
 
     // MARK: - Action View Variants
+
     private var standardActionView: some View {
         VStack(spacing: 8) {
             Text(viewModel.recoveryState?.recommendationReason ?? "")
@@ -144,13 +149,13 @@ struct EscalationLadderView: View {
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
                         .padding()
-                        .background(Color(red: 25/255, green: 43/255, blue: 76/255))
+                        .background(Color(red: 25 / 255, green: 43 / 255, blue: 76 / 255))
                         .cornerRadius(8)
                 }
             }
         }
     }
-    
+
     private var exhaustedActionView: some View {
         VStack(spacing: 12) {
             Text(StaticContent.EscalationLadder.escalationCompleted)
@@ -159,20 +164,21 @@ struct EscalationLadderView: View {
                 .font(.system(size: 12))
                 .foregroundColor(.secondary)
                 .padding(.bottom, 5)
-            
+
             Button(action: { handleProfessionalAssistance() }) {
                 Text(StaticContent.EscalationLadder.seekProfessionalAssistance)
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Color(red: 25/255, green: 43/255, blue: 76/255))
+                    .background(Color(red: 25 / 255, green: 43 / 255, blue: 76 / 255))
                     .cornerRadius(8)
             }
         }
     }
 
     // MARK: - Logic Helpers
+
     private func rowStatus(for stage: EscalationStage) -> StepStatus {
         if viewModel.invoice.escalationStageRaw >= stage.rawValue {
             return .completed
@@ -181,7 +187,7 @@ struct EscalationLadderView: View {
         }
         return .pending
     }
-    
+
     private func rowSubtitle(for stage: EscalationStage) -> String {
         if viewModel.invoice.escalationStageRaw >= stage.rawValue {
             return "Action Sent"
@@ -193,10 +199,11 @@ struct EscalationLadderView: View {
     }
 
     // MARK: - Actions
+
     private func handleEscalationButton() {
         // 3. Set the state to true to trigger navigation
         isShowingEmailPreview = true
-        
+
         // viewModel.performEscalation(context: context){
         //     dismiss()
         // }

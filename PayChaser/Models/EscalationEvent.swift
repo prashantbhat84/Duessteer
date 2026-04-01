@@ -7,6 +7,7 @@
 
 import Foundation
 import SwiftData
+
 enum EscalationEventType: String, Codable {
     case escalation
     case paid
@@ -19,25 +20,23 @@ enum EscalationEventType: String, Codable {
 
 @Model
 final class EscalationEvent {
-    
     var id: UUID
-    
-    // NEW
+
+    /// NEW
     var typeRaw: String
-    
-    // EXISTING (keep it optional now)
+
+    /// EXISTING (keep it optional now)
     var stageRaw: Int?
-  
-    
+
     var sentAt: Date
     var messagePreview: String?
     var status: String
-    
+
     @Relationship(inverse: \Invoice.escalationEvents)
     var invoice: Invoice?
 
     // MARK: - Computed
-    
+
     var type: EscalationEventType {
         EscalationEventType(rawValue: typeRaw) ?? .escalation
     }
@@ -48,7 +47,7 @@ final class EscalationEvent {
     }
 
     // MARK: - Init
-    
+
     init(
         type: EscalationEventType,
         stage: EscalationStage? = nil,
@@ -57,9 +56,9 @@ final class EscalationEvent {
         status: String = StaticContent.EscalationEvent.sent,
         invoice: Invoice? = nil
     ) {
-        self.id = UUID()
-        self.typeRaw = type.rawValue
-        self.stageRaw = stage?.rawValue
+        id = UUID()
+        typeRaw = type.rawValue
+        stageRaw = stage?.rawValue
         self.sentAt = sentAt
         self.messagePreview = messagePreview
         self.status = status

@@ -8,19 +8,17 @@
 import SwiftUI
 
 struct FilterEmptyStateView: View {
-    
     let filter: InvoiceFilter
-    
+
     var body: some View {
         VStack(spacing: 16) {
-            
             Image(systemName: iconName)
                 .font(.system(size: 40))
                 .foregroundColor(.secondary)
-            
+
             Text(title)
                 .font(.headline)
-            
+
             Text(message)
                 .font(.subheadline)
                 .foregroundColor(.secondary)
@@ -28,7 +26,7 @@ struct FilterEmptyStateView: View {
         }
         .padding()
     }
-    
+
     private var title: String {
         switch filter {
         case .all:
@@ -39,7 +37,7 @@ struct FilterEmptyStateView: View {
             return StaticContent.FilterEmptyState.paid
         }
     }
-    
+
     private var message: String {
         switch filter {
         case .all:
@@ -50,7 +48,7 @@ struct FilterEmptyStateView: View {
             return StaticContent.FilterEmptyState.paidInvoices
         }
     }
-    
+
     private var iconName: String {
         switch filter {
         case .all:

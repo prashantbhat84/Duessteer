@@ -1,6 +1,7 @@
 import Foundation
+
 struct RecoveryState: Identifiable {
-    let id :UUID
+    let id: UUID
     let currentStage: EscalationStage
     let nextRecommendedStage: EscalationStage?
     let daysOverdue: Int
@@ -9,18 +10,18 @@ struct RecoveryState: Identifiable {
     let canEscalate: Bool
     let escalationExhausted: Bool
     let externalActionAvailable: Bool
-//    let recommendedMessage: String?
+    ///    let recommendedMessage: String?
     let templateKey: TemplateKey?
-    
+
     // NEW: Explicit status for the UI
     let status: RecoveryStatus
 
     enum RecoveryStatus {
-        case active          // Normal flow
-        case waiting         // Waiting for a deadline or grace period
-        case actionRequired  // Ready to move to the next stage
-        case externalReady   // Ready for legal/collection
-        case completed       // Paid or finished
+        case active // Normal flow
+        case waiting // Waiting for a deadline or grace period
+        case actionRequired // Ready to move to the next stage
+        case externalReady // Ready for legal/collection
+        case completed // Paid or finished
     }
 
     enum UrgencyLevel: Int, Comparable {
@@ -30,6 +31,4 @@ struct RecoveryState: Identifiable {
             lhs.rawValue < rhs.rawValue
         }
     }
-
 }
- 

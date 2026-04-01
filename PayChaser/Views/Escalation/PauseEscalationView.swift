@@ -6,7 +6,6 @@
 //
 import SwiftUI
 
-
 struct PauseEscalationView: View {
     @Binding var isPresented: Bool
     let invoice: Invoice

@@ -1,20 +1,17 @@
 //
-//  InvoiceRowView.swift
+//  RowView.swift
 //  PayChaser
 //
 
 import SwiftUI
 
 struct InvoiceRowView: View {
-
     let invoice: Invoice
     let state: RecoveryState
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-
             HStack {
-
                 Text(invoice.clientName)
                     .font(.headline)
 
@@ -35,7 +32,7 @@ struct InvoiceRowView: View {
                     .font(.headline)
             }
 
-            if state.daysOverdue > 0 && invoice.paidAt == nil  {
+            if state.daysOverdue > 0 && invoice.paidAt == nil {
                 Text("\(state.daysOverdue) day\(state.daysOverdue == 1 ? "" : "s") overdue")
                     .font(.subheadline)
                     .fontWeight(.semibold)
@@ -46,7 +43,6 @@ struct InvoiceRowView: View {
                     .font(.footnote)
                     .foregroundColor(.secondary)
             }
-            
 
             if invoice.paidAt != nil {
                 if let next = state.nextRecommendedStage {
@@ -57,7 +53,6 @@ struct InvoiceRowView: View {
             }
         }
         .padding(.vertical, 4)
-       
     }
 
     private var currentStageText: String {
@@ -84,7 +79,5 @@ struct InvoiceRowView: View {
         case .paid:
             return StaticContent.EscalationStage.paid
         }
-    
     }
 }
-    

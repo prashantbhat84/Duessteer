@@ -8,7 +8,6 @@
 import Foundation
 
 enum EscalationStage: Int, Codable, CaseIterable {
-    
     case awaitingPayment = 0
     case friendlyReminder
     case firmReminder
@@ -16,35 +15,34 @@ enum EscalationStage: Int, Codable, CaseIterable {
     case formalDemandLetter
     case externalAction
     case paid
-    
+
     // MARK: - Navigation
-    
+
     var next: EscalationStage? {
-        EscalationStage(rawValue: self.rawValue + 1)
+        EscalationStage(rawValue: rawValue + 1)
     }
-    
+
     // MARK: - Display
-    
+
     var displayName: String {
         switch self {
         case .awaitingPayment:
             return StaticContent.EscalationStage.awaitingPayment
         case .friendlyReminder:
-            return  StaticContent.EscalationLadder.friendlyReminder
+            return StaticContent.EscalationLadder.friendlyReminder
         case .firmReminder:
             return StaticContent.EscalationLadder.firmReminder
         case .finalNotice:
-            return  StaticContent.EscalationLadder.finalNotice
+            return StaticContent.EscalationLadder.finalNotice
         case .formalDemandLetter:
             return StaticContent.EscalationStage.formalDemandLetter
         case .externalAction:
             return StaticContent.EscalationStage.externalAction
         case .paid:
             return StaticContent.EscalationStage.paid
-        
         }
     }
-    
+
     var shortLabel: String {
         switch self {
         case .awaitingPayment:
@@ -64,4 +62,3 @@ enum EscalationStage: Int, Codable, CaseIterable {
         }
     }
 }
-

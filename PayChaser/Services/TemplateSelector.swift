@@ -6,104 +6,108 @@
 //
 
 enum TemplateKey: String, CaseIterable, Codable {
-    
     // MARK: - Friendly
+
     case friendly_low
     case friendly_medium
     case friendly_high
-    
+
     // MARK: - Firm
+
     case firm_low
     case firm_medium
     case firm_high
-    
+
     // MARK: - Final Notice
+
     case final_low
     case final_medium
     case final_high
-    
+
     // MARK: - Formal Demand
+
     case demand_low
     case demand_medium
     case demand_high
 }
 
- func templateKeyFor(
+func templateKeyFor(
     stage: EscalationStage,
     urgency: RecoveryState.UrgencyLevel
 ) -> TemplateKey? {
-    
     switch (stage, urgency) {
-        
     case (.friendlyReminder, .low):
         return .friendly_low
-        
+
     case (.friendlyReminder, .medium):
         return .friendly_medium
-        
+
     case (.friendlyReminder, .high):
         return .friendly_high
-        
+
     case (.firmReminder, .low):
         return .firm_low
-        
+
     case (.firmReminder, .medium):
         return .firm_medium
-        
+
     case (.firmReminder, .high):
         return .firm_high
-        
+
     case (.finalNotice, .low):
         return .final_low
-        
+
     case (.finalNotice, .medium):
         return .final_medium
-        
+
     case (.finalNotice, .high):
         return .final_high
-        
+
     case (.formalDemandLetter, .low):
         return .demand_low
-        
+
     case (.formalDemandLetter, .medium):
         return .demand_medium
-        
+
     case (.formalDemandLetter, .high):
         return .demand_high
+
     case (.awaitingPayment, _),
-        (.externalAction, _),
-        (.paid, _):
-            return nil
-        
+         (.externalAction, _),
+         (.paid, _):
+        return nil
+
     case (.formalDemandLetter, .none):
-         return nil
+        return nil
+
     case (.finalNotice, .none):
-         return nil
+        return nil
+
     case (.firmReminder, .none):
-         return nil
+        return nil
+
     case (.friendlyReminder, .none):
         return nil
+
     @unknown default:
         return nil // safe fallback
     }
 }
+
 struct EmailTemplate {
     let subject: String
     let body: String
-
 }
 
-struct TemplateStore {
-    
+enum TemplateStore {
     static func template(for key: TemplateKey) -> EmailTemplate {
         switch key {
-            
         case .friendly_low:
             return EmailTemplate(
                 subject: StaticContent.emailTemplateStore.getFriendlyLowReminderSubject(invoiceNumber: "{invoice_number}"),
                 body: """
-                    
-                    """
+
+                """
             )
         case .friendly_medium:
             return EmailTemplate(
@@ -140,7 +144,6 @@ struct TemplateStore {
                 subject: StaticContent.emailTemplateStore.getFinalNoticeMediumSubject(invoiceNumber: "{invoice_number}"),
                 body: "..."
             )
-            
         case .final_high:
             return EmailTemplate(
                 subject: StaticContent.emailTemplateStore.getFinalNoticeHighSubject(invoiceNumber: "{invoice_number}"),
@@ -161,8 +164,6 @@ struct TemplateStore {
                 subject: StaticContent.emailTemplateStore.getFormalDemandHighSubject(invoiceNumber: "{invoice_number}"),
                 body: "..."
             )
-          
         }
     }
 }
-

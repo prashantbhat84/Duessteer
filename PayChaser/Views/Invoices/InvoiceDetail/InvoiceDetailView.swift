@@ -1,33 +1,38 @@
-import SwiftUI
-import SwiftData
-import MessageUI
 import Combine
+import MessageUI
+import SwiftData
+import SwiftUI
 
 struct InvoiceDetailView: View {
     @Bindable var invoice: Invoice
-    
+    @Binding var path: NavigationPath
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
-    
+
     // Fix: Added a default init to prevent errors in InvoiceListView
     @State var viewModel: EscalationViewModel
     @Query private var settings: [AppSettings]
-    
+
     @State private var showDeleteConfirm = false
     @State private var showPauseConfirm = false
     @State private var showMailComposer = false
     @State private var pendingEscalation: EscalationStage?
     @State private var showEditSheet = false
-//    @Binding var path = NavigationPath()
-    
-    
+
+    init(invoice: Invoice, path: Binding<NavigationPath>) {
+        self.invoice = invoice
+        _path = path
+        _viewModel = State(initialValue: EscalationViewModel(invoice: invoice))
+    }
+
     let timer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
-    
-    // Use the engine directly to ensure consistency with the List view
+
+    /// Use the engine directly to ensure consistency with the List view
     private var recoveryState: RecoveryState? {
         viewModel.recoveryState
     }
-    
+
     private var escalationButtonTitle: String {
         guard let recoveryState else {
             return StaticContent.InvoiceDetail.viewEscalation
@@ -40,44 +45,41 @@ struct InvoiceDetailView: View {
         }
         return StaticContent.InvoiceDetail.viewEscalation
     }
-    
+
     var body: some View {
-        ZStack{
+        ZStack {
             List {
                 Section {
                     if let recoveryState {
                         StatusHeaderView(invoice: invoice, state: recoveryState)
                     }
                 }
-                
                 Section {
                     if invoice.paidAt == nil, invoice.deletedAt == nil {
-                        if let recoveryState,!recoveryState.externalActionAvailable {
-                            NavigationLink{
-                                EscalationLadderView(invoice:invoice)
+                        if let state = recoveryState, !state.externalActionAvailable {
+                            Button {
+                                path.append(AppRoute.escalationLadder(invoice))
                             } label: {
                                 HStack {
                                     Label(escalationButtonTitle, systemImage: StaticContent.InvoiceDetail.escalationButtonTitleIcon)
                                     Spacer()
-                                    if !recoveryState.canEscalate {
-                                        Image(systemName: "clock").foregroundColor(.secondary).font(.caption)
+
+                                    if !state.canEscalate {
+                                        Image(systemName: "clock")
+                                            .foregroundColor(.secondary)
+                                            .font(.caption)
                                     }
                                 }
                             }
-                            .disabled({
-                                guard let state = self.recoveryState else { return true }
-                                return !state.canEscalate && state.currentStage != .awaitingPayment
-                            }())
+                            .disabled(!state.canEscalate && state.currentStage != .awaitingPayment)
                         }
-                        
+
                         if let recoveryState, recoveryState.externalActionAvailable {
                             Button { handleExternalAction() } label: {
                                 Label(StaticContent.InvoiceDetail.proceedToExternalAction, systemImage: StaticContent.InvoiceDetail.proceedToExternalActionIcon)
                                     .foregroundColor(.orange)
                             }
                         }
-                        
-                        
                     }
                     NavigationLink {
                         EscalationHistoryView(invoice: invoice)
@@ -85,7 +87,7 @@ struct InvoiceDetailView: View {
                         Label(StaticContent.InvoiceDetail.escalationHistory, systemImage: StaticContent.InvoiceDetail.escalationHistoryIcon)
                     }
                 }
-                Section{
+                Section {
                     // pause escalation.
                     Button {
                         showPauseConfirm = true
@@ -93,17 +95,16 @@ struct InvoiceDetailView: View {
                         Label(StaticContent.InvoiceDetail.pauseEscalationButtonTitle, systemImage: "pause.circle.fill")
                             .foregroundColor(.blue)
                     }
-                    
                 }
-                
+
                 Section {
                     if invoice.paidAt == nil && invoice.deletedAt == nil {
                         if let recoveryState,!recoveryState.externalActionAvailable {
                             Button(StaticContent.InvoiceDetail.editInvoice) { showEditSheet = true }
                         }
-                        
+
                         Button(StaticContent.InvoiceList.markAsPaidButton) { markAsPaid() }
-                        
+
                         Button(StaticContent.InvoiceList.archiveInvoiceButton, role: .destructive) { showDeleteConfirm = true }
                     }
                 }
@@ -112,7 +113,6 @@ struct InvoiceDetailView: View {
             .navigationTitle("\(StaticContent.InvoiceDetail.invoiceNumber) \(invoice.invoiceNumber)")
             .disabled(showPauseConfirm) // Prevents clicking the list while dialog is open
             .blur(radius: showPauseConfirm ? 3 : 0) // Aesthetic touch
-            
             .onAppear {
                 viewModel.refreshState()
             }
@@ -122,50 +122,45 @@ struct InvoiceDetailView: View {
             .confirmationDialog(StaticContent.InvoiceDetail.areYouSure, isPresented: $showDeleteConfirm, titleVisibility: .visible) {
                 Button(StaticContent.InvoiceList.archiveInvoiceButton, role: .destructive) { deleteInvoice() }
             }
-        
+
             .sheet(isPresented: $showEditSheet) {
                 EditInvoiceView(invoice: invoice)
             }
             if showPauseConfirm {
-                           // Dimmed background
-                           Color.black.opacity(0.35)
-                               .ignoresSafeArea()
-                               .onTapGesture {
-                                   withAnimation { showPauseConfirm = false }
-                               }
+                // Dimmed background
+                Color.black.opacity(0.35)
+                    .ignoresSafeArea()
+                    .onTapGesture {
+                        withAnimation { showPauseConfirm = false }
+                    }
 
-                           // Centered Dialog
-                           VStack(spacing: 20) {
-                               PauseEscalationView(isPresented: $showPauseConfirm, invoice: invoice)
-                           }
-                           .padding(25)
-                           .zIndex(1) // Ensures it sits above the background
-                       }
-           
+                // Centered Dialog
+                VStack(spacing: 20) {
+                    PauseEscalationView(isPresented: $showPauseConfirm, invoice: invoice)
+                }
+                .padding(25)
+                .zIndex(1) // Ensures it sits above the background
+            }
         }
-            
-        }
-        
-        
-        // MARK: - Missing Helper Methods (Fixed Scope)
-        
-        func handleExternalAction() {
-            // Logic for handing off to collections
-        }
-        
-        func markAsPaid() {
-            invoice.markAsPaid()
-            try? context.save()
-            dismiss()
-        }
-        
-        func deleteInvoice() {
-            invoice.softDelete()
-            try? context.save()
-            dismiss()
-        }
-        
-      
-    //}
-    
+    }
+
+    // MARK: - Missing Helper Methods (Fixed Scope)
+
+    func handleExternalAction() {
+        // Logic for handing off to collections
+    }
+
+    func markAsPaid() {
+        invoice.markAsPaid()
+        try? context.save()
+        dismiss()
+    }
+
+    func deleteInvoice() {
+        invoice.softDelete()
+        try? context.save()
+        dismiss()
+    }
+
+    // }
 }

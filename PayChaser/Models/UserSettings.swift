@@ -15,5 +15,3 @@ final class UserSettings {
         self.senderName = senderName
     }
 }
-
-

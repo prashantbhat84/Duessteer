@@ -5,8 +5,8 @@
 //  Created by Prashant Bhat on 08/02/26.
 //
 
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 @main
 struct PayChaserApp: App {
@@ -16,6 +16,6 @@ struct PayChaserApp: App {
             RootView()
                 .environmentObject(appState)
         }
-        .modelContainer(for: [Invoice.self,AppSettings.self])
+        .modelContainer(for: [Invoice.self, AppSettings.self])
     }
 }

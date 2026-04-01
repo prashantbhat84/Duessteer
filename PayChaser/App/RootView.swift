@@ -4,14 +4,14 @@
 //
 //  Created by Prashant Bhat on 10/02/26.
 //
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct RootView: View {
     @EnvironmentObject var appState: AppState
     @Query private var settings: [AppSettings]
     @Environment(\.modelContext) private var context
-    
+
     private func evaluateInitialRoute() {
         if settings.isEmpty {
             appState.route = .setup
@@ -22,24 +22,22 @@ struct RootView: View {
         }
     }
 
-
-
     var body: some View {
-        NavigationStack{
+        NavigationStack {
             switch appState.route {
             case .setup:
-                 SetupView()
+                SetupView()
 //               EscalationDebugView()
-                
+
             case .invoices:
                 InvoiceListView()
+
+            default:
+                EmptyView()
             }
         }
         .onAppear {
             evaluateInitialRoute()
         }
     }
-
 }
-
-

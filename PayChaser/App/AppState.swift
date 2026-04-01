@@ -5,12 +5,13 @@
 //  Created by Prashant Bhat on 10/02/26.
 //
 
-import SwiftUI
 import Combine
+import SwiftUI
 
-enum AppRoute {
+enum AppRoute: Hashable {
     case setup
     case invoices
+    case escalationLadder(Invoice)
 }
 
 final class AppState: ObservableObject {
@@ -20,5 +21,3 @@ final class AppState: ObservableObject {
     // @Published var isAuthenticated = false
     // @Published var isGuest = true
 }
-
-

@@ -5,45 +5,43 @@
 //  Created by Prashant Bhat on 16/02/26.
 //
 
-import SwiftUI
 import MessageUI
+import SwiftUI
 
 struct MailComposerView: UIViewControllerRepresentable {
-    
     var recipient: String
     var subject: String
     var body: String
     var onResult: (MFMailComposeResult) -> Void
-    
+
     func makeCoordinator() -> Coordinator {
         Coordinator(onResult: onResult)
     }
-    
+
     func makeUIViewController(context: Context) -> MFMailComposeViewController {
         let vc = MFMailComposeViewController()
         vc.mailComposeDelegate = context.coordinator
-        
+
         vc.setToRecipients([recipient])
         vc.setSubject(subject)
         vc.setMessageBody(body, isHTML: false)
-        
+
         return vc
     }
-    
-    func updateUIViewController(_ uiViewController: MFMailComposeViewController, context: Context) {}
-    
+
+    func updateUIViewController(_: MFMailComposeViewController, context _: Context) {}
+
     class Coordinator: NSObject, MFMailComposeViewControllerDelegate {
-        
         var onResult: (MFMailComposeResult) -> Void
-        
+
         init(onResult: @escaping (MFMailComposeResult) -> Void) {
             self.onResult = onResult
         }
-        
+
         func mailComposeController(
             _ controller: MFMailComposeViewController,
             didFinishWith result: MFMailComposeResult,
-            error: Error?
+            error _: Error?
         ) {
             controller.dismiss(animated: true)
             onResult(result)

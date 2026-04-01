@@ -3,6 +3,7 @@ import SwiftUI
 enum SeriousnessLevel {
     case friendly, firm, finalNotice, formalDemand
 }
+
 enum StepStatus {
     case completed, active, pending, last
 }
@@ -14,7 +15,7 @@ struct TimelineRow: View {
     let status: StepStatus
     let seriousness: SeriousnessLevel
     var isLast: Bool = false
-    
+
     // Formatting & Action properties
     var buttonTitle: String? = nil
     var isButtonEnabled: Bool = true
@@ -25,30 +26,32 @@ struct TimelineRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 15) {
             // MARK: - Icon and Connector Column
+
             VStack(spacing: 0) {
                 // Allows for extra spacing above the node (used for Formal Demand)
                 Spacer().frame(height: extraTopSpacing)
-                
+
                 statusIcon
                     .zIndex(1)
-                
+
                 if !isLast {
                     Rectangle()
                         .fill(status == .completed ? seriousnessColor : seriousnessColor.opacity(0.3))
                         .frame(width: 2)
                 }
             }
-            
+
             // MARK: - Text Content Column
+
             VStack(alignment: .leading, spacing: 2) {
                 // Gap adjustment for text to match the node spacing
                 Spacer().frame(height: extraTopSpacing)
-                
+
                 Text(title)
                     .font(.system(size: seriousness == .formalDemand ? 16 : 15,
-                                 weight: titleWeight))
+                                  weight: titleWeight))
                     .foregroundColor(status == .pending || status == .last ? .secondary : .primary)
-                
+
                 // GUIDELINE: Firmer subtext (Smaller but Darker/Medium weight)
                 if let subtext = customSubtext {
                     Text(subtext)
@@ -56,13 +59,13 @@ struct TimelineRow: View {
                         .foregroundColor(Color.blue) // Darker than standard secondary
                         .padding(.bottom, 2)
                 }
-                
+
                 if let subtitle = subtitle {
                     Text(subtitle)
                         .font(.system(size: 11))
                         .foregroundColor(.secondary)
                 }
-                
+
                 if status == .active, let buttonTitle = buttonTitle {
                     Button(action: { buttonAction?() }) {
                         Text(buttonTitle)
@@ -79,7 +82,7 @@ struct TimelineRow: View {
             }
             .padding(.top, 2)
             .padding(.bottom, isLast ? 0 : (status == .active ? 45 : 25))
-            
+
             Spacer()
         }
     }
@@ -99,7 +102,7 @@ struct TimelineRow: View {
         case .finalNotice, .formalDemand: return Color.blue
         }
     }
-    
+
     @ViewBuilder
     private var statusIcon: some View {
         switch status {

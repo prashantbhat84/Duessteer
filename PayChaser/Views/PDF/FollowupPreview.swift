@@ -4,21 +4,20 @@
 //
 //  Created by Prashant Bhat on 12/02/26.
 //
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 struct FollowUpPreviewView: View {
-
     let invoice: Invoice
     @Query private var settings: [UserSettings]
     @Environment(\.modelContext) private var context
     @State private var showingNameSheet = false
     @State private var tempName: String = ""
 
-
-     var senderName: String {
+    var senderName: String {
         settings.first?.senderName ?? ""
     }
+
     private func saveName() {
         if let existing = settings.first {
             existing.senderName = tempName
@@ -29,20 +28,18 @@ struct FollowUpPreviewView: View {
         showingNameSheet = false
     }
 
-
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-
                 Text("Follow-up Preview")
                     .font(.title2)
                     .fontWeight(.semibold)
 
-               Text(generatedMessage)
-                   .font(.body)
-                   .padding()
-                   .background(Color(.secondarySystemBackground))
-                   .clipShape(RoundedRectangle(cornerRadius: 12))
+                Text(generatedMessage)
+                    .font(.body)
+                    .padding()
+                    .background(Color(.secondarySystemBackground))
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
 
                 Spacer()
             }
@@ -74,9 +71,6 @@ struct FollowUpPreviewView: View {
                 }
             }
         }
-      
-
-
     }
 
     private var generatedMessage: String {
@@ -95,7 +89,4 @@ struct FollowUpPreviewView: View {
         \(senderName.isEmpty ? "Your Name" : senderName)
         """
     }
-
-  
 }
-

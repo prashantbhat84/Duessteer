@@ -1,25 +1,24 @@
- 
 
-import SwiftUI
+
 import SwiftData
+import SwiftUI
 
 struct AddInvoiceView: View {
-    
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
-    
+
     @State private var clientName = ""
     @State private var clientEmail = ""
     @State private var invoiceNumber = ""
-    @State private var amount : Double?
+    @State private var amount: Double?
     @State private var dueDate = Date()
     @State private var gracePeriod: Int = 0
     @State private var clientType: Invoice.ClientType = .newClient
-    
+
     var currencySymbol: String {
         Locale.current.currencySymbol ?? "$"
     }
-    
+
     var isFormValid: Bool {
         guard
             !clientName.trimmingCharacters(in: .whitespaces).isEmpty,
@@ -32,11 +31,12 @@ struct AddInvoiceView: View {
         }
         return true
     }
-    
+
     var body: some View {
         NavigationStack {
             Form {
                 // MARK: - Client Details
+
                 Section {
                     HStack {
                         Text(StaticContent.AddInvoice.clientName)
@@ -44,7 +44,7 @@ struct AddInvoiceView: View {
                         TextField(StaticContent.AddInvoice.clientName, text: $clientName)
                             .multilineTextAlignment(.trailing)
                     }
-                    
+
                     HStack {
                         Text(StaticContent.AddInvoice.clientEmail)
                         Spacer()
@@ -53,7 +53,7 @@ struct AddInvoiceView: View {
                             .textInputAutocapitalization(.never)
                             .multilineTextAlignment(.trailing)
                     }
-                    
+
                     VStack(alignment: .leading, spacing: 4) {
                         Picker(StaticContent.AddInvoice.paymentBehaviour, selection: $clientType) {
                             ForEach(Invoice.ClientType.allCases) { type in
@@ -61,20 +61,20 @@ struct AddInvoiceView: View {
                             }
                         }
                         .pickerStyle(.navigationLink)
-                        
+
                         Text(StaticContent.AddInvoice.helperTextforPaymentBehavior)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .padding(.leading, 2)
                     }
                     .padding(.vertical, 4)
-                    
+
                 } header: {
                     Text(StaticContent.AddInvoice.clientDetails)
-                        
                 }
-                
+
                 // MARK: - Invoice Details
+
                 Section {
                     HStack {
                         Text(StaticContent.AddInvoice.invoiceNumber)
@@ -82,21 +82,21 @@ struct AddInvoiceView: View {
                         TextField(StaticContent.AddInvoice.invoiceNumberPlaceHolderText, text: $invoiceNumber)
                             .multilineTextAlignment(.trailing)
                     }
-                    
+
                     HStack {
                         Text(StaticContent.AddInvoice.amount)
                         Spacer()
                         Text(currencySymbol)
                             .foregroundStyle(.secondary)
-                        TextField(StaticContent.AddInvoice.amountPlaceHolderText, value: $amount, format: .number.precision(.fractionLength(0...2)))
+                        TextField(StaticContent.AddInvoice.amountPlaceHolderText, value: $amount, format: .number.precision(.fractionLength(0 ... 2)))
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                             .font(.system(size: 17, weight: .semibold))
                             .fixedSize()
                     }
-                    
+
                     DatePicker(StaticContent.AddInvoice.invoiceDate, selection: $dueDate, displayedComponents: .date)
-                    
+
                     HStack {
                         Text(StaticContent.AddInvoice.gracePeriod)
                         Spacer()
@@ -107,15 +107,15 @@ struct AddInvoiceView: View {
                             }
                             .buttonStyle(.plain)
                             .foregroundStyle(gracePeriod > 0 ? .primary : .secondary)
-                            
+
                             Divider().frame(height: 20)
-                            
+
                             Text("\(gracePeriod) \(StaticContent.AddInvoice.days)")
                                 .font(.system(size: 17, weight: .medium))
                                 .frame(minWidth: 35).multilineTextAlignment(.center)
-                            
+
                             Divider().frame(height: 20)
-                            
+
                             Button(action: { gracePeriod += 1 }) {
                                 Image(systemName: "plus").font(.system(size: 14, weight: .bold))
                                     .padding(.horizontal, 12).padding(.vertical, 8)
@@ -126,7 +126,7 @@ struct AddInvoiceView: View {
                         .cornerRadius(8)
                     }
                     .padding(.vertical, 2)
-                    
+
                 } header: {
                     Text(StaticContent.AddInvoice.invoiceDetails)
                 }
@@ -144,7 +144,7 @@ struct AddInvoiceView: View {
             }
         }
     }
-    
+
     private func saveInvoice() {
         guard let amount else { return }
         let invoice = Invoice(

@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct EscalationDebugView: View {
-
     private let engine = RecoveryEngine()
 
     // MARK: Debug Controls
@@ -19,19 +18,14 @@ struct EscalationDebugView: View {
     @State private var result: RecoveryState?
 
     var body: some View {
-
         NavigationStack {
-
             ScrollView {
-
                 VStack(spacing: 14) {
-
                     stageCard
                     timingCard
                     escalationCard
                     deadlineCard
                     resultCard
-
                 }
                 .padding()
             }
@@ -43,14 +37,11 @@ struct EscalationDebugView: View {
     // MARK: Stage Card
 
     private var stageCard: some View {
-
         VStack(alignment: .leading, spacing: 8) {
-
             Text("Stage")
                 .font(.headline)
 
             Picker("", selection: $stage) {
-
                 ForEach(EscalationStage.allCases, id: \.self) { stage in
                     Text(stage.displayName)
                         .tag(stage)
@@ -64,22 +55,20 @@ struct EscalationDebugView: View {
     // MARK: Timing Card
 
     private var timingCard: some View {
-
         VStack(alignment: .leading, spacing: 10) {
-
             Text("Timing")
                 .font(.headline)
 
             Stepper(
                 "Days From Due: \(daysFromDue)",
                 value: $daysFromDue,
-                in: -30...120
+                in: -30 ... 120
             )
 
             Stepper(
                 "Grace Period: \(grace)",
                 value: $grace,
-                in: 0...30
+                in: 0 ... 30
             )
 
             Toggle("Paid", isOn: $paid)
@@ -90,9 +79,7 @@ struct EscalationDebugView: View {
     // MARK: Escalation Card
 
     private var escalationCard: some View {
-
         VStack(alignment: .leading, spacing: 10) {
-
             Text("Escalation")
                 .font(.headline)
 
@@ -101,7 +88,7 @@ struct EscalationDebugView: View {
                     ? "Last Escalation: Never"
                     : "Last Escalation: \(lastEscDays)d",
                 value: $lastEscDays,
-                in: -1...30
+                in: -1 ... 30
             )
 
             Button("Evaluate Engine") {
@@ -115,20 +102,17 @@ struct EscalationDebugView: View {
     // MARK: Deadline Card
 
     private var deadlineCard: some View {
-
         VStack(alignment: .leading, spacing: 10) {
-
             Text("Formal Demand Deadline")
                 .font(.headline)
 
             Toggle("Include Deadline", isOn: $includeDeadline)
 
             if includeDeadline {
-
                 Stepper(
                     "Offset: \(deadlineOffset)",
                     value: $deadlineOffset,
-                    in: -10...30
+                    in: -10 ... 30
                 )
             }
         }
@@ -138,14 +122,11 @@ struct EscalationDebugView: View {
     // MARK: Result Card
 
     private var resultCard: some View {
-
         VStack(alignment: .leading, spacing: 8) {
-
             Text("Engine Result")
                 .font(.headline)
 
             if let r = result {
-
                 DebugRow("Stage", r.currentStage.displayName)
                 DebugRow("Next", r.nextRecommendedStage?.displayName ?? "-")
                 DebugRow("Days Overdue", "\(r.daysOverdue)")
@@ -155,7 +136,6 @@ struct EscalationDebugView: View {
                 DebugRow("Reason", r.recommendationReason)
 
             } else {
-
                 Text("Tap Evaluate")
                     .foregroundColor(.secondary)
             }
@@ -166,7 +146,6 @@ struct EscalationDebugView: View {
     // MARK: Evaluate Engine
 
     private func evaluate() {
-
 //        let invoice = Invoice.makeTestInvoice(
 //            stage: stage,
 //            daysFromDueDate: daysFromDue,
@@ -182,13 +161,12 @@ struct EscalationDebugView: View {
 }
 
 ////////////////////////////////////////////////////////////
-///
-/// DEBUG ROW
-///
+//
+// DEBUG ROW
+//
 ////////////////////////////////////////////////////////////
 
 struct DebugRow: View {
-
     let title: String
     let value: String
 
@@ -198,9 +176,7 @@ struct DebugRow: View {
     }
 
     var body: some View {
-
         HStack {
-
             Text(title)
 
             Spacer()
@@ -212,17 +188,14 @@ struct DebugRow: View {
 }
 
 ////////////////////////////////////////////////////////////
-///
-/// CARD STYLE
-///
+//
+// CARD STYLE
+//
 ////////////////////////////////////////////////////////////
 
 extension View {
-
     func cardStyle() -> some View {
-
-        self
-            .padding(12)
+        padding(12)
             .background(.thinMaterial)
             .cornerRadius(12)
     }

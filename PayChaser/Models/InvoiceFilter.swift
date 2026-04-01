@@ -12,5 +12,7 @@ enum InvoiceFilter: String, CaseIterable, Identifiable {
     case overdue = "Overdue"
     case paid = "Paid"
 
-    var id: String { rawValue }
+    var id: String {
+        rawValue
+    }
 }

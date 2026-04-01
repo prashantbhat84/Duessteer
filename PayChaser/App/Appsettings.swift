@@ -10,7 +10,7 @@ import SwiftData
 @Model
 class AppSettings {
     var senderName: String
-    
+
     init(senderName: String = "") {
         self.senderName = senderName
     }

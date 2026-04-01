@@ -8,9 +8,8 @@ import SwiftUI
 
 struct ConfirmEmailSentActionView: View {
     var onMarkAsSent: () -> Void
-    var onCancel : () -> Void
+    var onCancel: () -> Void
     @Environment(\.dismiss) var dismissSheet
-    
 
     var body: some View {
         VStack(spacing: 24) {
@@ -18,7 +17,7 @@ struct ConfirmEmailSentActionView: View {
             Text("Did you send the email?")
                 .font(.system(size: 20, weight: .bold))
                 .padding(.top, 35)
-            
+
             VStack(spacing: 12) {
                 // Primary Action
                 Button(action: {
@@ -33,11 +32,11 @@ struct ConfirmEmailSentActionView: View {
                         .foregroundColor(.white)
                         .cornerRadius(12)
                 }
-                
+
                 // Secondary Action
                 Button(action: {
                     dismissSheet()
-                    
+
                 }) {
                     Text("Dismiss")
                         .font(.system(size: 16, weight: .semibold))
@@ -49,7 +48,7 @@ struct ConfirmEmailSentActionView: View {
                 }
             }
             .padding(.horizontal, 24)
-            
+
             Spacer()
         }
         .background(Color.white)
