@@ -88,7 +88,6 @@ struct RecoveryEngine {
 
         let coolingDown = isCoolingDown(invoice: invoice, now: now, isTestMode: isTestMode)
 //        let message = messageFor(stage: nextStage, clientType: clientType)
-
         return RecoveryState(
             id: invoice.id,
             currentStage: currentStage,

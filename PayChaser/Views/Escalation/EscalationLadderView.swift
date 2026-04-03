@@ -126,9 +126,20 @@ struct EscalationLadderView: View {
         .background(Color(uiColor: .systemGroupedBackground))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $isShowingEmailPreview) {
-            EmailPreviewView(invoice: invoice, path: $path) {
-                path = NavigationPath([invoice]) // Reset the path to pop back to  invoice details
-            }
+            EmailPreviewView(
+                invoice: invoice,
+                path: $path,
+                onComplete: {
+                    viewModel.performEscalation(context: context) {
+                    }
+                    path = NavigationPath([invoice])
+                },
+                onEscalationSuccess: {
+                    dismiss()
+                    viewModel.performEscalation(context: context) {
+                    }
+                }
+            )
         }
     }
 
@@ -203,10 +214,6 @@ struct EscalationLadderView: View {
     private func handleEscalationButton() {
         // 3. Set the state to true to trigger navigation
         isShowingEmailPreview = true
-
-        // viewModel.performEscalation(context: context){
-        //     dismiss()
-        // }
     }
 
     private func handleProfessionalAssistance() {

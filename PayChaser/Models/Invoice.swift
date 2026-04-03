@@ -92,7 +92,6 @@ final class Invoice {
         now: Date = Date()
     ) {
         guard next.rawValue == escalationStage.rawValue + 1 else { return }
-
         escalationStage = next
         lastEscalationSentAt = now
 

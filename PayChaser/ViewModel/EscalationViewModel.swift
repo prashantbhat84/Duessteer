@@ -75,7 +75,7 @@ class EscalationViewModel {
     }
 
     /// Add the 'onComplete' parameter here
-    func performEscalation(
+    func  performEscalation(
         context: ModelContext,
         onComplete: @escaping () -> Void
     ) {

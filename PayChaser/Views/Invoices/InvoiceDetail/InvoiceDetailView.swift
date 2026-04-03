@@ -11,6 +11,7 @@ struct InvoiceDetailView: View {
     @Environment(\.modelContext) private var context
 
     // Fix: Added a default init to prevent errors in InvoiceListView
+//    @State var viewModel: EscalationViewModel
     @State var viewModel: EscalationViewModel
     @Query private var settings: [AppSettings]
 
@@ -70,6 +71,7 @@ struct InvoiceDetailView: View {
                                             .font(.caption)
                                     }
                                 }
+                                .foregroundColor(state.canEscalate || state.currentStage == .awaitingPayment ? .accentColor : .secondary)
                             }
                             .disabled(!state.canEscalate && state.currentStage != .awaitingPayment)
                         }
@@ -141,6 +143,9 @@ struct InvoiceDetailView: View {
                 .padding(25)
                 .zIndex(1) // Ensures it sits above the background
             }
+        }
+        .onChange(of: invoice) { _ in
+            viewModel.refreshState()
         }
     }
 
