@@ -8,23 +8,20 @@
 import MessageUI
 import SwiftUI
 
-
 struct MailView: UIViewControllerRepresentable {
     let subject: String
     let body: String
     let to: String
-
     @Binding var isShowing: Bool
-    private var onSent: () -> Void
+    private var onFinish: (EmailActionResult) -> Void
 
-    init(subject: String, body: String, to: String, isShowing: Binding<Bool>, onSent: @escaping () -> Void) {
+    init(subject: String, body: String, to: String, isShowing: Binding<Bool>, onFinish: @escaping (EmailActionResult) -> Void) {
         self.subject = subject
         self.body = body
         self.to = to
-        self._isShowing = isShowing
-        self.onSent = onSent
+        _isShowing = isShowing
+        self.onFinish = onFinish
     }
-    
 
     func makeUIViewController(context: Context) -> MFMailComposeViewController {
         let vc = MFMailComposeViewController()
@@ -35,39 +32,38 @@ struct MailView: UIViewControllerRepresentable {
         return vc
     }
 
-    func updateUIViewController(_ uiViewController: MFMailComposeViewController, context: Context) {}
+    func updateUIViewController(_: MFMailComposeViewController, context _: Context) {}
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(isShowing: $isShowing, onSent: onSent)
+        Coordinator(isShowing: $isShowing, onFinish: onFinish)
     }
 
     class Coordinator: NSObject, MFMailComposeViewControllerDelegate {
         @Binding var isShowing: Bool
-          var onSent:()->Void
+        var onFinish: (EmailActionResult) -> Void
 
-        init(isShowing: Binding<Bool>, onSent: @escaping ()->Void) {
+        init(isShowing: Binding<Bool>, onFinish: @escaping (EmailActionResult) -> Void) {
             _isShowing = isShowing
-            self.onSent = onSent
+            self.onFinish = onFinish
         }
 
-        func mailComposeController(_ controller: MFMailComposeViewController, didFinishWith result: MFMailComposeResult, error: Error?) {
+        func mailComposeController(_: MFMailComposeViewController, didFinishWith result: MFMailComposeResult, error: Error?) {
             isShowing = false
+            var actionResult: EmailActionResult
             switch result {
-                        case .cancelled:
-                            print("User tapped Cancel: Mail discarded.")
-                        case .saved:
-                            print("User tapped Done: Mail saved to Drafts.")
-                        case .sent:
-                            print("Success: Mail has been queued/sent.")
-                            onSent()
-                             
-                             
-                        case .failed:
-                            print("Error: Mail could not be sent. \(error?.localizedDescription ?? "")")
-                        @unknown default:
-                            break
-                        }
-            
+            case .cancelled:
+                actionResult = .cancelled
+            case .saved:
+                actionResult = .saved
+            case .sent:
+                actionResult = .sent
+            case .failed:
+                actionResult = .failed
+                print("Error: Mail could not be sent. \(error?.localizedDescription ?? "")")
+            @unknown default:
+                actionResult = .idle
+            }
+            onFinish(actionResult)
         }
     }
 }

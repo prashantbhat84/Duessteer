@@ -134,10 +134,16 @@ struct EscalationLadderView: View {
                     }
                     path = NavigationPath([invoice])
                 },
+                
                 onEscalationSuccess: {
-                    dismiss()
                     viewModel.performEscalation(context: context) {
                     }
+                    dismiss()
+                    
+                },
+                onExitToDetail: {
+                    dismiss()
+                    
                 }
             )
         }

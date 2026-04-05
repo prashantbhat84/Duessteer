@@ -1,6 +1,12 @@
 import Foundation
 import SwiftData
-
+enum EmailActionResult: String, Codable {
+    case idle
+    case sent
+    case cancelled
+    case saved
+    case failed
+}
 @Model
 final class Invoice {
     @Attribute(.unique) var id: UUID
@@ -23,12 +29,14 @@ final class Invoice {
     var pauseUntil: Date?
     var pausedAt: Date?
     var clientTypeRaw: String = ClientType.newClient.rawValue
+    
     enum PauseReason: String {
         case clientRequestedExtension
         case dispute
         case internalHold
         case manual
     }
+   
 
     enum ClientType: String, CaseIterable, Identifiable {
         case newClient = "New client"
@@ -53,6 +61,12 @@ final class Invoice {
             }
         }
     }
+    var lastEmailActionResultRaw: String = EmailActionResult.idle.rawValue
+
+        var lastEmailActionResult: EmailActionResult {
+            get { EmailActionResult(rawValue: lastEmailActionResultRaw) ?? .idle }
+            set { lastEmailActionResultRaw = newValue.rawValue }
+        }
 
     var pauseReason: PauseReason? {
         get { pauseReasonRaw.flatMap { PauseReason(rawValue: $0) } }
@@ -91,6 +105,7 @@ final class Invoice {
         messagePreview: String,
         now: Date = Date()
     ) {
+        print("advance escalation called with stage: \(next.displayName)")
         guard next.rawValue == escalationStage.rawValue + 1 else { return }
         escalationStage = next
         lastEscalationSentAt = now

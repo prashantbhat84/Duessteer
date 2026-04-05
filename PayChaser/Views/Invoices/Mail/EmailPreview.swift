@@ -4,11 +4,14 @@ import MessageUI
 struct EmailPreviewView: View {
     @State private var showToast: Bool = false
     @State private var showBottomSheet = false
+    @State private var showInterventionModal = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     let invoice: Invoice
     var onComplete: () -> Void
     var onEscalationSuccess:()->Void
+    var onExitToDetail:() -> Void
+    
     @Binding var path: NavigationPath
     @State private var viewModel: EscalationViewModel
     
@@ -16,11 +19,13 @@ struct EmailPreviewView: View {
     @State private var showMailSheet = false
     @State private var showMailError = false
 
-    init(invoice: Invoice, path: Binding<NavigationPath>, onComplete: @escaping () -> Void, onEscalationSuccess: @escaping () -> Void) {
+    init(invoice: Invoice, path: Binding<NavigationPath>, onComplete: @escaping () -> Void, onEscalationSuccess: @escaping () -> Void, onExitToDetail: @escaping () -> Void) {
         self.invoice = invoice
         _path = path
         self.onComplete = onComplete
         self.onEscalationSuccess = onEscalationSuccess
+        self.onExitToDetail = onExitToDetail
+       
         _viewModel = State(initialValue: EscalationViewModel(invoice: invoice))
     }
 
@@ -139,6 +144,7 @@ struct EmailPreviewView: View {
                 .padding(.horizontal)
                 .background(Color.white)
             }
+            
 
             // Toast Overlay (Visible for 10 seconds)
             if showToast {
@@ -167,11 +173,27 @@ struct EmailPreviewView: View {
         .navigationBarTitleDisplayMode(.inline)
         // Native Mail Sheet
         .sheet(isPresented: $showMailSheet) {
-            MailView(subject: subject, body: emailBody, to: viewModel.invoice.clientEmail, isShowing: $showMailSheet){
-                  dismiss()
-                  onEscalationSuccess()
+            MailView(
+                subject: subject,
+                body: emailBody,
+                to: viewModel.invoice.clientEmail,
+                isShowing: $showMailSheet
+            ) { result in
+                // This 'result' comes from the Coordinator calling onFinish(actionResult)
+                invoice.lastEmailActionResult = result
+                print("Email action result: \(result)")
+                if result == .sent {
+                    onEscalationSuccess()
+                               
+                }
+                if(result == .cancelled || result == .failed || result == .saved){
+                    print("Cancelled email sheet")
+                    onExitToDetail()
+                }
+                dismiss()
             }
         }
+
         // Error Alert
         .alert("Email Not Configured", isPresented: $showMailError) {
             Button("OK", role: .cancel) { }

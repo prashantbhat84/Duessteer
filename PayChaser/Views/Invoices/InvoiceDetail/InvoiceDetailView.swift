@@ -20,6 +20,9 @@ struct InvoiceDetailView: View {
     @State private var showMailComposer = false
     @State private var pendingEscalation: EscalationStage?
     @State private var showEditSheet = false
+    @State private var showInterventionModal = false
+    @State private var showEscalationSuccessToast = false
+    @State private var draftExists = false
 
     init(invoice: Invoice, path: Binding<NavigationPath>) {
         self.invoice = invoice
@@ -54,6 +57,14 @@ struct InvoiceDetailView: View {
                     if let recoveryState {
                         StatusHeaderView(invoice: invoice, state: recoveryState)
                     }
+                }
+                if showEscalationSuccessToast {
+                    EmailSuccessBanner()
+                }
+                if draftExists{
+                    EmailSavedBanner(onSendNow:{
+                        print("Send now tapped")
+                    })
                 }
                 Section {
                     if invoice.paidAt == nil, invoice.deletedAt == nil {
@@ -116,6 +127,29 @@ struct InvoiceDetailView: View {
             .disabled(showPauseConfirm) // Prevents clicking the list while dialog is open
             .blur(radius: showPauseConfirm ? 3 : 0) // Aesthetic touch
             .onAppear {
+                if invoice.lastEmailActionResult == .cancelled {
+                    showInterventionModal = true
+                }
+                if invoice.lastEmailActionResult == .sent {
+                    showEscalationSuccessToast = true
+                    draftExists = false
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
+                        withAnimation {
+                            showEscalationSuccessToast = false
+                        }
+                    }
+                }
+                if invoice.lastEmailActionResult == .saved {
+                    draftExists = true
+                    
+                }
+                if invoice.lastEmailActionResult == .failed {}
+
+                if(invoice.lastEmailActionResult != .saved){
+                    invoice.lastEmailActionResult = .idle
+                    
+                }
+                
                 viewModel.refreshState()
             }
             .onReceive(timer) { _ in
@@ -128,6 +162,33 @@ struct InvoiceDetailView: View {
             .sheet(isPresented: $showEditSheet) {
                 EditInvoiceView(invoice: invoice)
             }
+            if showInterventionModal {
+                Color.black.opacity(0.4)
+                    .ignoresSafeArea()
+                    .transition(.opacity)
+                    .onTapGesture {
+                        // Optional: close on tap outside
+                        // withAnimation { showIntervention = false }
+                    }
+
+                ReminderInterventionModal(
+                    invoiceAmount: invoice.formattedAmount,
+                    onContinue: {
+                        withAnimation(.spring()) {
+                            showInterventionModal = false
+                        }
+                    },
+                    onSkip: {
+                        withAnimation(.spring()) {
+                            showInterventionModal = false
+                        }
+
+                        // Action: User accepts not sending, stay on detail
+                    }
+                )
+                .transition(.scale(scale: 0.9).combined(with: .opacity))
+            }
+
             if showPauseConfirm {
                 // Dimmed background
                 Color.black.opacity(0.35)

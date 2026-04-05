@@ -79,10 +79,12 @@ class EscalationViewModel {
         context: ModelContext,
         onComplete: @escaping () -> Void
     ) {
+        print("perform escalation called")
         guard let nextStage = recoveryState?.nextRecommendedStage else {
             return
         }
         let messagePreview = generateMessagePreview(for: nextStage, invoice: invoice)
+        print(nextStage)
         // 1. Logic
         invoice.advanceEscalation(to: nextStage, messagePreview: messagePreview)
 
