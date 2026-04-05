@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+
 enum EmailActionResult: String, Codable {
     case idle
     case sent
@@ -7,6 +8,7 @@ enum EmailActionResult: String, Codable {
     case saved
     case failed
 }
+
 @Model
 final class Invoice {
     @Attribute(.unique) var id: UUID
@@ -29,14 +31,13 @@ final class Invoice {
     var pauseUntil: Date?
     var pausedAt: Date?
     var clientTypeRaw: String = ClientType.newClient.rawValue
-    
+
     enum PauseReason: String {
         case clientRequestedExtension
         case dispute
         case internalHold
         case manual
     }
-   
 
     enum ClientType: String, CaseIterable, Identifiable {
         case newClient = "New client"
@@ -61,12 +62,13 @@ final class Invoice {
             }
         }
     }
+
     var lastEmailActionResultRaw: String = EmailActionResult.idle.rawValue
 
-        var lastEmailActionResult: EmailActionResult {
-            get { EmailActionResult(rawValue: lastEmailActionResultRaw) ?? .idle }
-            set { lastEmailActionResultRaw = newValue.rawValue }
-        }
+    var lastEmailActionResult: EmailActionResult {
+        get { EmailActionResult(rawValue: lastEmailActionResultRaw) ?? .idle }
+        set { lastEmailActionResultRaw = newValue.rawValue }
+    }
 
     var pauseReason: PauseReason? {
         get { pauseReasonRaw.flatMap { PauseReason(rawValue: $0) } }

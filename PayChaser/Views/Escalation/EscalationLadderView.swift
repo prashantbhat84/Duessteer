@@ -130,20 +130,15 @@ struct EscalationLadderView: View {
                 invoice: invoice,
                 path: $path,
                 onComplete: {
-                    viewModel.performEscalation(context: context) {
-                    }
+                    viewModel.performEscalation(context: context) {}
                     path = NavigationPath([invoice])
                 },
-                
                 onEscalationSuccess: {
-                    viewModel.performEscalation(context: context) {
-                    }
+                    viewModel.performEscalation(context: context) {}
                     dismiss()
-                    
                 },
                 onExitToDetail: {
                     dismiss()
-                    
                 }
             )
         }
