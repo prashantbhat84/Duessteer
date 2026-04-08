@@ -32,7 +32,7 @@ struct ReminderInterventionModal: View {
                     .font(.system(size: 20, weight: .bold))
                     .foregroundColor(.primary)
 
-                Text(" \(invoiceAmount) is still unpaid.Most clients pay only after follow-ups.")
+                Text(" \(invoiceAmount) is still unpaid. Most clients pay only after follow-ups.")
                     .font(.system(size: 16))
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
@@ -43,7 +43,7 @@ struct ReminderInterventionModal: View {
             VStack(spacing: 12) {
                 // Primary CTA: Blue
                 Button(action: onContinue) {
-                    Text("Continue sending")
+                    Text("Send Remider Now")
                         .font(.system(size: 16, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
@@ -54,7 +54,7 @@ struct ReminderInterventionModal: View {
 
                 // Secondary CTA: Gray/Secondary
                 Button(action: onSkip) {
-                    Text("Skip for now")
+                    Text("I'll send later")
                         .font(.system(size: 16, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)

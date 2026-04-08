@@ -20,7 +20,6 @@ struct InvoiceDetailView: View {
     @State private var showMailComposer = false
     @State private var pendingEscalation: EscalationStage?
     @State private var showEditSheet = false
-    @State private var showInterventionModal = false
     @State private var showEscalationSuccessToast = false
     @State private var draftExists = false
 
@@ -100,15 +99,19 @@ struct InvoiceDetailView: View {
                         Label(StaticContent.InvoiceDetail.escalationHistory, systemImage: StaticContent.InvoiceDetail.escalationHistoryIcon)
                     }
                 }
-                Section {
-                    // pause escalation.
-                    Button {
-                        showPauseConfirm = true
-                    } label: {
-                        Label(StaticContent.InvoiceDetail.pauseEscalationButtonTitle, systemImage: "pause.circle.fill")
-                            .foregroundColor(.blue)
+                if invoice.paidAt == nil  && invoice.deletedAt == nil{
+                    Section {
+                        // pause escalation.
+                        Button {
+                            showPauseConfirm = true
+                        } label: {
+                            Label(StaticContent.InvoiceDetail.pauseEscalationButtonTitle, systemImage: "pause.circle.fill")
+                                .foregroundColor(.blue)
+                        }
                     }
                 }
+                    
+                
 
                 Section {
                     if invoice.paidAt == nil && invoice.deletedAt == nil {
@@ -127,9 +130,6 @@ struct InvoiceDetailView: View {
             .disabled(showPauseConfirm) // Prevents clicking the list while dialog is open
             .blur(radius: showPauseConfirm ? 3 : 0) // Aesthetic touch
             .onAppear {
-                if invoice.lastEmailActionResult == .cancelled {
-                    showInterventionModal = true
-                }
                 if invoice.lastEmailActionResult == .sent {
                     showEscalationSuccessToast = true
                     draftExists = false
@@ -162,32 +162,7 @@ struct InvoiceDetailView: View {
             .sheet(isPresented: $showEditSheet) {
                 EditInvoiceView(invoice: invoice)
             }
-            if showInterventionModal {
-                Color.black.opacity(0.4)
-                    .ignoresSafeArea()
-                    .transition(.opacity)
-                    .onTapGesture {
-                        // Optional: close on tap outside
-                        // withAnimation { showIntervention = false }
-                    }
 
-                ReminderInterventionModal(
-                    invoiceAmount: invoice.formattedAmount,
-                    onContinue: {
-                        withAnimation(.spring()) {
-                            showInterventionModal = false
-                        }
-                    },
-                    onSkip: {
-                        withAnimation(.spring()) {
-                            showInterventionModal = false
-                        }
-
-                        // Action: User accepts not sending, stay on detail
-                    }
-                )
-                .transition(.scale(scale: 0.9).combined(with: .opacity))
-            }
 
             if showPauseConfirm {
                 // Dimmed background
@@ -205,7 +180,7 @@ struct InvoiceDetailView: View {
                 .zIndex(1) // Ensures it sits above the background
             }
         }
-        .onChange(of: invoice) { _ in
+        .onChange(of: invoice) {
             viewModel.refreshState()
         }
     }
@@ -217,13 +192,17 @@ struct InvoiceDetailView: View {
     }
 
     func markAsPaid() {
+        invoice.lastEmailActionResult = .idle
+        draftExists = false
         invoice.markAsPaid()
         try? context.save()
         dismiss()
     }
 
     func deleteInvoice() {
-        invoice.softDelete()
+        invoice.lastEmailActionResult = .idle
+        draftExists = false
+        invoice.softDelete()        
         try? context.save()
         dismiss()
     }

@@ -12,7 +12,7 @@ struct PauseEscalationView: View {
 
     var body: some View {
         VStack(spacing: 20) {
-            Text("Confirm Action")
+            Text("Why are you pausing escalation?")
                 .font(.headline)
 
             Text("Are you sure you want to do this?")

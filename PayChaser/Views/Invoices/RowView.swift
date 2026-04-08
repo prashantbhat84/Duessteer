@@ -45,11 +45,9 @@ struct InvoiceRowView: View {
             }
 
             if invoice.paidAt != nil {
-                if let next = state.nextRecommendedStage {
-                    Text("\(StaticContent.RowView.next) \(StaticContent.InvoiceList.invoiceMarkedComplete)")
-                        .font(.footnote)
-                        .foregroundColor(.blue)
-                }
+                Text("\(StaticContent.RowView.next) \(StaticContent.InvoiceList.invoiceMarkedComplete)")
+                    .font(.footnote)
+                    .foregroundColor(.blue)
             }
         }
         .padding(.vertical, 4)

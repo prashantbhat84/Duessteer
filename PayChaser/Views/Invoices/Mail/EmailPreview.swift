@@ -1,20 +1,21 @@
-import SwiftUI
 import MessageUI
+import SwiftUI
 
 struct EmailPreviewView: View {
     @State private var showToast: Bool = false
     @State private var showBottomSheet = false
     @State private var showInterventionModal = false
+    @State private var showFailureModal = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     let invoice: Invoice
     var onComplete: () -> Void
-    var onEscalationSuccess:()->Void
-    var onExitToDetail:() -> Void
-    
+    var onEscalationSuccess: () -> Void
+    var onExitToDetail: () -> Void
+
     @Binding var path: NavigationPath
     @State private var viewModel: EscalationViewModel
-    
+
     // New states for Mail logic
     @State private var showMailSheet = false
     @State private var showMailError = false
@@ -25,7 +26,7 @@ struct EmailPreviewView: View {
         self.onComplete = onComplete
         self.onEscalationSuccess = onEscalationSuccess
         self.onExitToDetail = onExitToDetail
-       
+
         _viewModel = State(initialValue: EscalationViewModel(invoice: invoice))
     }
 
@@ -122,6 +123,7 @@ struct EmailPreviewView: View {
                         if MFMailComposeViewController.canSendMail() {
                             showMailSheet = true
                         } else {
+                            print("show mail error")
                             showMailError = true
                         }
                     }) {
@@ -144,8 +146,62 @@ struct EmailPreviewView: View {
                 .padding(.horizontal)
                 .background(Color.white)
             }
-            
 
+            if showInterventionModal {
+                Color.black.opacity(0.4)
+                    .ignoresSafeArea()
+                    .transition(.opacity)
+                    .onTapGesture {
+                        // Optional: close on tap outside
+                        // withAnimation { showIntervention = false }
+                    }
+
+                ReminderInterventionModal(
+                    invoiceAmount: invoice.formattedAmount,
+                    onContinue: {
+                        withAnimation(.spring()) {
+                            showInterventionModal = false
+                            DispatchQueue.main.async {
+                                showMailSheet = true
+                            }
+                        }
+                    },
+                    onSkip: {
+                        withAnimation(.spring()) {
+                            showInterventionModal = false
+                            onExitToDetail()
+                        }
+
+                        // Action: User accepts not sending, stay on detail
+                    }
+                )
+
+                .transition(.scale(scale: 0.9).combined(with: .opacity))
+            }
+            if showFailureModal {
+                Color.black.opacity(0.4)
+                    .ignoresSafeArea()
+                    .transition(.opacity)
+                    .onTapGesture {
+                        // Optional: close on tap outside
+                        // withAnimation { showIntervention = false }
+                    }
+
+                EmailFailureModal(
+                    onRetry: {
+                        showFailureModal = false
+                        DispatchQueue.main.async {
+                            showMailSheet = true
+                        }
+                    },
+                    onUseCopy: {
+                        showFailureModal = false
+                        copyToClipboard()
+                    }
+                )
+
+                .transition(.scale(scale: 0.9).combined(with: .opacity))
+            }
             // Toast Overlay (Visible for 10 seconds)
             if showToast {
                 VStack {
@@ -171,6 +227,14 @@ struct EmailPreviewView: View {
         }
         .navigationTitle("Email Preview")
         .navigationBarTitleDisplayMode(.inline)
+        // Error Alert
+        .alert("Email not available", isPresented: $showMailError) {
+            Button("Copy Email", role: .cancel) {
+                copyToClipboard()
+            }
+        } message: {
+            Text("Mail is not set up on this device. You can copy the email and send it manually.")
+        }
         // Native Mail Sheet
         .sheet(isPresented: $showMailSheet) {
             MailView(
@@ -181,24 +245,26 @@ struct EmailPreviewView: View {
             ) { result in
                 // This 'result' comes from the Coordinator calling onFinish(actionResult)
                 invoice.lastEmailActionResult = result
-                print("Email action result: \(result)")
+                showMailSheet = false
                 if result == .sent {
                     onEscalationSuccess()
-                               
                 }
-                if(result == .cancelled || result == .failed || result == .saved){
-                    print("Cancelled email sheet")
+                if result == .saved {
                     onExitToDetail()
                 }
-                dismiss()
+                if result == .cancelled {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        showInterventionModal = true
+                    }
+                }
+                if result == .failed {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        showFailureModal = true
+                    }
+                }
             }
-        }
 
-        // Error Alert
-        .alert("Email Not Configured", isPresented: $showMailError) {
-            Button("OK", role: .cancel) { }
-        } message: {
-            Text("Please configure a mail account in iOS Settings to send emails.")
+
         }
         .sheet(isPresented: $showBottomSheet) {
             ConfirmEmailSentActionView(
@@ -229,15 +295,13 @@ struct EmailPreviewView: View {
             showToast = true
         }
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
             withAnimation {
                 showToast = false
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                 showBottomSheet = true
             }
         }
     }
 }
-
-

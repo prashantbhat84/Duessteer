@@ -101,7 +101,7 @@ enum StaticContent {
 
     /// invoice detail screen
     enum InvoiceDetail {
-        static let startEscalation = "Start Escalation"
+        static let startEscalation = "Start Escalation Plan"
         static let continueEscalation = "Continue "
         static let viewEscalation = "View Escalation"
         static let escalationButtonTitleIcon = "paperplane.fill"
