@@ -31,6 +31,17 @@ final class Invoice {
     var pauseUntil: Date?
     var pausedAt: Date?
     var clientTypeRaw: String = ClientType.newClient.rawValue
+    var lastAcknowledgedStageRaw: Int?
+    
+    var lastAcknowledgedStage: EscalationStage? {
+        get {
+            guard let raw = lastAcknowledgedStageRaw else { return nil }
+            return EscalationStage(rawValue: raw)
+        }
+        set {
+            lastAcknowledgedStageRaw = newValue?.rawValue
+        }
+    }
 
     enum PauseReason: String {
         case clientRequestedExtension
