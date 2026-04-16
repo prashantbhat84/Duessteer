@@ -38,16 +38,34 @@ struct InvoiceRowView: View {
                     .fontWeight(.semibold)
                     .foregroundColor(invoice.deletedAt == nil ? .red : .secondary)
             }
-            if invoice.deletedAt == nil {
+            if invoice.deletedAt == nil && !invoice.isPaused && invoice.paidAt == nil {
                 Text(currentStageText)
                     .font(.footnote)
                     .foregroundColor(.secondary)
             }
 
-            if invoice.paidAt != nil {
+            if invoice.paidAt != nil  {
                 Text("\(StaticContent.RowView.next) \(StaticContent.InvoiceList.invoiceMarkedComplete)")
                     .font(.footnote)
                     .foregroundColor(.blue)
+            }
+            if invoice.isPaused && invoice.paidAt == nil && invoice.deletedAt == nil {
+                let pauseReasonText: String = {
+                    // Try to render a friendly description for the pause reason.
+                    // If `pauseReasonRaw` is an enum with a `rawValue`, prefer that; otherwise fall back to `String(describing:)`.
+                    if let reason = invoice.pauseReasonRaw {
+                        if let rawRepresentable = reason as? any RawRepresentable, let raw = rawRepresentable.rawValue as? String {
+                            return raw.capitalized
+                        } else {
+                            return String(describing: reason)
+                        }
+                    } else {
+                        return "Unknown reason"
+                    }
+                }()
+                Text("\(Text("\(Image(systemName: "pause.circle.fill")) Paused").foregroundColor(.orange)) after \(state.currentStage.displayName) (\(Text(pauseReasonText.capitalized).foregroundColor(.gray)))")
+                    .font(.footnote)
+
             }
         }
         .padding(.vertical, 4)
@@ -76,6 +94,8 @@ struct InvoiceRowView: View {
             return StaticContent.RowView.externalAction
         case .paid:
             return StaticContent.EscalationStage.paid
+        case .paused:
+            return StaticContent.EscalationStage.paused
         }
     }
 }

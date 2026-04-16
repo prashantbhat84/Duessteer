@@ -69,7 +69,33 @@ final class Invoice {
         get { EmailActionResult(rawValue: lastEmailActionResultRaw) ?? .idle }
         set { lastEmailActionResultRaw = newValue.rawValue }
     }
+    var requiresManualResume: Bool {
+            // It requires manual resume if it's paused and there is no "auto-resume" date
+            return isPaused && (pauseReason == .dispute || pauseUntil == nil)
+        }
 
+        // Call this for Option 1 in your Pause View
+        func pauseForPromisedPayment(until date: Date) {
+            self.isPaused = true
+            self.pauseReason = .clientRequestedExtension
+            self.pauseUntil = date
+            self.pausedAt = Date()
+        }
+
+        // Call this for Option 2 in your Pause View
+        func pauseForDispute() {
+            self.isPaused = true
+            self.pauseReason = .dispute
+            self.pauseUntil = nil // No auto-resume date
+            self.pausedAt = Date()
+        }
+
+        func resumeEscalation() {
+            self.isPaused = false
+            self.pauseReason = nil
+            self.pauseUntil = nil
+            self.pausedAt = nil
+        }
     var pauseReason: PauseReason? {
         get { pauseReasonRaw.flatMap { PauseReason(rawValue: $0) } }
         set { pauseReasonRaw = newValue?.rawValue }
@@ -98,8 +124,12 @@ final class Invoice {
         self.createdAt = createdAt
         self.dueDate = dueDate
         self.gracePeriod = gracePeriod
+        self.isPaused = false
+        self.paidAt = nil
+        self.deletedAt = nil
         escalationStageRaw = EscalationStage.awaitingPayment.rawValue
         clientTypeRaw = clientType.rawValue
+        
     }
 
     func advanceEscalation(
@@ -107,7 +137,6 @@ final class Invoice {
         messagePreview: String,
         now: Date = Date()
     ) {
-        print("advance escalation called with stage: \(next.displayName)")
         guard next.rawValue == escalationStage.rawValue + 1 else { return }
         escalationStage = next
         lastEscalationSentAt = now

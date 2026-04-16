@@ -80,8 +80,8 @@ enum StaticContent {
         static let stageCompleted = "Stage: Completed"
         static let stage = "Stage: "
         static let awaitingPayment = "No reminders sent"
-        static let friendlyReminder = "Reminder 1 sent"
-        static let firmReminder = "Reminder 2 sent"
+        static let friendlyReminder = "Friendly reminder sent"
+        static let firmReminder = "Firm reminder sent"
         static let finalNotice = "Final Notice Sent"
         static let formalDemandLetter = "Formal Demand Issued"
         static let externalAction = "External Action Suggested"
@@ -90,10 +90,10 @@ enum StaticContent {
     /// filter empty state view component
     enum FilterEmptyState {
         static let all = "No invoices found."
-        static let overdue = "No overdue invoices."
-        static let paid = "No paid invoices."
+        static let overdue = "No paused escalation invoices. Once paused you can view them here."
+        static let paid = "No closed invoices Your paid and archived invoices will appear here."
         static let createInvoice = "Create an invoice to start tracking payments."
-        static let allInvoices = "All invoices are currently on track."
+        static let allInvoices = ""
         static let paidInvoices = "Paid invoices will appear here."
         static let docText = "doc.text"
         static let checkmarkShield = "checkmark.shield"
@@ -146,6 +146,7 @@ enum StaticContent {
         static let externalAction = "External Action"
         static let formalDemandLetter = "Formal Demand Letter"
         static let paid = "Paid"
+        static let paused = "Invoice escalation paused"
     }
 
     enum emailTemplateStore {
