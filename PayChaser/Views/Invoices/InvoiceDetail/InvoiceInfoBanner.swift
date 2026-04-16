@@ -5,35 +5,37 @@
 //  Created by Prashant Bhat on 16/04/26.
 //
 
-
 import SwiftUI
 
 struct InvoiceInfoBanner: View {
-    let systemImage: String
-    let message: Text // Using Text allows for the multi-color concatenation we discussed
-    let tintColor: Color
+    let title: String
+    let subtitle: String
     
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: systemImage)
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundColor(tintColor)
-                .padding(.top, 2)
+            Image(systemName: "info.bubble.fill")
+                .font(.largeTitle)
+                .foregroundColor(.orange)
             
-            message
-                .font(.subheadline)
-                .lineSpacing(2)
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.subheadline)
+                    .fontWeight(.bold)
+                    .foregroundColor(.primary)
+                
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
             
-            Spacer(minLength: 0)
+            Spacer()
         }
         .padding()
-        .background(tintColor.opacity(0.1))
+        .background(Color.orange.opacity(0.1))
         .cornerRadius(12)
         .overlay(
             RoundedRectangle(cornerRadius: 12)
-                .stroke(tintColor.opacity(0.2), lineWidth: 1)
+                .stroke(Color.orange.opacity(0.2), lineWidth: 1)
         )
-        .padding(.horizontal)
     }
 }
