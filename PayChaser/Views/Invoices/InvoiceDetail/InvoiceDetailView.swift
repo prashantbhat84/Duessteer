@@ -56,29 +56,28 @@ struct InvoiceDetailView: View {
                             StatusHeaderView(invoice: invoice, state: recoveryState)
                         }
                     }
-                    
-                    if (invoice.isPaused) && invoice.pauseReason == .dispute {
+
+                    if (invoice.isPaused) && invoice.pauseReason == .dispute && invoice.paidAt == nil && invoice.deletedAt == nil {
                         Section {
                             InvoiceInfoBanner(
                                 title: "Escalation paused due to dispute",
                                 subtitle: "No reminders will be sent until you resume."
                             )
                         }
-                        
-                    }
-                    if (!(recoveryState?.canEscalate ?? false)) && !(recoveryState?.externalActionAvailable ?? false) {
+
+                    } else if !(recoveryState?.canEscalate ?? false) && !(recoveryState?.externalActionAvailable ?? false) && invoice.paidAt == nil && invoice.deletedAt == nil {
                         Section {
                             InvoiceInfoBanner(
-                                title: "No further escalations recommended",
-                                subtitle: "Next escalation due \((recoveryState?.nextAvailableDate ?? Date()).formatted(.relative(presentation: .named)))"
+                                title: "Next escalation due \((recoveryState?.nextAvailableDate ?? Date()).formatted(.relative(presentation: .named)))",
+                                subtitle: ""
                             )
                         }
-                    }
-                    if let state = recoveryState,
-                       state.canEscalate,
-                       !state.externalActionAvailable,
-                       invoice.lastAcknowledgedStage != state.nextRecommendedStage {
-
+                    } else if let state = recoveryState,
+                              state.canEscalate,
+                              !state.externalActionAvailable,
+                              invoice.lastAcknowledgedStage != state.nextRecommendedStage
+                              && invoice.paidAt == nil && invoice.deletedAt == nil
+                    {
                         Section {
                             InvoiceInfoBanner(
                                 title: "\(state.nextRecommendedStage?.displayName ?? "Next stage") is ready to send",
@@ -86,7 +85,6 @@ struct InvoiceDetailView: View {
                             )
                         }
                     }
-                    
 
                     if showEscalationSuccessToast {
                         EmailSuccessBanner()
@@ -97,11 +95,11 @@ struct InvoiceDetailView: View {
                     }
 
                     // Escalation Action Section
-                    
+
                     Section {
                         if invoice.paidAt == nil, invoice.deletedAt == nil {
                             if let state = recoveryState, !state.externalActionAvailable {
-                                if !invoice.isPaused {
+                                if !invoice.isPaused && state.canEscalate {
                                     Button {
                                         if state.currentStage != .awaitingPayment {
                                             withAnimation(.spring()) { showCustomerReplyModal = true }
@@ -120,7 +118,7 @@ struct InvoiceDetailView: View {
                                         }
                                         .foregroundColor(state.canEscalate || state.currentStage == .awaitingPayment ? .accentColor : .secondary)
                                     }
-                                    .disabled(!state.canEscalate && state.currentStage != .awaitingPayment)
+                                    .disabled(state.currentStage != .awaitingPayment)
                                 }
                             }
 
@@ -139,9 +137,8 @@ struct InvoiceDetailView: View {
                         }
                     }
 
-
                     // Pause / Resume Section
-                    if invoice.paidAt == nil && invoice.deletedAt == nil   {
+                    if invoice.paidAt == nil && invoice.deletedAt == nil {
                         Section {
                             HStack {
                                 Button {
@@ -149,18 +146,15 @@ struct InvoiceDetailView: View {
                                 } label: {
                                     Label("Pause Escalation", systemImage: "pause.circle.fill")
                                         .foregroundColor(invoice.isPaused ? .gray : .blue)
-                                        
                                 }
                                 .disabled(invoice.isPaused)
-                            
-                                
 
                                 // Show Resume button if the current stage is specifically paused/disputed
                                 if let state = recoveryState,
                                    state.currentStage != .awaitingPayment
                                 {
                                     Spacer()
-                                    if invoice.requiresManualResume{
+                                    if invoice.requiresManualResume {
                                         Button {
                                             invoice.resumeEscalation()
                                             viewModel.refreshState()
@@ -178,7 +172,6 @@ struct InvoiceDetailView: View {
                                         }
                                         .buttonStyle(.plain)
                                     }
-                                  
                                 }
                             }
                         }
@@ -220,7 +213,7 @@ struct InvoiceDetailView: View {
                         .zIndex(20)
                 } else if showPauseConfirm {
                     VStack(spacing: 0) {
-                        PauseEscalationView(isPresented: $showPauseConfirm, path: $path, invoice: invoice)
+                        PauseEscalationView(isPresented: $showPauseConfirm, path: $path, canEscalate: recoveryState?.canEscalate ?? false, invoice: invoice)
                     }
                     .padding(25)
                     .zIndex(20)
@@ -238,12 +231,11 @@ struct InvoiceDetailView: View {
             EditInvoiceView(invoice: invoice)
         }
         .onChange(of: invoice) { viewModel.refreshState() }
-        .onChange(of: showPauseConfirm) {oldValue, newValue  in
-            
-            if newValue == false{
+        .onChange(of: showPauseConfirm) { _, newValue in
+            if newValue == false {
                 viewModel.refreshState()
             }
-            }
+        }
     }
 
     // MARK: - Custom Dialog Components
@@ -337,8 +329,8 @@ struct InvoiceDetailView: View {
         viewModel.refreshState()
         if let state = viewModel.recoveryState,
            state.canEscalate,
-           invoice.lastAcknowledgedStage != state.nextRecommendedStage {
-
+           invoice.lastAcknowledgedStage != state.nextRecommendedStage
+        {
             invoice.lastAcknowledgedStage = state.nextRecommendedStage
             try? context.save()
         }
@@ -362,4 +354,3 @@ struct InvoiceDetailView: View {
         dismiss()
     }
 }
-
