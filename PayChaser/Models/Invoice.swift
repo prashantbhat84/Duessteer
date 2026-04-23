@@ -8,6 +8,21 @@ enum EmailActionResult: String, Codable {
     case saved
     case failed
 }
+enum ArchiveCategory: String, CaseIterable, Codable {
+    case wontPay
+    case paidOutside
+    case notWorthIt
+    case manual
+
+    var displayName: String {
+        switch self {
+        case .wontPay: return "Client won’t pay"
+        case .paidOutside: return "Paid outside app"
+        case .notWorthIt: return "Not worth pursuing"
+        case .manual: return "Closed manually"
+        }
+    }
+}
 
 @Model
 final class Invoice {
@@ -25,6 +40,12 @@ final class Invoice {
     var lastEscalationSentAt: Date?
     var formalDemandDeadline: Date?
     var deletedAt: Date?
+    var archiveCategoryRaw: String = ArchiveCategory.manual.rawValue
+    var archiveCategory: ArchiveCategory {
+        get { ArchiveCategory(rawValue: archiveCategoryRaw) ?? .manual }
+        set { archiveCategoryRaw = newValue.rawValue }
+    }
+    var archiveNote: String?
     var isPaused: Bool = false
     var formalDemandSentAt: Date?
     var pauseReasonRaw: String?
@@ -32,6 +53,9 @@ final class Invoice {
     var pausedAt: Date?
     var clientTypeRaw: String = ClientType.newClient.rawValue
     var lastAcknowledgedStageRaw: Int?
+   
+
+   
     
     var lastAcknowledgedStage: EscalationStage? {
         get {
@@ -42,8 +66,12 @@ final class Invoice {
             lastAcknowledgedStageRaw = newValue?.rawValue
         }
     }
+    var archiveDisplayText: String {
+        return "Archived • \(archiveCategory.displayName)"
+    }
 
-    enum PauseReason: String {
+    // Add CaseIterable to the definition
+    enum PauseReason: String, CaseIterable {
         case clientRequestedExtension
         case dispute
         case internalHold
@@ -56,20 +84,18 @@ final class Invoice {
         case paysLate = "Often pays late"
         case hardToReach = "Hard to get a response"
 
-        var id: String {
-            rawValue
-        }
+        var id: String { rawValue }
 
         var escalationInterval: Int {
             switch self {
-            case .paysOnTime:
-                return 14
-            case .newClient:
-                return 7
-            case .paysLate:
-                return 5
-            case .hardToReach:
+            case .newClient:   // Normal (N) Table
                 return 3
+            case .paysOnTime:  // Patient (P) Table
+                return 5
+            case .paysLate:    // Decisive (D) Table
+                return 2
+            case .hardToReach: // High Priority (H) Table
+                return 1
             }
         }
     }
@@ -81,32 +107,32 @@ final class Invoice {
         set { lastEmailActionResultRaw = newValue.rawValue }
     }
     var requiresManualResume: Bool {
-            // It requires manual resume if it's paused and there is no "auto-resume" date
-            return isPaused && (pauseReason == .dispute || pauseUntil == nil)
-        }
+        // It requires manual resume if it's paused and there is no "auto-resume" date
+        return isPaused && (pauseReason == .dispute || pauseUntil == nil)
+    }
 
-        // Call this for Option 1 in your Pause View
-        func pauseForPromisedPayment(until date: Date) {
-            self.isPaused = true
-            self.pauseReason = .clientRequestedExtension
-            self.pauseUntil = date
-            self.pausedAt = Date()
-        }
+    // Call this for Option 1 in your Pause View
+    func pauseForPromisedPayment(until date: Date) {
+        self.isPaused = true
+        self.pauseReason = .clientRequestedExtension
+        self.pauseUntil = date
+        self.pausedAt = Date()
+    }
 
-        // Call this for Option 2 in your Pause View
-        func pauseForDispute() {
-            self.isPaused = true
-            self.pauseReason = .dispute
-            self.pauseUntil = nil // No auto-resume date
-            self.pausedAt = Date()
-        }
+    // Call this for Option 2 in your Pause View
+    func pauseForDispute() {
+        self.isPaused = true
+        self.pauseReason = .dispute
+        self.pauseUntil = nil // No auto-resume date
+        self.pausedAt = Date()
+    }
 
-        func resumeEscalation() {
-            self.isPaused = false
-            self.pauseReason = nil
-            self.pauseUntil = nil
-            self.pausedAt = nil
-        }
+    func resumeEscalation() {
+        self.isPaused = false
+        self.pauseReason = nil
+        self.pauseUntil = nil
+        self.pausedAt = nil
+    }
     var pauseReason: PauseReason? {
         get { pauseReasonRaw.flatMap { PauseReason(rawValue: $0) } }
         set { pauseReasonRaw = newValue?.rawValue }
@@ -124,6 +150,10 @@ final class Invoice {
         get { EscalationStage(rawValue: escalationStageRaw) ?? .awaitingPayment }
         set { escalationStageRaw = newValue.rawValue }
     }
+    var paidAtDisplay: String {
+        guard let paidAt = paidAt else { return "" }
+        return "Paid on \(paidAt.formatted(date: .long, time: .omitted))"
+    }
 
     init(id: UUID = UUID(), clientName: String, invoiceNumber: String, amount: Double, clientEmail: String, currency: String, createdAt: Date = Date(), dueDate: Date, gracePeriod: Int = 0, clientType: ClientType = .newClient) {
         self.id = id
@@ -134,13 +164,25 @@ final class Invoice {
         self.clientEmail = clientEmail
         self.createdAt = createdAt
         self.dueDate = dueDate
+        self.archiveNote = nil
+        self.archiveCategoryRaw = ArchiveCategory.manual.rawValue
         self.gracePeriod = gracePeriod
-        self.isPaused = false
+
+        // Defaults
         self.paidAt = nil
+        self.escalationStageRaw = EscalationStage.awaitingPayment.rawValue
+        self.lastEscalationSentAt = nil
+        self.formalDemandDeadline = nil
         self.deletedAt = nil
-        escalationStageRaw = EscalationStage.awaitingPayment.rawValue
-        clientTypeRaw = clientType.rawValue
-        
+        self.isPaused = false
+        self.formalDemandSentAt = nil
+        self.pauseReasonRaw = nil
+        self.pauseUntil = nil
+        self.pausedAt = nil
+        self.clientTypeRaw = clientType.rawValue
+        self.lastAcknowledgedStageRaw = nil
+        self.lastEmailActionResultRaw = EmailActionResult.idle.rawValue
+        self.escalationEvents = []
     }
 
     func advanceEscalation(
@@ -175,11 +217,12 @@ final class Invoice {
             )
         }
     }
-
-    func softDelete() {
+// need to add delete reason.
+    func softDelete(reason:ArchiveCategory, note: String?) {
         guard deletedAt == nil else { return }
         deletedAt = Date()
-
+        self.archiveCategory = reason;
+        self.archiveNote = note
         let event = EscalationEvent(
             type: .archived,
             messagePreview: StaticContent.AddInvoice.archivedInvoiceMessage
@@ -227,3 +270,4 @@ final class Invoice {
         )
     }
 }
+

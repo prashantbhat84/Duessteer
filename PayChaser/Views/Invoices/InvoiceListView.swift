@@ -158,7 +158,7 @@ struct InvoiceListView: View {
     // MARK: - Actions
 
     private func delete(_ invoice: Invoice) {
-        invoice.softDelete()
+        invoice.softDelete(reason: .manual, note: "Deleted from list view")
         try? context.save()
     }
 

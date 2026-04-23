@@ -1,304 +1,292 @@
 import Foundation
 
 struct RecoveryEngine {
+
     func evaluate(invoice: Invoice, now: Date = Date(), overrideUnits: Int? = nil) -> RecoveryState {
-        let clientType = invoice.clientType
-
-        let isTestMode = overrideUnits != nil
-        let effectiveDaysOverdue: Int
-
-        if let override = overrideUnits {
-            effectiveDaysOverdue = override
-        } else {
-            effectiveDaysOverdue = calculateDaysOverdue(invoice: invoice, now: now)
-        }
 
         let currentStage = invoice.escalationStage
 
-        // MARK: - Rule 6: Paid Protection
-
+        // 1. Paid Protection
         if invoice.paidAt != nil {
-            return RecoveryState(
-                id: invoice.id,
-                currentStage: currentStage,
-                nextRecommendedStage: nil,
-                daysOverdue: 0,
-                urgency: .none,
-                recommendationReason: "Invoice marked as paid.",
-                canEscalate: false,
-                escalationExhausted: true,
-                externalActionAvailable: false,
-//                recommendedMessage: "Invoice is paid. No action needed.",
-                templateKey: templateKeyFor(stage: .paid, urgency: .low),
-                status: .completed
+            return generateState(
+                invoice: invoice,
+                stage: currentStage,
+                status: .completed,
+                reason: "Invoice marked as paid."
             )
         }
 
-        // MARK: - Rule 7: Early Bird Protection
+        // 2. Pause Handling (kept as-is, can be refined later)
+        if invoice.isPaused {
+            return handlePauseLogic(invoice: invoice, now: now)
+        }
 
-        if effectiveDaysOverdue <= 0 {
-            return RecoveryState(
-                id: invoice.id,
-                currentStage: currentStage,
-                nextRecommendedStage: nil,
-                daysOverdue: 0,
-                urgency: .none,
-                recommendationReason: "Invoice not yet overdue.",
-                canEscalate: false,
-                escalationExhausted: false,
-                externalActionAvailable: false,
-//                recommendedMessage: "Invoice is not overdue. No action needed.",
-                templateKey: templateKeyFor(stage: .awaitingPayment, urgency: .low),
-                status: .waiting
+        // 3. Days Overdue
+        let daysOverdue = overrideUnits ?? calculateDaysOverdue(invoice: invoice, now: now)
+
+        // 4. Not overdue
+        if daysOverdue <= 0 {
+            return generateState(
+                invoice: invoice,
+                stage: .awaitingPayment,
+                status: .waiting,
+                reason: "Invoice not yet overdue."
             )
         }
 
-        let urgency = computeUrgency(daysOverdue: effectiveDaysOverdue, clientType: clientType)
+        // 5. Urgency
+        let urgency = computeUrgency(
+            daysOverdue: daysOverdue,
+            clientType: invoice.clientType
+        )
 
-        // MARK: - Rule 13: Formal Demand Handling
-
+        // 6. Formal Demand Handling
         if currentStage == .formalDemandLetter {
-            return handleFormalDemand(invoice: invoice, daysOverdue: effectiveDaysOverdue, urgency: urgency, now: now, isTestMode: isTestMode)
+            return handleFormalDemand(
+                invoice: invoice,
+                daysOverdue: daysOverdue,
+                urgency: urgency,
+                now: now
+            )
         }
 
-        // MARK: - Rule 8: Target Stage
+        // 🔥 7. TARGET STAGE (NEW CORE LOGIC)
+        let targetStage = stageFor(daysOverdue: daysOverdue)
 
-        let targetStage = stageFor(daysOverdue: effectiveDaysOverdue, clientType: clientType)
+        // 🔥 8. COOL DOWN (Client behavior layer)
+        let daysSinceLast = calculateDaysSinceLastAction(invoice: invoice, now: now)
+        let interval = invoice.clientType.escalationInterval
 
-        // MARK: - Rule 9 & 10: Logic Protection
+        let cooldownExpired =
+            (invoice.lastEscalationSentAt == nil) ||
+            (daysSinceLast >= interval)
 
-        if targetStage.rawValue <= currentStage.rawValue {
-            return RecoveryState(id: invoice.id,
-                                 currentStage: currentStage,
-                                 nextRecommendedStage: nil,
-                                 daysOverdue: effectiveDaysOverdue,
-                                 urgency: urgency,
-                                 recommendationReason: "Current stage appropriate.",
-                                 canEscalate: false, escalationExhausted: false, externalActionAvailable: false,
-//                                  recommendedMessage: "Hold steady — current stage is appropriate.",
-                                 templateKey: templateKeyFor(stage: currentStage, urgency: .low), status: .waiting)
+        // 🔥 9. NEXT STAGE (Controlled progression)
+        var nextRecommendedStage: EscalationStage? = nil
+        var canEscalate = false
+
+        if cooldownExpired {
+
+            let nextRaw = currentStage.rawValue + 1
+
+            if let nextStage = EscalationStage(rawValue: nextRaw),
+               isEscalationStage(nextStage) {
+
+                // Prevent overshooting target
+                let allowedRaw = min(nextStage.rawValue, targetStage.rawValue)
+
+                if let finalStage = EscalationStage(rawValue: allowedRaw),
+                   finalStage.rawValue > currentStage.rawValue {
+
+                    nextRecommendedStage = finalStage
+                    canEscalate = true
+                }
+            }
         }
 
-        let nextStageRaw = min(currentStage.rawValue + 1, targetStage.rawValue)
-        guard let nextStage = EscalationStage(rawValue: nextStageRaw) else {
-            return fallbackState(invoice: invoice, currentStage: currentStage, daysOverdue: effectiveDaysOverdue, urgency: urgency)
-        }
-
-        // MARK: - Rule 11: Cooldown (1 Day or 1 Minute)
-
-        let coolingDown = isCoolingDown(invoice: invoice, now: now, isTestMode: isTestMode)
-//        let message = messageFor(stage: nextStage, clientType: clientType)
         return RecoveryState(
             id: invoice.id,
             currentStage: currentStage,
-            nextRecommendedStage: nextStage,
-            daysOverdue: effectiveDaysOverdue,
+            nextRecommendedStage: nextRecommendedStage,
+            daysOverdue: daysOverdue,
             urgency: urgency,
-            recommendationReason: "Escalation recommended.",
-            canEscalate: !coolingDown,
-            escalationExhausted: false,
+            recommendationReason: canEscalate
+                ? "Escalation available. Moving toward \(targetStage.displayName)."
+                : "Waiting for cooldown.",
+            canEscalate: canEscalate,
+            escalationExhausted: isFinalStage(currentStage),
             externalActionAvailable: false,
-//            recommendedMessage: message,
-            templateKey: templateKeyFor(stage: nextStage, urgency: urgency),
-            status: coolingDown ? .waiting : .actionRequired
+            nextAvailableDate: calculateNextAvailableDate(
+                lastSentAt: invoice.lastEscalationSentAt,
+                interval: interval
+            ),
+            templateKey: nextRecommendedStage != nil
+                ? templateKeyFor(stage: nextRecommendedStage!, urgency: urgency)
+                : nil,
+            status: canEscalate ? .actionRequired : .waiting
         )
     }
 
+    // MARK: - 🔥 TARGET STAGE MAPPING (CORE)
+
+    private func stageFor(daysOverdue: Int) -> EscalationStage {
+        switch daysOverdue {
+        case Int.min...0:
+            return .awaitingPayment
+        case 1...5:
+            return .friendlyReminder
+        case 6...13:
+            return .firmReminder
+        case 14...29:
+            return .finalNotice
+        default:
+            return .formalDemandLetter
+        }
+    }
+
+    // MARK: - Stage Guards
+
+    private func isEscalationStage(_ stage: EscalationStage) -> Bool {
+        switch stage {
+        case .awaitingPayment,
+             .friendlyReminder,
+             .firmReminder,
+             .finalNotice,
+             .formalDemandLetter:
+            return true
+        default:
+            return false
+        }
+    }
+
+    private func isFinalStage(_ stage: EscalationStage) -> Bool {
+        return stage == .formalDemandLetter
+    }
+
+    // MARK: - Pause Logic
+
+    private func handlePauseLogic(invoice: Invoice, now: Date) -> RecoveryState {
+        let isPromiseExpired =
+            invoice.pauseReason == .clientRequestedExtension &&
+            (invoice.pauseUntil != nil && now > invoice.pauseUntil!)
+
+        let reason: String
+        if invoice.pauseReason == .dispute {
+            reason = "Paused: Payment is currently in dispute."
+        } else if isPromiseExpired {
+            reason = "Promise date reached. Ready to resume."
+        } else {
+            reason = "Paused until \(invoice.pauseUntil?.formatted(date: .abbreviated, time: .omitted) ?? "manual resume")."
+        }
+
+        return RecoveryState(
+            id: invoice.id,
+            currentStage: invoice.escalationStage,
+            nextRecommendedStage: isPromiseExpired
+                ? invoice.escalationStage.next
+                : nil,
+            daysOverdue: 0,
+            urgency: .none,
+            recommendationReason: reason,
+            canEscalate: isPromiseExpired,
+            escalationExhausted: false,
+            externalActionAvailable: false,
+            nextAvailableDate: invoice.pauseUntil,
+            templateKey: nil,
+            status: isPromiseExpired ? .actionRequired : .waiting
+        )
+    }
+
+    // MARK: - Formal Demand
+
+    private func handleFormalDemand(
+        invoice: Invoice,
+        daysOverdue: Int,
+        urgency: RecoveryState.UrgencyLevel,
+        now: Date
+    ) -> RecoveryState {
+
+        guard let sentAt = invoice.formalDemandSentAt else {
+            return generateState(
+                invoice: invoice,
+                stage: .formalDemandLetter,
+                status: .waiting,
+                reason: "Awaiting sending of formal demand."
+            )
+        }
+
+        let daysSinceDemand =
+            Calendar.current.dateComponents([.day], from: sentAt, to: now).day ?? 0
+
+        let deadlinePassed = daysSinceDemand >= 7
+
+        return RecoveryState(
+            id: invoice.id,
+            currentStage: .formalDemandLetter,
+            nextRecommendedStage: deadlinePassed ? .externalAction : nil,
+            daysOverdue: daysOverdue,
+            urgency: urgency,
+            recommendationReason: deadlinePassed
+                ? "Legal deadline passed. Ready for external action."
+                : "Waiting for 7-day legal deadline.",
+            canEscalate: false,
+            escalationExhausted: false,
+            externalActionAvailable: deadlinePassed,
+            nextAvailableDate: Calendar.current.date(byAdding: .day, value: 7, to: sentAt),
+            templateKey: templateKeyFor(
+                stage: deadlinePassed ? .externalAction : .formalDemandLetter,
+                urgency: urgency
+            ),
+            status: deadlinePassed ? .externalReady : .waiting
+        )
+    }
+
+    // MARK: - Utilities
+
     private func calculateDaysOverdue(invoice: Invoice, now: Date) -> Int {
         let calendar = Calendar.current
-
         let dueDate = calendar.startOfDay(for: invoice.dueDate)
         let today = calendar.startOfDay(for: now)
 
-        guard let graceDeadline = calendar.date(byAdding: .day, value: invoice.gracePeriod, to: dueDate),
-              today > graceDeadline
-        else {
-            return 0
-        }
+        guard let graceDeadline = calendar.date(
+            byAdding: .day,
+            value: invoice.gracePeriod,
+            to: dueDate
+        ),
+        today > graceDeadline else { return 0 }
 
         return calendar.dateComponents([.day], from: graceDeadline, to: today).day ?? 0
     }
 
-    private func isCoolingDown(invoice: Invoice, now: Date, isTestMode: Bool) -> Bool {
-        guard let lastSent = invoice.lastEscalationSentAt else { return false }
-        return isTestMode ? (now.timeIntervalSince(lastSent) < 60) : Calendar.current.isDate(lastSent, inSameDayAs: now)
+    private func calculateDaysSinceLastAction(invoice: Invoice, now: Date) -> Int {
+        guard let lastSent = invoice.lastEscalationSentAt else { return 999 }
+        return Calendar.current.dateComponents([.day], from: lastSent, to: now).day ?? 0
     }
 
-    ///    private func stageFor(daysOverdue: Int) -> EscalationStage {
-    ///        if daysOverdue >= 30 { return .formalDemandLetter }
-    ///        if daysOverdue >= 15 { return .finalNotice }
-    ///        if daysOverdue >= 8 { return .firmReminder }
-    ///        return .friendlyReminder
-    ///    }
-    private func stageFor(daysOverdue: Int, clientType: Invoice.ClientType) -> EscalationStage {
-        let interval = clientType.escalationInterval
-
-        if daysOverdue >= interval * 4 { return .formalDemandLetter }
-        if daysOverdue >= interval * 2 { return .finalNotice }
-        if daysOverdue >= interval { return .firmReminder }
-        return .friendlyReminder
-    }
-
-    ///    private func computeUrgency(daysOverdue: Int) -> RecoveryState.UrgencyLevel {
-    ///        if daysOverdue > 30 { return .high }
-    ///        if daysOverdue > 7 { return .medium }
-    ///        return .low
-    ///    }
-    ///    private func computeUrgency(daysOverdue: Int, clientType:Invoice.ClientType) -> RecoveryState.UrgencyLevel {
-    ///
-    ///        let adjusted = daysOverdue + urgencyBoost(for: clientType)
-    ///
-    ///        if adjusted > 30 { return .high }
-    ///        if adjusted > 7 { return .medium }
-    ///        return .low
-    ///    }
-    ///    private func urgencyBoost(for clientType: Invoice.ClientType) -> Int {
-    ///        switch clientType {
-    ///        case .paysLate, .hardToReach:
-    ///            return 5
-    ///        case .paysOnTime:
-    ///            return -3
-    ///        default:
-    ///            return 0
-    ///        }
-    ///    }
-    private func maxUrgency(
-        for clientType: Invoice.ClientType
-    ) -> RecoveryState.UrgencyLevel {
-        switch clientType {
-        case .paysOnTime:
-            return .medium // NEVER go aggressive
-
-        case .newClient:
-            return .high // unknown risk
-
-        case .paysLate:
-            return .high // needs pressure
-
-        case .hardToReach:
-            return .high // needs pressure
-        }
+    private func calculateNextAvailableDate(lastSentAt: Date?, interval: Int) -> Date {
+        guard let lastSent = lastSentAt else { return Date() }
+        return Calendar.current.date(byAdding: .day, value: interval, to: lastSent) ?? Date()
     }
 
     private func computeUrgency(
         daysOverdue: Int,
         clientType: Invoice.ClientType
     ) -> RecoveryState.UrgencyLevel {
-        let baseUrgency: RecoveryState.UrgencyLevel
 
-        if daysOverdue > 30 {
-            baseUrgency = .high
-        } else if daysOverdue > 7 {
-            baseUrgency = .medium
-        } else {
-            baseUrgency = .low
+        let base: RecoveryState.UrgencyLevel
+
+        if daysOverdue > 45 { base = .high }
+        else if daysOverdue > 14 { base = .medium }
+        else { base = .low }
+
+        if clientType == .paysOnTime && base == .high {
+            return .medium
         }
 
-        return min(baseUrgency, maxUrgency(for: clientType))
+        return base
     }
 
-    private func handleFormalDemand(invoice: Invoice, daysOverdue: Int, urgency: RecoveryState.UrgencyLevel, now: Date, isTestMode: Bool) -> RecoveryState {
-        guard let sentAt = invoice.formalDemandSentAt else {
-            return fallbackState(invoice: invoice, currentStage: .formalDemandLetter, daysOverdue: daysOverdue, urgency: urgency)
-        }
+    private func generateState(
+        invoice: Invoice,
+        stage: EscalationStage,
+        status: RecoveryState.RecoveryStatus,
+        reason: String,
+        exhausted: Bool = false
+    ) -> RecoveryState {
 
-        let simulatedDaysSinceDemand: Int
-
-        if isTestMode {
-            // 🔥 KEY FIX: simulate deadline using override units
-            // Assume formal demand was sent at stage transition
-            simulatedDaysSinceDemand = max(0, daysOverdue - 30) // since formal demand starts at 30
-        } else {
-            simulatedDaysSinceDemand = Calendar.current.dateComponents(
-                [.day],
-                from: sentAt,
-                to: now
-            ).day ?? 0
-        }
-        let passed = simulatedDaysSinceDemand >= 7
         return RecoveryState(
             id: invoice.id,
-            currentStage: .formalDemandLetter,
-            nextRecommendedStage: passed ? .externalAction : nil,
-            daysOverdue: daysOverdue,
-            urgency: urgency,
-            recommendationReason: passed
-                ? "No response after formal demand. Consider external recovery."
-                : "Awaiting response to formal demand.",
+            currentStage: stage,
+            nextRecommendedStage: nil,
+            daysOverdue: 0,
+            urgency: .none,
+            recommendationReason: reason,
             canEscalate: false,
-            escalationExhausted: false,
-            externalActionAvailable: passed,
-//            recommendedMessage: passed ? "No response after formal demand. Consider engaging external recovery." : "Formal demand sent. Awaiting response for up to 7 days.",
-            templateKey: passed ? templateKeyFor(stage: .externalAction, urgency: urgency) : templateKeyFor(stage: .formalDemandLetter, urgency: urgency),
-            status: passed ? .externalReady : .waiting
+            escalationExhausted: exhausted,
+            externalActionAvailable: false,
+            nextAvailableDate: nil,
+            templateKey: nil,
+            status: status
         )
     }
-
-    private func fallbackState(invoice: Invoice, currentStage: EscalationStage, daysOverdue: Int, urgency: RecoveryState.UrgencyLevel) -> RecoveryState {
-        return RecoveryState(id: invoice.id, currentStage: currentStage, nextRecommendedStage: nil, daysOverdue: daysOverdue, urgency: urgency, recommendationReason: "No action.", canEscalate: false, escalationExhausted: false, externalActionAvailable: false,
-//            recommendedMessage: "No immediate action recommended.",
-                             templateKey: templateKeyFor(stage: currentStage, urgency: urgency),
-                             status: .waiting)
-    }
-//    private func messageFor(stage: EscalationStage, clientType: Invoice.ClientType) -> String {
-//
-    ////        switch stage {
-    ////
-    ////        case .friendlyReminder:
-    ////            switch clientType {
-    ////                case .paysOnTime:
-    ////                    return "Hey — just checking if this slipped through."
-    ////                case .hardToReach:
-    ////                    return "Hi — following up as I haven’t heard back on this invoice."
-    ////                case .newClient:
-    ////                     return "Hey just checking on this invoice. Please let me know if anything is required from my side"
-    ////                case .paysLate:
-    ////                    return "Hey - Just a quick reminder on this invoice.Would appreciate an updateon when can I expect the payment"
-    ////                default:
-    ////                    return "Just checking in on this invoice. Let me know if there is an update"
-    ////            }
-    ////        case .firmReminder:
-    ////            switch clientType {
-    ////                case .paysOnTime:
-    ////                    return "Hey — just checking if this slipped through."
-    ////                case .hardToReach:
-    ////                    return "Hi — following up as I haven’t heard back on this invoice."
-    ////                case .newClient:
-    ////                     return "Hey just checking on this invoice. Please let me know if anything is required from my side"
-    ////                case .paysLate:
-    ////                    return "Hey - Just a quick reminder on this invoice.Would appreciate an updateon when can I expect the payment"
-    ////                default:
-    ////                    return "Just checking in on this invoice. Let me know if there is an update"
-    ////            }
-    ////        case .finalNotice:
-    ////            switch clientType {
-    ////                case .paysOnTime:
-    ////                    return "Hey — just checking if this slipped through."
-    ////                case .hardToReach:
-    ////                    return "Hi — following up as I haven’t heard back on this invoice."
-    ////                case .newClient:
-    ////                     return "Hey just checking on this invoice. Please let me know if anything is required from my side"
-    ////                case .paysLate:
-    ////                    return "Hey - Just a quick reminder on this invoice.Would appreciate an updateon when can I expect the payment"
-    ////                default:
-    ////                    return "Just checking in on this invoice. Let me know if there is an update"
-    ////            }
-    ////        case .formalDemandLetter:
-    ////            switch clientType {
-    ////                    case .paysOnTime:
-    ////                        return "Hey — just checking if this slipped through."
-    ////                    case .hardToReach:
-    ////                        return "Hi — following up as I haven’t heard back on this invoice."
-    ////                    case .newClient:
-    ////                         return "Hey just checking on this invoice. Please let me know if anything is required from my side"
-    ////                    case .paysLate:
-    ////                        return "Hey - Just a quick reminder on this invoice.Would appreciate an updateon when can I expect the payment"
-    ////                    default:
-    ////                        return "Just checking in on this invoice. Let me know if there is an update"
-    ////            }
-    ////
-    ////        default:
-    ////            return "Final reminder regarding outstanding invoice."
-    ////        }
-//    }
 }

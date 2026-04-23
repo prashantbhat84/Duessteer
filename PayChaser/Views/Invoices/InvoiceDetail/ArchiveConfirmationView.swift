@@ -1,8 +1,16 @@
 import SwiftUI
 
+
+
 struct ArchiveConfirmationView: View {
     @Binding var isPresented: Bool
-    var onConfirm: () -> Void
+    var onConfirm: (ArchiveCategory, String?) -> Void
+    var invoice:Invoice
+    var recoveryState: RecoveryState
+    @State private var selectedReason: ArchiveCategory? = .manual
+    @State private var note: String = ""
+    
+   
 
     var body: some View {
         VStack(spacing: 0) {
@@ -11,25 +19,47 @@ struct ArchiveConfirmationView: View {
                     .font(.system(size: 40))
                     .foregroundColor(.red)
                     .padding(.top, 10)
+                Text("Archive & Stop Recovery") .font(.system(size: 20, weight: .bold, design: .rounded))
 
-                Text("Archive Invoice")
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("\(invoice.amount.formatted()) is overdue by \(recoveryState.daysOverdue) days.")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 20)
 
-                Text("Are you sure you want to archive this invoice? This action can be undone later from the settings.")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 20)
+                    ForEach(ArchiveCategory.allCases, id: \.self) { reason in
+                        Button {
+                            selectedReason = reason
+                        } label: {
+                            HStack {
+                                Text(reason.displayName)
+                                Spacer()
+                                if selectedReason == reason {
+                                    Image(systemName: "checkmark")
+                                }
+                            }
+                            .padding()
+                            .background(Color.gray.opacity(0.1))
+                            .cornerRadius(10)
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    TextField("Add a note (optional)", text: $note)
+                        .textFieldStyle(.roundedBorder)
+                }
+                .padding(.horizontal)
             }
             .padding(.vertical, 24)
 
             VStack(spacing: 12) {
                 // Confirm Action
                 Button {
-                    onConfirm()
+                    onConfirm(selectedReason ?? .manual, note.isEmpty ? nil : note)
                     withAnimation { isPresented = false }
                 } label: {
-                    Text("Archive Invoice")
+                    Text("Archive & Stop Recovery")
                         .font(.headline)
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)

@@ -46,6 +46,30 @@ struct InvoiceDetailView: View {
         return "View Escalation"
     }
 
+    // MARK: - View Logic Properties (Fixes Compiler Timeout)
+
+    private var showPausedBanner: Bool {
+        invoice.isPaused && invoice.pauseReason == .dispute && invoice.paidAt == nil && invoice.deletedAt == nil
+    }
+
+    private var showEscalationDelayBanner: Bool {
+        !(recoveryState?.canEscalate ?? false) &&
+        !(recoveryState?.externalActionAvailable ?? false) &&
+        invoice.paidAt == nil &&
+        invoice.deletedAt == nil
+    }
+
+    private var showEscalationReadyBanner: Bool {
+        guard let state = recoveryState else { return false }
+        return state.canEscalate &&
+               !state.externalActionAvailable &&
+               invoice.lastAcknowledgedStage != state.nextRecommendedStage &&
+               invoice.paidAt == nil &&
+               invoice.deletedAt == nil
+    }
+
+    // MARK: - Body
+
     var body: some View {
         ZStack {
             // LAYER 1: Main Content
@@ -57,27 +81,22 @@ struct InvoiceDetailView: View {
                         }
                     }
 
-                    if (invoice.isPaused) && invoice.pauseReason == .dispute && invoice.paidAt == nil && invoice.deletedAt == nil {
+                    // Refactored logic banners
+                    if showPausedBanner {
                         Section {
                             InvoiceInfoBanner(
                                 title: "Escalation paused due to dispute",
                                 subtitle: "No reminders will be sent until you resume."
                             )
                         }
-
-                    } else if !(recoveryState?.canEscalate ?? false) && !(recoveryState?.externalActionAvailable ?? false) && invoice.paidAt == nil && invoice.deletedAt == nil {
+                    } else if showEscalationDelayBanner {
                         Section {
                             InvoiceInfoBanner(
                                 title: "Next escalation due \((recoveryState?.nextAvailableDate ?? Date()).formatted(.relative(presentation: .named)))",
                                 subtitle: ""
                             )
                         }
-                    } else if let state = recoveryState,
-                              state.canEscalate,
-                              !state.externalActionAvailable,
-                              invoice.lastAcknowledgedStage != state.nextRecommendedStage
-                              && invoice.paidAt == nil && invoice.deletedAt == nil
-                    {
+                    } else if showEscalationReadyBanner, let state = recoveryState {
                         Section {
                             InvoiceInfoBanner(
                                 title: "\(state.nextRecommendedStage?.displayName ?? "Next stage") is ready to send",
@@ -95,7 +114,6 @@ struct InvoiceDetailView: View {
                     }
 
                     // Escalation Action Section
-
                     Section {
                         if invoice.paidAt == nil, invoice.deletedAt == nil {
                             if let state = recoveryState, !state.externalActionAvailable {
@@ -149,7 +167,6 @@ struct InvoiceDetailView: View {
                                 }
                                 .disabled(invoice.isPaused)
 
-                                // Show Resume button if the current stage is specifically paused/disputed
                                 if let state = recoveryState,
                                    state.currentStage != .awaitingPayment
                                 {
@@ -184,7 +201,11 @@ struct InvoiceDetailView: View {
                                 Button("Edit Invoice") { showEditSheet = true }
                             }
                             Button("Mark as Paid") { markAsPaid() }
-                            Button("Archive Invoice", role: .destructive) { showDeleteConfirm = true }
+                            Button("Archive Invoice", role: .destructive) {
+                                withAnimation(.spring()) {
+                                    showDeleteConfirm = true
+                                }
+                            }
                         }
                     }
                 }
@@ -193,7 +214,7 @@ struct InvoiceDetailView: View {
             }
 
             // LAYER 2: Global Dimmed Overlay
-            if showPauseConfirm || showCustomerReplyModal {
+            if showPauseConfirm || showCustomerReplyModal || showDeleteConfirm {
                 Color.black.opacity(0.4)
                     .ignoresSafeArea()
                     .transition(.opacity)
@@ -219,14 +240,22 @@ struct InvoiceDetailView: View {
                     .zIndex(20)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
+                else if showDeleteConfirm {
+                    if let recoveryState {
+                        ArchiveConfirmationView(
+                            isPresented: $showDeleteConfirm,
+                            onConfirm: deleteInvoice,
+                            invoice: invoice,
+                            recoveryState: recoveryState
+                        )
+                        .zIndex(20)
+                    }
+                }
             }
         }
         .navigationTitle("Invoice #\(invoice.invoiceNumber)")
         .onAppear(perform: onAppearLogic)
         .onReceive(timer) { _ in viewModel.refreshState() }
-        .confirmationDialog("Are you sure?", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
-            Button("Archive Invoice", role: .destructive) { deleteInvoice() }
-        }
         .sheet(isPresented: $showEditSheet) {
             EditInvoiceView(invoice: invoice)
         }
@@ -260,13 +289,11 @@ struct InvoiceDetailView: View {
             .padding(.vertical, 24)
 
             VStack(spacing: 12) {
-                // No Action
                 Button {
                     showCustomerReplyModal = false
                     path.append(AppRoute.escalationLadder(invoice))
                 } label: {
                     Text("No reply, continue escalation")
-
                         .font(.headline)
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
@@ -274,10 +301,9 @@ struct InvoiceDetailView: View {
                         .background(Color.blue)
                         .cornerRadius(14)
                 }
-                // Yes Action
+                
                 Button {
                     showCustomerReplyModal = false
-                    // Direct handoff to the Pause flow
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                         withAnimation(.spring()) { showPauseConfirm = true }
                     }
@@ -291,7 +317,6 @@ struct InvoiceDetailView: View {
                         .cornerRadius(14)
                 }
 
-                // Cancel Action
                 Button {
                     withAnimation { showCustomerReplyModal = false }
                 } label: {
@@ -346,11 +371,12 @@ struct InvoiceDetailView: View {
         dismiss()
     }
 
-    func deleteInvoice() {
+    func deleteInvoice(reason: ArchiveCategory, note:String?) {
         invoice.lastEmailActionResult = .idle
         draftExists = false
-        invoice.softDelete()
+        invoice.softDelete(reason:reason, note: note)
         try? context.save()
         dismiss()
     }
 }
+

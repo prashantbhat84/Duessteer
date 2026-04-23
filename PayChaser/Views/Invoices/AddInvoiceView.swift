@@ -156,6 +156,7 @@ struct AddInvoiceView: View {
             dueDate: dueDate,
             gracePeriod: gracePeriod,
             clientType: clientType
+            
         )
         modelContext.insert(invoice)
         invoice.addCreatedEvent()

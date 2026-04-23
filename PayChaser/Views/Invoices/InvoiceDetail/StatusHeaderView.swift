@@ -18,11 +18,50 @@ struct StatusHeaderView: View {
                     .font(.title3)
                     .bold()
                     .foregroundStyle(urgencyColor)
+            }else if invoice.deletedAt != nil {
+                VStack(alignment:.leading, spacing: 4) {
+                    HStack(spacing: 6) {
+//                        Text("\(StaticContent.InvoiceList.invoiceArchived)")
+//                            .font(.caption)
+//                            .padding(.horizontal, 8)
+//                            .padding(.vertical, 4)
+//                            .background(Color.orange.opacity(0.15))
+//                            .foregroundColor(.orange)
+//                            .cornerRadius(6)
+                        StatusBadge(title: StaticContent.InvoiceList.invoiceArchived, color: .orange)
+                        
+                        Text("\(invoice.archiveCategory.displayName)")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                      
+                    }
+                    if let note = invoice.archiveNote, !note.isEmpty {
+                        Text("\(note)")
+                            .font(.footnote)
+                            .foregroundColor(.secondary)
+                            .lineLimit(12)
+                    }
+                }
+                
+            }else  {
+           
+//                            Text("Stage: \(StaticContent.InvoiceList.invoiceMarkedComplete)")
+//                                .font(.subheadline)
+//                                .foregroundStyle(.secondary)
+//                Text("\( StaticContent.InvoiceList.invoiceMarkedComplete)")
+//                    .font(.caption)
+//                    .padding(.horizontal, 8)
+//                    .padding(.vertical,4)
+//                    .background(Color.green.opacity(0.15))
+//                    .foregroundColor(.green)
+//                    .cornerRadius(6)
+                StatusBadge(title: StaticContent.InvoiceList.invoiceMarkedComplete, color: .green)
+                Text("\(invoice.paidAtDisplay)")
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
             }
 
-            Text("Stage: \(invoice.deletedAt != nil ? StaticContent.InvoiceList.invoiceArchived : (invoice.paidAt != nil ? StaticContent.InvoiceList.invoiceMarkedComplete : state.currentStage.displayName))")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+
         }
     }
 
@@ -35,3 +74,4 @@ struct StatusHeaderView: View {
         }
     }
 }
+

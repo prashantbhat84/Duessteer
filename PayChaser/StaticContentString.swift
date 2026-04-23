@@ -69,7 +69,7 @@ enum StaticContent {
         static let markAsPaidButton = "Mark as Paid"
         static let archiveInvoiceIcon = "archivebox"
         static let invoiceMarkedComplete = "Paid"
-        static let invoiceArchived = "Stopped pursuing"
+        static let invoiceArchived = "Archived"
     }
 
     /// individual row component

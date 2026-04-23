@@ -123,7 +123,6 @@ struct EmailPreviewView: View {
                         if MFMailComposeViewController.canSendMail() {
                             showMailSheet = true
                         } else {
-                            print("show mail error")
                             showMailError = true
                         }
                     }) {

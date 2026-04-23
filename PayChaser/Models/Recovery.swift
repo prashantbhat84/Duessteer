@@ -11,11 +11,13 @@ struct RecoveryState: Identifiable {
     let escalationExhausted: Bool
     let externalActionAvailable: Bool
     ///    let recommendedMessage: String?
+      let nextAvailableDate: Date?
     let templateKey: TemplateKey?
 
+    
     // NEW: Explicit status for the UI
     let status: RecoveryStatus
-
+   
     enum RecoveryStatus {
         case active // Normal flow
         case waiting // Waiting for a deadline or grace period
@@ -30,5 +32,11 @@ struct RecoveryState: Identifiable {
         static func < (lhs: RecoveryState.UrgencyLevel, rhs: RecoveryState.UrgencyLevel) -> Bool {
             lhs.rawValue < rhs.rawValue
         }
+    }
+}
+
+extension RecoveryState {
+    var isDueForAction: Bool {
+        canEscalate && nextRecommendedStage != nil
     }
 }

@@ -89,6 +89,8 @@ func templateKeyFor(
     case (.friendlyReminder, .none):
         return nil
 
+    case (.paused, _):
+        return nil
     @unknown default:
         return nil // safe fallback
     }

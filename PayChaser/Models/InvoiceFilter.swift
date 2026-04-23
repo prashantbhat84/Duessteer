@@ -8,9 +8,9 @@
 import Foundation
 
 enum InvoiceFilter: String, CaseIterable, Identifiable {
-    case all = "All"
-    case overdue = "Overdue"
-    case paid = "Paid"
+    case all = "Active"
+    case overdue = "Paused"
+    case paid = "Completed"
 
     var id: String {
         rawValue

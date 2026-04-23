@@ -16,14 +16,14 @@ struct InvoiceRowView: View {
                     .font(.headline)
 
                 if invoice.deletedAt != nil {
-                    Text(StaticContent.RowView.archived)
-                        .font(.caption2)
-                        .fontWeight(.medium)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Color.secondary.opacity(0.15))
-                        .foregroundStyle(.secondary)
-                        .clipShape(Capsule())
+//                    Text("\(StaticContent.InvoiceList.invoiceArchived)")
+//                        .font(.caption)
+//                        .padding(.horizontal, 8)
+//                        .padding(.vertical, 4)
+//                        .background(Color.orange.opacity(0.15))
+//                        .foregroundColor(.orange)
+//                        .cornerRadius(6)
+                    StatusBadge(title: StaticContent.InvoiceList.invoiceArchived, color: .orange)
                 }
 
                 Spacer()
@@ -32,7 +32,7 @@ struct InvoiceRowView: View {
                     .font(.headline)
             }
 
-            if state.daysOverdue > 0 && invoice.paidAt == nil {
+            if state.daysOverdue > 0 && invoice.paidAt == nil && invoice.deletedAt == nil {
                 Text("\(state.daysOverdue) day\(state.daysOverdue == 1 ? "" : "s") overdue")
                     .font(.subheadline)
                     .fontWeight(.semibold)
@@ -45,9 +45,17 @@ struct InvoiceRowView: View {
             }
 
             if invoice.paidAt != nil  {
-                Text("\(StaticContent.RowView.next) \(StaticContent.InvoiceList.invoiceMarkedComplete)")
-                    .font(.footnote)
-                    .foregroundColor(.blue)
+//                Text("\(StaticContent.RowView.next) \(StaticContent.InvoiceList.invoiceMarkedComplete)")
+//                    .font(.footnote)
+//                    .foregroundColor(.blue)
+//                Text("\( StaticContent.InvoiceList.invoiceMarkedComplete)")
+//                    .font(.caption)
+//                    .padding(.horizontal, 8)
+//                    .padding(.vertical,4)
+//                    .background(Color.green.opacity(0.15))
+//                    .foregroundColor(.green)
+//                    .cornerRadius(6)
+                StatusBadge(title: StaticContent.InvoiceList.invoiceMarkedComplete, color: .green)
             }
             if invoice.isPaused && invoice.paidAt == nil && invoice.deletedAt == nil {
                 let pauseReasonText: String = {

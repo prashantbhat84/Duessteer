@@ -35,6 +35,7 @@ struct EscalationResultView: View {
 
                     resultRow("External Action Available",
                               state.externalActionAvailable.description)
+                    resultRow("Next escalation available at", state.nextAvailableDate.map { DateFormatter.localizedString(from: $0, dateStyle: .medium, timeStyle: .short) } ?? "N/A")
 
                     Divider()
 
