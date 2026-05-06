@@ -61,12 +61,8 @@ struct InvoiceRowView: View {
                 let pauseReasonText: String = {
                     // Try to render a friendly description for the pause reason.
                     // If `pauseReasonRaw` is an enum with a `rawValue`, prefer that; otherwise fall back to `String(describing:)`.
-                    if let reason = invoice.pauseReasonRaw {
-                        if let rawRepresentable = reason as? any RawRepresentable, let raw = rawRepresentable.rawValue as? String {
-                            return raw.capitalized
-                        } else {
-                            return String(describing: reason)
-                        }
+                    if let reason = invoice.pauseReason {
+                        return reason.shortLabel
                     } else {
                         return "Unknown reason"
                     }

@@ -1,7 +1,8 @@
 import MessageUI
 import SwiftUI
-
+import SwiftData
 struct EmailPreviewView: View {
+    @Query private var settings: [UserSettings]
     @State private var showToast: Bool = false
     @State private var showBottomSheet = false
     @State private var showInterventionModal = false
@@ -14,7 +15,7 @@ struct EmailPreviewView: View {
     var onExitToDetail: () -> Void
 
     @Binding var path: NavigationPath
-    @State private var viewModel: EscalationViewModel
+    @StateObject private var viewModel: EscalationViewModel
 
     // New states for Mail logic
     @State private var showMailSheet = false
@@ -26,8 +27,14 @@ struct EmailPreviewView: View {
         self.onComplete = onComplete
         self.onEscalationSuccess = onEscalationSuccess
         self.onExitToDetail = onExitToDetail
-
-        _viewModel = State(initialValue: EscalationViewModel(invoice: invoice))
+        
+//        _viewModel = StateObject(wrappedValue: EscalationViewModel(invoice: invoice, context: ModelContext(try! ModelContainer(for: Invoice.self))))
+        
+        _viewModel = StateObject(wrappedValue: EscalationViewModel(invoice: invoice))
+    }
+    private var email: EmailContent? {
+        viewModel.buildEmail(context: context)
+    
     }
 
     private var invoiceIDText: String {
@@ -87,37 +94,39 @@ struct EmailPreviewView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
                 .background(Color(UIColor.systemGray6).opacity(0.5))
-
+                
                 Divider()
-
+                
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("prashantbhat84@gmail.com")
-                            Text("to rohidasvbhat@gmail.com")
-                            Text(subject)
+                            Text(" Sending To:  \(invoice.clientEmail) ")
+                                
+
+                            Text(email?.subject ?? subject)
                                 .bold()
                                 .padding(.top, 4)
                         }
                         .font(.system(size: 17))
-
+                        
                         Divider()
-
-                        Text(emailBody)
+                        
+                        //                        Text(emailBody)
+                        Text(email?.body ?? emailBody)
                             .font(.system(size: 17))
                             .lineSpacing(4)
                     }
                     .padding()
                 }
-
+                
                 // Footer Buttons
                 VStack(spacing: 12) {
                     Divider()
-
+                    
                     Text("This email is ready to send. You can edit before sending.")
                         .font(.system(size: 14))
                         .foregroundColor(.primary)
-
+                    
                     // FIXED BUTTON SYNTAX
                     Button(action: {
                         if MFMailComposeViewController.canSendMail() {
@@ -134,7 +143,7 @@ struct EmailPreviewView: View {
                             .background(Color.black)
                             .cornerRadius(8)
                     }
-
+                    
                     Button(action: { copyToClipboard() }) {
                         Text("Copy Email")
                             .font(.system(size: 16, weight: .medium))
@@ -145,7 +154,7 @@ struct EmailPreviewView: View {
                 .padding(.horizontal)
                 .background(Color.white)
             }
-
+            
             if showInterventionModal {
                 Color.black.opacity(0.4)
                     .ignoresSafeArea()
@@ -154,7 +163,7 @@ struct EmailPreviewView: View {
                         // Optional: close on tap outside
                         // withAnimation { showIntervention = false }
                     }
-
+                
                 ReminderInterventionModal(
                     invoiceAmount: invoice.formattedAmount,
                     onContinue: {
@@ -170,11 +179,11 @@ struct EmailPreviewView: View {
                             showInterventionModal = false
                             onExitToDetail()
                         }
-
+                        
                         // Action: User accepts not sending, stay on detail
                     }
                 )
-
+                
                 .transition(.scale(scale: 0.9).combined(with: .opacity))
             }
             if showFailureModal {
@@ -185,7 +194,7 @@ struct EmailPreviewView: View {
                         // Optional: close on tap outside
                         // withAnimation { showIntervention = false }
                     }
-
+                
                 EmailFailureModal(
                     onRetry: {
                         showFailureModal = false
@@ -198,7 +207,7 @@ struct EmailPreviewView: View {
                         copyToClipboard()
                     }
                 )
-
+                
                 .transition(.scale(scale: 0.9).combined(with: .opacity))
             }
             // Toast Overlay (Visible for 10 seconds)
@@ -237,8 +246,8 @@ struct EmailPreviewView: View {
         // Native Mail Sheet
         .sheet(isPresented: $showMailSheet) {
             MailView(
-                subject: subject,
-                body: emailBody,
+                subject: email?.subject ?? subject,
+                body: email?.body ?? emailBody,
                 to: viewModel.invoice.clientEmail,
                 isShowing: $showMailSheet
             ) { result in
@@ -262,8 +271,8 @@ struct EmailPreviewView: View {
                     }
                 }
             }
-
-
+            
+            
         }
         .sheet(isPresented: $showBottomSheet) {
             ConfirmEmailSentActionView(
@@ -281,10 +290,11 @@ struct EmailPreviewView: View {
             .presentationDetents([.fraction(0.35)])
             .presentationDragIndicator(.visible)
         }
+       
     }
 
     private func copyToClipboard() {
-        let fullContent = "Subject: \(subject)\n\n\(emailBody)"
+        let fullContent = "Subject: \(email?.subject ?? subject)\n\n\(email?.body ?? emailBody)"
         UIPasteboard.general.string = fullContent
 
         let generator = UINotificationFeedbackGenerator()
@@ -304,3 +314,4 @@ struct EmailPreviewView: View {
         }
     }
 }
+

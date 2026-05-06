@@ -6,16 +6,21 @@
 //
 
 import Foundation
-import Observation
 import SwiftData
+import SwiftUI
+import Combine
 
-@Observable
-class EscalationViewModel {
+@MainActor
+final class EscalationViewModel: ObservableObject {
+    var objectWillChange: ObservableObjectPublisher
+    
     private let engine = RecoveryEngine()
-
+   
+    
     // The state the View watches
-    var recoveryState: RecoveryState?
-    var invoice: Invoice
+    @Published var recoveryState: RecoveryState?
+    @Published var invoice: Invoice
+ 
 
     // MARK: - Testing Controls
 
@@ -29,7 +34,29 @@ class EscalationViewModel {
 
     init(invoice: Invoice) {
         self.invoice = invoice
+       
+        self.objectWillChange = .init()
         refreshState()
+    }
+   
+    
+    
+    // build email
+    func buildEmail(
+        context: ModelContext
+    ) -> EmailContent? {
+        print("CONTEXT", context)
+        guard let recoveryState else { return nil }
+        let settings = UserSettingsStore.shared
+            .getOrCreate(context: context)
+
+        let senderName = settings.senderName
+        print("sender name", senderName)
+        return PayChaser.buildEmail(
+            state: recoveryState,
+            invoice: invoice,
+            senderName: senderName
+        )
     }
 
     /// Re-evaluates the invoice based on the current date and engine rules
@@ -52,27 +79,7 @@ class EscalationViewModel {
         recoveryState = engine.evaluate(invoice: invoice)
     }
 
-    func generateMessagePreview(for stage: EscalationStage, invoice: Invoice) -> String {
-        switch stage {
-        case .friendlyReminder:
-            return "Hi \(invoice.clientName), just a reminder that invoice \(invoice.invoiceNumber) is overdue."
-
-        case .firmReminder:
-            return "Hi \(invoice.clientName), this is a reminder that invoice \(invoice.invoiceNumber) remains unpaid."
-
-        case .finalNotice:
-            return "Final notice: Invoice \(invoice.invoiceNumber) is still outstanding. Please settle immediately."
-
-        case .formalDemandLetter:
-            return "Formal demand: Payment for invoice \(invoice.invoiceNumber) is required within 7 days."
-
-        case .externalAction:
-            return "Escalating invoice \(invoice.invoiceNumber) to external recovery action."
-
-        default:
-            return ""
-        }
-    }
+   
 
     /// Add the 'onComplete' parameter here
     func performEscalation(
@@ -82,9 +89,8 @@ class EscalationViewModel {
         guard let nextStage = recoveryState?.nextRecommendedStage else {
             return
         }
-        let messagePreview = generateMessagePreview(for: nextStage, invoice: invoice)
         // 1. Logic
-        invoice.advanceEscalation(to: nextStage, messagePreview: messagePreview)
+        invoice.advanceEscalation(to: nextStage)
 
         // 2. Save
         try? context.save()
@@ -96,3 +102,4 @@ class EscalationViewModel {
         onComplete()
     }
 }
+

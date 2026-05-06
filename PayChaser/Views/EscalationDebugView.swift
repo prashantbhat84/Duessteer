@@ -134,21 +134,21 @@ struct EscalationDebugView: View {
     // MARK: - Logic
 
     private func evaluate() {
-        let invoice = Invoice.makeTestInvoice(
-            stage: stage,
-            clientType: clientType,
-            daysFromDueDate: daysFromDue,
-            gracePeriodDays: grace,
-            paid: paid,
-            lastEscalationDaysAgo: lastEscDays >= 0 ? lastEscDays : nil,
-            formalDeadlineDaysFromNow: includeDeadline ? deadlineOffset : nil,
-            isPaused: isPaused,
-            pauseReason: pauseReason
-        )
-
-        // Pass the overrideUnits only if test mode is enabled
-        let override = isTestMode ? lastEscDays : nil
-        
-        result = engine.evaluate(invoice: invoice, overrideUnits: override)
+//        let invoice = Invoice.makeTestInvoice(
+//            stage: stage,
+//            clientType: clientType,
+//            daysFromDueDate: daysFromDue,
+//            gracePeriodDays: grace,
+//            paid: paid,
+//            lastEscalationDaysAgo: lastEscDays >= 0 ? lastEscDays : nil,
+//            formalDeadlineDaysFromNow: includeDeadline ? deadlineOffset : nil,
+//            isPaused: isPaused,
+//            pauseReason: pauseReason
+//        )
+//
+//        // Pass the overrideUnits only if test mode is enabled
+//        let override = isTestMode ? lastEscDays : nil
+//        
+//        result = engine.evaluate(invoice: invoice, overrideUnits: override)
     }
 }

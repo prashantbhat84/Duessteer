@@ -13,7 +13,6 @@ struct SetupView: View {
     @Environment(\.modelContext) private var context
 
     @State private var senderName: String = ""
-    @Query private var settings: [AppSettings]
     var body: some View {
         VStack(spacing: 32) {
             Spacer()
@@ -62,45 +61,32 @@ struct SetupView: View {
             Spacer()
         }
         .padding()
-
-//    var body: some View {
-//        VStack(spacing: 32) {
-//            Spacer()
-//            VStack(spacing: 8){
-//
-//            }
-//
-//            Text("Take Control of Overdue Payments")
-//                .font(.largeTitle)
-//                .bold()
-//
-//            Text("Enter your name as it should appear in escalation emails.")
-//                .foregroundStyle(.secondary)
-//            Text("Your escalation system starts here.")
-//                .foregroundStyle(.primary)
-//
-//            TextField("Your Name", text: $senderName)
-//                .textFieldStyle(.roundedBorder)
-//
-//            Button("Continue") {
-//                saveAndProceed()
-//            }
-//            .buttonStyle(.borderedProminent)
-//            .disabled(senderName.trimmingCharacters(in: .whitespaces).isEmpty)
+        
+  
     }
+    func getUser()-> String {
+        let settings = UserSettingsStore.shared
+            .getOrCreate(context: context)
 
-    ///        .padding()
-    ///    }
+        let senderName = settings.senderName
+        return senderName
+    }
     func saveAndProceed() {
-        if let existing = settings.first {
-            existing.senderName = senderName
-        } else {
-            let newSettings = AppSettings(senderName: senderName)
-            context.insert(newSettings)
+        
+print("SAVE CONTEXT",context)
+        do {
+
+            try UserSettingsStore.shared
+                .updateSenderName(
+                    senderName,
+                    context: context
+                )
+
+            appState.route = .invoices
+
+        } catch {
+
+            print("Failed saving sender name:", error)
         }
-
-        try? context.save()
-
-        appState.route = .invoices
     }
 }

@@ -16,8 +16,4 @@ enum AppRoute: Hashable {
 
 final class AppState: ObservableObject {
     @Published var route: AppRoute = .invoices
-
-    // Later:
-    // @Published var isAuthenticated = false
-    // @Published var isGuest = true
 }

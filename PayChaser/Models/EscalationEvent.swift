@@ -16,8 +16,14 @@ enum EscalationEventType: String, Codable {
     case edited
     case paused
     case resumed
+    
 }
-
+enum EscalationEventReason: String, Codable {
+    case dispute
+    case clientPromise
+    case  manual
+    case clientRefused
+}
 @Model
 final class EscalationEvent {
     var id: UUID
@@ -27,6 +33,7 @@ final class EscalationEvent {
 
     /// EXISTING (keep it optional now)
     var stageRaw: Int?
+    var reasonRaw: String?
 
     var sentAt: Date
     var messagePreview: String?
@@ -40,6 +47,10 @@ final class EscalationEvent {
     var type: EscalationEventType {
         EscalationEventType(rawValue: typeRaw) ?? .escalation
     }
+    var reason: EscalationEventReason? {
+        guard let reasonRaw else { return nil }
+        return EscalationEventReason(rawValue: reasonRaw)
+    }
 
     var stage: EscalationStage? {
         guard let stageRaw else { return nil }
@@ -50,6 +61,7 @@ final class EscalationEvent {
 
     init(
         type: EscalationEventType,
+        reason: EscalationEventReason? = nil,
         stage: EscalationStage? = nil,
         sentAt: Date = Date(),
         messagePreview: String? = nil,
@@ -58,6 +70,7 @@ final class EscalationEvent {
     ) {
         id = UUID()
         typeRaw = type.rawValue
+    reasonRaw = reason?.rawValue
         stageRaw = stage?.rawValue
         self.sentAt = sentAt
         self.messagePreview = messagePreview

@@ -1,5 +1,3 @@
-
-
 import SwiftData
 import SwiftUI
 
@@ -13,23 +11,43 @@ struct AddInvoiceView: View {
     @State private var amount: Double?
     @State private var dueDate = Date()
     @State private var gracePeriod: Int = 0
+    @State private var emailError: String?
+    @State private var emailValidationWorkItem: DispatchWorkItem?
     @State private var clientType: Invoice.ClientType = .newClient
 
     var currencySymbol: String {
         Locale.current.currencySymbol ?? "$"
     }
 
+    var isAmountValid: Bool {
+        guard let amount else { return false }
+        return amount > 0 && amount < 1_000_000 // cap it
+    }
+    var isClientNameValid: Bool {
+        let name = clientName.trimmingCharacters(in: .whitespaces)
+        return name.count >= 2
+    }
+    var isInvoiceNumberValid: Bool {
+        let number = invoiceNumber.trimmingCharacters(in: .whitespaces)
+        return number.count >= 3
+    }
+//    var isFormValid: Bool {
+//        guard
+//            !clientName.trimmingCharacters(in: .whitespaces).isEmpty,
+//            !clientEmail.trimmingCharacters(in: .whitespaces).isEmpty,
+//            !invoiceNumber.trimmingCharacters(in: .whitespaces).isEmpty,
+//            let amount,
+//            amount > 0
+//        else {
+//            return false
+//        }
+//        return true
+//    }
     var isFormValid: Bool {
-        guard
-            !clientName.trimmingCharacters(in: .whitespaces).isEmpty,
-            !clientEmail.trimmingCharacters(in: .whitespaces).isEmpty,
-            !invoiceNumber.trimmingCharacters(in: .whitespaces).isEmpty,
-            let amount,
-            amount > 0
-        else {
-            return false
-        }
-        return true
+        isClientNameValid &&
+        isEmailValid(clientEmail) &&
+        isInvoiceNumberValid &&
+        isAmountValid
     }
 
     var body: some View {
@@ -38,21 +56,49 @@ struct AddInvoiceView: View {
                 // MARK: - Client Details
 
                 Section {
-                    HStack {
-                        Text(StaticContent.AddInvoice.clientName)
-                        Spacer()
-                        TextField(StaticContent.AddInvoice.clientName, text: $clientName)
-                            .multilineTextAlignment(.trailing)
+                    VStack(alignment: .leading, spacing: 4){
+                        HStack {
+                            Text(StaticContent.AddInvoice.clientName)
+                            Spacer()
+                            TextField(StaticContent.AddInvoice.clientName, text: $clientName)
+                                .multilineTextAlignment(.trailing)
+                        }
+                        if !isClientNameValid && !clientName.isEmpty {
+                            Text("Enter a valid  name (at least 2 characters)")
+                                .font(.caption)
+                                .foregroundColor(.red)
+                        }
                     }
 
-                    HStack {
-                        Text(StaticContent.AddInvoice.clientEmail)
-                        Spacer()
-                        TextField(StaticContent.AddInvoice.required, text: $clientEmail)
-                            .keyboardType(.emailAddress)
-                            .textInputAutocapitalization(.never)
-                            .multilineTextAlignment(.trailing)
+
+                    VStack(alignment: .leading, spacing: 4){
+                        HStack {
+                            Text(StaticContent.AddInvoice.clientEmail)
+                            Spacer()
+                            TextField(StaticContent.AddInvoice.required, text: $clientEmail)
+                                .keyboardType(.emailAddress)
+                                .textInputAutocapitalization(.never)
+                                .multilineTextAlignment(.trailing)
+                                .onChange(of: clientEmail) {
+                                    emailValidationWorkItem?.cancel()
+
+                                    let workItem = DispatchWorkItem {
+                                        validateEmail()
+                                    }
+
+                                    emailValidationWorkItem = workItem
+
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: workItem)
+                                }
+                        }
+                        if let emailError {
+                                Text(emailError)
+                                    .font(.caption)
+                                    .foregroundColor(.red)
+                            }
                     }
+
+                 
 
                     VStack(alignment: .leading, spacing: 4) {
                         Picker(StaticContent.AddInvoice.paymentBehaviour, selection: $clientType) {
@@ -76,23 +122,37 @@ struct AddInvoiceView: View {
                 // MARK: - Invoice Details
 
                 Section {
-                    HStack {
-                        Text(StaticContent.AddInvoice.invoiceNumber)
-                        Spacer()
-                        TextField(StaticContent.AddInvoice.invoiceNumberPlaceHolderText, text: $invoiceNumber)
-                            .multilineTextAlignment(.trailing)
+                    VStack{
+                        HStack {
+                            Text(StaticContent.AddInvoice.invoiceNumber)
+                            Spacer()
+                            TextField(StaticContent.AddInvoice.invoiceNumberPlaceHolderText, text: $invoiceNumber)
+                                .multilineTextAlignment(.trailing)
+                        }
+                        if !isInvoiceNumberValid && !invoiceNumber.isEmpty {
+                            Text("Enter a valid invoice number (at least 3 characters)")
+                                .font(.caption)
+                                .foregroundColor(.red)
+                        }
                     }
-
-                    HStack {
-                        Text(StaticContent.AddInvoice.amount)
-                        Spacer()
-                        Text(currencySymbol)
-                            .foregroundStyle(.secondary)
-                        TextField(StaticContent.AddInvoice.amountPlaceHolderText, value: $amount, format: .number.precision(.fractionLength(0 ... 2)))
-                            .keyboardType(.decimalPad)
-                            .multilineTextAlignment(.trailing)
-                            .font(.system(size: 17, weight: .semibold))
-                            .fixedSize()
+                  
+                    VStack{
+                        HStack {
+                            Text(StaticContent.AddInvoice.amount)
+                            Spacer()
+                            Text(currencySymbol)
+                                .foregroundStyle(.secondary)
+                            TextField(StaticContent.AddInvoice.amountPlaceHolderText, value: $amount, format: .number.precision(.fractionLength(0 ... 2)))
+                                .keyboardType(.decimalPad)
+                                .multilineTextAlignment(.trailing)
+                                .font(.system(size: 17, weight: .semibold))
+                                .fixedSize()
+                        }
+                        if !isAmountValid && amount != nil {
+                            Text("Enter a valid amount greater than 0 and less than 1,000,000")
+                                .font(.caption)
+                                .foregroundColor(.red)
+                        }
                     }
 
                     DatePicker(StaticContent.AddInvoice.invoiceDate, selection: $dueDate, displayedComponents: .date)
@@ -143,6 +203,21 @@ struct AddInvoiceView: View {
                 }
             }
         }
+    }
+    private func isEmailValid(_ email: String) -> Bool {
+        let trimmed = email.trimmingCharacters(in: .whitespaces)
+        let regex = #"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"#
+        return NSPredicate(format: "SELF MATCHES %@", regex).evaluate(with: trimmed)
+    }
+    func validateEmail() {
+        let email = clientEmail.trimmingCharacters(in: .whitespaces)
+        
+        if email.isEmpty {
+            emailError = nil
+            return
+        }
+        
+        emailError = isEmailValid(email) ? nil : "Enter a valid email"
     }
 
     private func saveInvoice() {

@@ -66,7 +66,7 @@ struct InvoiceListView: View {
             .navigationDestination(for: AppRoute.self) { route in
                 switch route {
                 case let .escalationLadder(invoice):
-                    EscalationLadderView(invoice: invoice, path: $navigationPath)
+                    EscalationLadderView(invoice: invoice, path: $navigationPath, context: context)
                 default:
                     EmptyView()
                 }

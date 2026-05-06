@@ -16,6 +16,11 @@ struct PayChaserApp: App {
             RootView()
                 .environmentObject(appState)
         }
-        .modelContainer(for: [Invoice.self, AppSettings.self])
+        .modelContainer(
+            for: [
+                Invoice.self,
+                UserSettings.self
+            ]
+        )
     }
 }

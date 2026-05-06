@@ -9,17 +9,32 @@ import SwiftUI
 
 struct RootView: View {
     @EnvironmentObject var appState: AppState
-    @Query private var settings: [AppSettings]
     @Environment(\.modelContext) private var context
+   
 
+//    private func evaluateInitialRoute() {
+//        if settings.isEmpty {
+//            appState.route = .setup
+//        } else if settings.first?.senderName.isEmpty == true   {
+//            appState.route = .setup
+//        } else {
+//            appState.route = .invoices
+//        }
+//    }
     private func evaluateInitialRoute() {
-        if settings.isEmpty {
-            appState.route = .setup
-        } else if settings.first?.senderName.isEmpty == true {
-            appState.route = .setup
-        } else {
-            appState.route = .invoices
-        }
+
+        let settings = UserSettingsStore.shared
+            .getOrCreate(context: context)
+
+        let hasName = !settings.senderName
+            .trimmingCharacters(
+                in: .whitespacesAndNewlines
+            )
+            .isEmpty
+
+        appState.route = hasName
+            ? .invoices
+            : .setup
     }
 
     var body: some View {
@@ -36,7 +51,7 @@ struct RootView: View {
                 EmptyView()
             }
         }
-        .onAppear {
+        .task {
             evaluateInitialRoute()
         }
     }

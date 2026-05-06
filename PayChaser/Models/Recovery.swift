@@ -12,7 +12,7 @@ struct RecoveryState: Identifiable {
     let externalActionAvailable: Bool
     ///    let recommendedMessage: String?
       let nextAvailableDate: Date?
-    let templateKey: TemplateKey?
+//    let templateKey: TemplateKey?
 
     
     // NEW: Explicit status for the UI

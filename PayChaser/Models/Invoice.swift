@@ -53,6 +53,9 @@ final class Invoice {
     var pausedAt: Date?
     var clientTypeRaw: String = ClientType.newClient.rawValue
     var lastAcknowledgedStageRaw: Int?
+    var disputeJustResolved: Bool = false
+    var wasPaused:Bool = false
+    var pauseLiftedAt: Date?
    
 
    
@@ -77,6 +80,7 @@ final class Invoice {
         case internalHold
         case manual
     }
+    
 
     enum ClientType: String, CaseIterable, Identifiable {
         case newClient = "New client"
@@ -117,6 +121,12 @@ final class Invoice {
         self.pauseReason = .clientRequestedExtension
         self.pauseUntil = date
         self.pausedAt = Date()
+        let event = EscalationEvent(
+            type: .paused,
+            sentAt: Date(),
+            messagePreview: "Invoice paused until \(date)"
+        )
+        escalationEvents.append(event)
     }
 
     // Call this for Option 2 in your Pause View
@@ -125,6 +135,14 @@ final class Invoice {
         self.pauseReason = .dispute
         self.pauseUntil = nil // No auto-resume date
         self.pausedAt = Date()
+        let event = EscalationEvent(
+            type: .paused,
+            stage: EscalationStage.paused,
+            sentAt: Date(),
+            messagePreview: "Invoice paused due to dispute"
+        )
+        escalationEvents.append(event)
+        
     }
 
     func resumeEscalation() {
@@ -132,6 +150,14 @@ final class Invoice {
         self.pauseReason = nil
         self.pauseUntil = nil
         self.pausedAt = nil
+        let event = EscalationEvent(
+            type: .resumed,
+            stage: self.escalationStage,
+            sentAt: Date(),
+            messagePreview: "Invoice resumed",
+            
+        )
+        escalationEvents.append(event)
     }
     var pauseReason: PauseReason? {
         get { pauseReasonRaw.flatMap { PauseReason(rawValue: $0) } }
@@ -187,7 +213,6 @@ final class Invoice {
 
     func advanceEscalation(
         to next: EscalationStage,
-        messagePreview: String,
         now: Date = Date()
     ) {
         guard next.rawValue == escalationStage.rawValue + 1 else { return }
@@ -199,7 +224,6 @@ final class Invoice {
             type: .escalation,
             stage: next,
             sentAt: now,
-            messagePreview: messagePreview,
             status: StaticContent.EscalationEvent.sent,
             invoice: self
         )

@@ -54,7 +54,7 @@ struct TimelineItemView: View {
         case .edited:
             return "Invoice Edited"
         case .paused:
-            return "Escalation Paused"
+            return "Escalation Paused due to dispute"
         case .resumed:
             return "Escalation Resumed"
         }

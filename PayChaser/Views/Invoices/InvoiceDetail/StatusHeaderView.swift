@@ -12,13 +12,34 @@ struct StatusHeaderView: View {
             Text(invoice.invoiceNumber)
                 .font(.largeTitle)
                 .bold()
+            if invoice.isPaused && invoice.deletedAt == nil && invoice.paidAt == nil {
+                VStack(alignment: .leading, spacing: 4) {
+                        Text("Escalation Paused")
+                            .font(.headline)
+                            .foregroundColor(.primary)
 
-            if invoice.paidAt == nil && state.daysOverdue > 0 && invoice.deletedAt == nil {
+                        if let reason = invoice.pauseReason {
+                            let untilText = invoice.pauseUntil.map { date in
+                                " until " + date.formatted(date: .abbreviated, time: .omitted)
+                            } ?? ""
+                            Text(reason.displayText + untilText)
+                                .font(.subheadline)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+            } else if state.daysOverdue <= 0 && invoice.paidAt == nil && invoice.deletedAt == nil {
+                 Text("Invoice is not yet due.")
+                    .font(.title3)
+                    .bold()
+                    .foregroundStyle(urgencyColor)
+                    
+                
+            }    else if invoice.paidAt == nil && state.daysOverdue > 0 && invoice.deletedAt == nil {
                 Text("\(state.daysOverdue) \(StaticContent.RowView.daysOverDue)")
                     .font(.title3)
                     .bold()
                     .foregroundStyle(urgencyColor)
-            }else if invoice.deletedAt != nil {
+            } else if invoice.deletedAt != nil {
                 VStack(alignment:.leading, spacing: 4) {
                     HStack(spacing: 6) {
 //                        Text("\(StaticContent.InvoiceList.invoiceArchived)")
@@ -43,7 +64,7 @@ struct StatusHeaderView: View {
                     }
                 }
                 
-            }else  {
+            } else  {
            
 //                            Text("Stage: \(StaticContent.InvoiceList.invoiceMarkedComplete)")
 //                                .font(.subheadline)
