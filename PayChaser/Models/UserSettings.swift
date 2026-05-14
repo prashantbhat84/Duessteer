@@ -47,13 +47,6 @@ final class UserSettingsStore {
 
             let results = try context.fetch(descriptor)
 
-            print("RESULT COUNT:", results.count)
-
-            results.forEach {
-                print("ID:", $0.id)
-                print("NAME:", $0.senderName)
-            }
-            print(results.first)
             return results.first
 
         } catch {

@@ -10,6 +10,7 @@ struct EmailPreviewView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     let invoice: Invoice
+    let draft : EmailDraft
     var onComplete: () -> Void
     var onEscalationSuccess: () -> Void
     var onExitToDetail: () -> Void
@@ -21,21 +22,23 @@ struct EmailPreviewView: View {
     @State private var showMailSheet = false
     @State private var showMailError = false
 
-    init(invoice: Invoice, path: Binding<NavigationPath>, onComplete: @escaping () -> Void, onEscalationSuccess: @escaping () -> Void, onExitToDetail: @escaping () -> Void) {
+    init(invoice: Invoice, draft: EmailDraft, path: Binding<NavigationPath>, onComplete: @escaping () -> Void, onEscalationSuccess: @escaping () -> Void, onExitToDetail: @escaping () -> Void) {
         self.invoice = invoice
+        self.draft = draft
         _path = path
         self.onComplete = onComplete
         self.onEscalationSuccess = onEscalationSuccess
         self.onExitToDetail = onExitToDetail
         
+        
 //        _viewModel = StateObject(wrappedValue: EscalationViewModel(invoice: invoice, context: ModelContext(try! ModelContainer(for: Invoice.self))))
         
         _viewModel = StateObject(wrappedValue: EscalationViewModel(invoice: invoice))
     }
-    private var email: EmailContent? {
-        viewModel.buildEmail(context: context)
-    
-    }
+//    private var email: EmailContent? {
+//        viewModel.buildEmail(context: context)
+//    
+//    }
 
     private var invoiceIDText: String {
         "ID: #\(viewModel.invoice.invoiceNumber)"
@@ -103,7 +106,7 @@ struct EmailPreviewView: View {
                             Text(" Sending To:  \(invoice.clientEmail) ")
                                 
 
-                            Text(email?.subject ?? subject)
+                            Text(draft.subject)
                                 .bold()
                                 .padding(.top, 4)
                         }
@@ -112,7 +115,7 @@ struct EmailPreviewView: View {
                         Divider()
                         
                         //                        Text(emailBody)
-                        Text(email?.body ?? emailBody)
+                        Text(draft.body)
                             .font(.system(size: 17))
                             .lineSpacing(4)
                     }
@@ -144,7 +147,7 @@ struct EmailPreviewView: View {
                             .cornerRadius(8)
                     }
                     
-                    Button(action: { copyToClipboard() }) {
+                    Button(action: { handleCopyEmail() }) {
                         Text("Copy Email")
                             .font(.system(size: 16, weight: .medium))
                             .foregroundColor(.secondary)
@@ -204,7 +207,8 @@ struct EmailPreviewView: View {
                     },
                     onUseCopy: {
                         showFailureModal = false
-                        copyToClipboard()
+//                        copyToClipboard()
+                       handleCopyEmail()
                     }
                 )
                 
@@ -238,7 +242,8 @@ struct EmailPreviewView: View {
         // Error Alert
         .alert("Email not available", isPresented: $showMailError) {
             Button("Copy Email", role: .cancel) {
-                copyToClipboard()
+//                copyToClipboard()
+               handleCopyEmail()
             }
         } message: {
             Text("Mail is not set up on this device. You can copy the email and send it manually.")
@@ -246,8 +251,8 @@ struct EmailPreviewView: View {
         // Native Mail Sheet
         .sheet(isPresented: $showMailSheet) {
             MailView(
-                subject: email?.subject ?? subject,
-                body: email?.body ?? emailBody,
+                subject: draft.subject,
+                body: draft.body,
                 to: viewModel.invoice.clientEmail,
                 isShowing: $showMailSheet
             ) { result in
@@ -255,6 +260,7 @@ struct EmailPreviewView: View {
                 invoice.lastEmailActionResult = result
                 showMailSheet = false
                 if result == .sent {
+                  
                     onEscalationSuccess()
                 }
                 if result == .saved {
@@ -284,7 +290,9 @@ struct EmailPreviewView: View {
                     }
                 },
                 onCancel: {
+                    print("cancelled")
                     showBottomSheet = false
+                    onExitToDetail()
                 }
             )
             .presentationDetents([.fraction(0.35)])
@@ -292,26 +300,38 @@ struct EmailPreviewView: View {
         }
        
     }
+    private func handleCopyEmail() {
 
-    private func copyToClipboard() {
-        let fullContent = "Subject: \(email?.subject ?? subject)\n\n\(email?.body ?? emailBody)"
-        UIPasteboard.general.string = fullContent
+        EmailClipboardService.copy(draft)
 
-        let generator = UINotificationFeedbackGenerator()
-        generator.notificationOccurred(.success)
-
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+        withAnimation(.spring()) {
             showToast = true
         }
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-            withAnimation {
-                showToast = false
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                showBottomSheet = true
-            }
+            showBottomSheet = true
         }
     }
+
+//    private func copyToClipboard() {
+//        let fullContent = "Subject: \(email?.subject ?? subject)\n\n\(email?.body ?? emailBody)"
+//        UIPasteboard.general.string = fullContent
+//
+//        let generator = UINotificationFeedbackGenerator()
+//        generator.notificationOccurred(.success)
+//
+//        withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+//            showToast = true
+//        }
+//
+//        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+//            withAnimation {
+//                showToast = false
+//            }
+//            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+//                showBottomSheet = true
+//            }
+//        }
+//    }
 }
 

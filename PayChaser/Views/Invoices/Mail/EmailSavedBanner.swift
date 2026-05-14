@@ -19,11 +19,11 @@ struct EmailSavedBanner: View {
 
             // 2. Text Container
             VStack(alignment: .leading, spacing: 2) {
-                Text("Draft saved.")
+                Text("Reminder not sent yet.")
                     .font(.system(size: 14, weight: .bold))
                     .foregroundColor(.primary)
                 
-                Text("Sending helps you get paid faster.")
+                Text("Continue sending to help recover payment faster.")
                     .font(.system(size: 10))
                     .foregroundColor(.secondary)
                     .lineLimit(3) // Allow multiple lines

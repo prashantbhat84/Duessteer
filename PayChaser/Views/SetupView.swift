@@ -72,8 +72,6 @@ struct SetupView: View {
         return senderName
     }
     func saveAndProceed() {
-        
-print("SAVE CONTEXT",context)
         do {
 
             try UserSettingsStore.shared

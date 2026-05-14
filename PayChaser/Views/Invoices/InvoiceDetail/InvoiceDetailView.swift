@@ -11,7 +11,7 @@ struct InvoiceDetailView: View {
     @Environment(\.modelContext) private var context
 
     @State private var viewModel: EscalationViewModel? = nil
-//    @Query private var settings: [AppSettings]
+    @State private var  draft: EmailDraft?
 
     // MARK: - State Management
 
@@ -95,8 +95,31 @@ struct InvoiceDetailView: View {
         .sheet(isPresented: $showResolveModal) {
             ResolveDisputeModal(onComplete: onModalComplete)
         }
-        .onChange(of: invoice) { _ in viewModel?.refreshState() }
-        .onChange(of: showPauseConfirm) { _, newValue in if newValue == false { viewModel?.refreshState() } }
+        .sheet(item: $draft){ draftItem in
+            EmailPreviewView(
+                    invoice: invoice,
+                    draft: draftItem,
+                    path: $path,
+
+                    onComplete: {
+                        viewModel?.performEscalation(context: context) {}
+                    },
+
+                    onEscalationSuccess: {
+                        viewModel?.performEscalation(context: context) {}
+                        draftExists = false
+                        self.draft = nil
+                       showSuccessBanner()
+                    },
+
+                    onExitToDetail: {
+                       self.draft = nil
+                    }
+                )
+            
+        }
+        .onChange(of: invoice) { viewModel?.refreshState() }
+        .onChange(of: showPauseConfirm) { oldValue, newValue in if newValue == false { viewModel?.refreshState() } }
     }
 
     // MARK: - Extracted Layers
@@ -109,7 +132,24 @@ struct InvoiceDetailView: View {
                 }
                 bannersSection
                 if showEscalationSuccessToast { EmailSuccessBanner() }
-                if draftExists { EmailSavedBanner(onSendNow: { print("Send now tapped") }) }
+                if draftExists {
+                    EmailSavedBanner(onSendNow: {
+
+                        guard let recoveryState = viewModel?.recoveryState else {
+                            return
+                        }
+
+                        guard let generatedDraft = EmailComposerService.createDraft(
+                            invoice: invoice,
+                            recoveryState: recoveryState,
+                            context: context
+                        ) else {
+                            return
+                        }
+
+                        draft = generatedDraft
+                    })
+                }
                 escalationActionsSection
                 if isActiveInvoice &&  !(recoveryState?.externalActionAvailable ?? false) { pauseResumeSection }
                 standardActionsSection
@@ -213,14 +253,11 @@ struct InvoiceDetailView: View {
         showResolveModal = false
         switch resolver{
         case .promised(let date):
-             print("Promised payment for \(date)")
             invoice.pauseForPromisedPayment(until: date)
                 
         case .declined:
-              print("Client declined to pay")
               deleteInvoice(reason: .wontPay, note: "Client declined to pay")
-        case .paid(let date):
-                print("Dispute resolved with payment on \(date)")
+        case .paid:
                 invoice.markAsPaid()
         }
         viewModel?.refreshState()
@@ -377,11 +414,10 @@ struct InvoiceDetailView: View {
         }
 
         if invoice.lastEmailActionResult == .sent {
-            showEscalationSuccessToast = true
+            
             draftExists = false
-            DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
-                withAnimation { showEscalationSuccessToast = false }
-            }
+            invoice.lastEmailActionResult = .idle
+            showSuccessBanner()
         }
         if invoice.lastEmailActionResult == .saved {
             draftExists = true
@@ -396,6 +432,17 @@ struct InvoiceDetailView: View {
         {
             invoice.lastAcknowledgedStage = state.nextRecommendedStage
             try? context.save()
+        }
+    }
+    private func showSuccessBanner() {
+
+        showEscalationSuccessToast = true
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
+
+            withAnimation {
+                showEscalationSuccessToast = false
+            }
         }
     }
 

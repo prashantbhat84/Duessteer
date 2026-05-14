@@ -11,7 +11,6 @@ func buildEmail(
     invoice: Invoice,
     senderName: String
 ) -> EmailContent? {
-print("build email called")
     // 1. Guard: only build when action is required
     guard state.status == .actionRequired else { return nil }
     guard let stage = state.nextRecommendedStage else { return nil }

@@ -44,14 +44,12 @@ final class EscalationViewModel: ObservableObject {
     // build email
     func buildEmail(
         context: ModelContext
-    ) -> EmailContent? {
-        print("CONTEXT", context)
+    ) -> EmailContent? {        
         guard let recoveryState else { return nil }
         let settings = UserSettingsStore.shared
             .getOrCreate(context: context)
 
         let senderName = settings.senderName
-        print("sender name", senderName)
         return PayChaser.buildEmail(
             state: recoveryState,
             invoice: invoice,

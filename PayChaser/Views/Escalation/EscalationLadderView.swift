@@ -3,6 +3,7 @@ import SwiftUI
 
 struct EscalationLadderView: View {
     let invoice: Invoice
+    @State private var  draft: EmailDraft?
 
     @Binding var path: NavigationPath
 
@@ -12,7 +13,7 @@ struct EscalationLadderView: View {
 
     @Environment(\.modelContext) private var context
 
-    @State private var isShowingEmailPreview = false
+
 
     init(
         invoice: Invoice,
@@ -171,30 +172,27 @@ struct EscalationLadderView: View {
         }
         .background(Color(uiColor: .systemGroupedBackground))
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $isShowingEmailPreview) {
-
-            EmailPreviewView(
-                invoice: invoice,
-                path: $path,
-
-                onComplete: {
-                    viewModel.performEscalation(context: context) {}
-                    path = NavigationPath([invoice])
-                },
-
-                onEscalationSuccess: {
-                    viewModel.performEscalation(context: context) {}
-                    dismiss()
-                },
-
-                onExitToDetail: {
-                    dismiss()
-                }
-            )
+        .sheet(item: $draft) { draft in
+            
+           
+                EmailPreviewView(
+                    invoice: invoice,
+                    draft: draft,
+                    path: $path,
+                    onComplete: {
+                        viewModel.performEscalation(context: context) {}
+                        path = NavigationPath([invoice])
+                    },
+                    onEscalationSuccess: {
+                        viewModel.performEscalation(context: context) {}
+                        dismiss()
+                    },
+                    onExitToDetail: {
+                        dismiss()
+                    }
+                )
+            
         }
-//        .onAppear(){
-//            email = viewmodel?.
-//        }
     }
 
     // MARK: - Action View Variants
@@ -297,7 +295,21 @@ struct EscalationLadderView: View {
     // MARK: - Actions
 
     private func handleEscalationButton() {
-        isShowingEmailPreview = true
+        guard let recoveryState = viewModel.recoveryState else {
+              return
+          }
+
+          guard let generatedDraft = EmailComposerService.createDraft(
+              invoice: invoice,
+              recoveryState: recoveryState,
+              context: context
+          ) else {
+              return
+          }
+
+          draft = generatedDraft
+     
+         
     }
 
     private func handleProfessionalAssistance() {
@@ -311,3 +323,4 @@ struct EscalationLadderView: View {
         try? context.save()
     }
 }
+

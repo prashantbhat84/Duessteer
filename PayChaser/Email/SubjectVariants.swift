@@ -54,16 +54,16 @@ func subjectVariants(
 
     case .friendlyReminder:
         return [
-            "Quick check on  invoice #\(invoice.invoiceNumber)",
-            "Just checking in on payment",
-            "Invoice — quick follow-up"
+            "Quick follow-up on invoice #\(invoice.invoiceNumber)",
+            "Checking in on invoice #\(invoice.invoiceNumber)",
+            "Invoice #\(invoice.invoiceNumber) — quick check-in"
         ]
 
     case .firmReminder:
         return [
-            "Invoice is now overdue",
-            "Following up on pending invoice",
-            "Payment still pending — quick check"
+            "Following up on overdue invoice #\(invoice.invoiceNumber)",
+            "Invoice #\(invoice.invoiceNumber) is still pending",
+            "Checking back on outstanding invoice #\(invoice.invoiceNumber)"
         ]
 
     case .finalNotice:

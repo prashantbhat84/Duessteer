@@ -100,6 +100,11 @@ struct InvoiceListView: View {
     private var invoiceListContent: some View {
         List {
             Section {
+                if !invoices.isEmpty {
+                    InvoiceMetricsView(invoices: invoices)
+                        .listRowInsets(EdgeInsets(top:0,leading:0,bottom:0,trailing:0)).listRowBackground(Color.clear)
+                }
+                
                 Picker("Filter", selection: $selectedFilter.animation(.spring())) {
                     ForEach(InvoiceFilter.allCases) { filter in
                         Text(filter.rawValue).tag(filter)

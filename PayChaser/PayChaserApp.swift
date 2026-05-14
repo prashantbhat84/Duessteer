@@ -7,10 +7,14 @@
 
 import SwiftData
 import SwiftUI
+import UserNotifications
 
 @main
 struct PayChaserApp: App {
     @StateObject private var appState = AppState()
+    init () {
+        UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
+    }
     var body: some Scene {
         WindowGroup {
             RootView()
