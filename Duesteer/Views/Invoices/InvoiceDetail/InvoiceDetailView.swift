@@ -19,7 +19,6 @@ struct InvoiceDetailView: View {
     @State private var showPauseConfirm = false
     @State private var showCustomerReplyModal = false
     @State private var showMailComposer = false
-    @State private var showEditSheet = false
     @State private var showEscalationSuccessToast = false
     @State private var draftExists = false
     @State private var showResolveModal = false
@@ -91,7 +90,6 @@ struct InvoiceDetailView: View {
         .navigationTitle("Invoice #\(invoice.invoiceNumber)")
         .onAppear(perform: onAppearLogic)
         .onReceive(timer) { _ in viewModel?.refreshState() }
-        .sheet(isPresented: $showEditSheet) { EditInvoiceView(invoice: invoice) }
         .sheet(isPresented: $showResolveModal) {
             ResolveDisputeModal(onComplete: onModalComplete)
         }
@@ -327,10 +325,7 @@ struct InvoiceDetailView: View {
 
     private var standardActionsSection: some View {
         Section {
-            if isActiveInvoice {
-                if let recoveryState, !recoveryState.externalActionAvailable {
-                    Button("Edit Invoice") { showEditSheet = true }
-                }
+            if isActiveInvoice  && invoice.pauseReason != .dispute {
                 Button("Mark as Paid") { markAsPaid() }
                 Button("Archive Invoice", role: .destructive) {
                     withAnimation(.spring()) { showDeleteConfirm = true }
