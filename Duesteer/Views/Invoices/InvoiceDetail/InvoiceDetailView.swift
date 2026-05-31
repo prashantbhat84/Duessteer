@@ -1,0 +1,471 @@
+import Combine
+import MessageUI
+import SwiftData
+import SwiftUI
+
+struct InvoiceDetailView: View {
+    @Bindable var invoice: Invoice
+    @Binding var path: NavigationPath
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
+
+    @State private var viewModel: EscalationViewModel? = nil
+    @State private var  draft: EmailDraft?
+
+    // MARK: - State Management
+
+    @State private var showDeleteConfirm = false
+    @State private var showPauseConfirm = false
+    @State private var showCustomerReplyModal = false
+    @State private var showMailComposer = false
+    @State private var showEditSheet = false
+    @State private var showEscalationSuccessToast = false
+    @State private var draftExists = false
+    @State private var showResolveModal = false
+
+    init(invoice: Invoice, path: Binding<NavigationPath>) {
+        self.invoice = invoice
+        _path = path
+        _viewModel = State(initialValue: nil)
+    }
+
+    let timer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
+
+    private var recoveryState: RecoveryState? {
+        viewModel?.recoveryState
+    }
+
+    private var escalationButtonTitle: String {
+        guard let recoveryState else { return "View Escalation" }
+        if recoveryState.currentStage == .awaitingPayment {
+            return "Start Escalation"
+        }
+        if let next = recoveryState.nextRecommendedStage {
+            return "Continue \(next.displayName)"
+        }
+        return "View Escalation"
+    }
+
+    // MARK: - View Logic Properties (Fixes Compiler Timeout)
+
+    private var showPausedBanner: Bool {
+        invoice.isPaused && invoice.pauseReason == .dispute && invoice.paidAt == nil && invoice.deletedAt == nil
+    }
+
+    private var showEscalationDelayBanner: Bool {
+        !(recoveryState?.canEscalate ?? false) &&
+        !(recoveryState?.externalActionAvailable ?? false) &&
+        invoice.paidAt == nil &&
+        invoice.deletedAt == nil &&
+        ((viewModel?.recoveryState?.daysOverdue ?? 0) > 0)
+    }
+
+    private var showEscalationReadyBanner: Bool {
+        guard let state = recoveryState else { return false }
+        return state.canEscalate &&
+               !state.externalActionAvailable &&
+               invoice.lastAcknowledgedStage != state.nextRecommendedStage &&
+               invoice.paidAt == nil &&
+               invoice.deletedAt == nil
+    }
+    
+    private var isActiveInvoice: Bool { invoice.paidAt == nil && invoice.deletedAt == nil }
+    private var canShowEscalateButton: Bool {
+        guard let state = recoveryState else { return false }
+        return isActiveInvoice && !invoice.isPaused && !state.externalActionAvailable && (state.canEscalate || state.currentStage == .awaitingPayment) && state.status != .waiting
+    }
+    private var canPauseEscalation: Bool {
+        let awaiting = recoveryState?.currentStage == .awaitingPayment
+        return isActiveInvoice && !invoice.isPaused && !awaiting
+    }
+   
+    // MARK: - Body
+
+    var body: some View {
+        ZStack {
+            mainContent
+            if overlayIsVisible { dimmedOverlay }
+            modalsLayer
+        }
+        .navigationTitle("Invoice #\(invoice.invoiceNumber)")
+        .onAppear(perform: onAppearLogic)
+        .onReceive(timer) { _ in viewModel?.refreshState() }
+        .sheet(isPresented: $showEditSheet) { EditInvoiceView(invoice: invoice) }
+        .sheet(isPresented: $showResolveModal) {
+            ResolveDisputeModal(onComplete: onModalComplete)
+        }
+        .sheet(item: $draft){ draftItem in
+            EmailPreviewView(
+                    invoice: invoice,
+                    draft: draftItem,
+                    path: $path,
+
+                    onComplete: {
+                        viewModel?.performEscalation(context: context) {}
+                    },
+
+                    onEscalationSuccess: {
+                        viewModel?.performEscalation(context: context) {}
+                        draftExists = false
+                        self.draft = nil
+                       showSuccessBanner()
+                    },
+
+                    onExitToDetail: {
+                       self.draft = nil
+                    }
+                )
+            
+        }
+        .onChange(of: invoice) { viewModel?.refreshState() }
+        .onChange(of: showPauseConfirm) { oldValue, newValue in if newValue == false { viewModel?.refreshState() } }
+    }
+
+    // MARK: - Extracted Layers
+
+    private var mainContent: some View {
+        VStack(spacing: 0) {
+            List {
+                Section {
+                    if let recoveryState { StatusHeaderView(invoice: invoice, state: recoveryState) }
+                }
+                bannersSection
+                if showEscalationSuccessToast { EmailSuccessBanner() }
+                if draftExists {
+                    EmailSavedBanner(onSendNow: {
+
+                        guard let recoveryState = viewModel?.recoveryState else {
+                            return
+                        }
+
+                        guard let generatedDraft = EmailComposerService.createDraft(
+                            invoice: invoice,
+                            recoveryState: recoveryState,
+                            context: context
+                        ) else {
+                            return
+                        }
+
+                        draft = generatedDraft
+                    })
+                }
+                escalationActionsSection
+                if isActiveInvoice &&  !(recoveryState?.externalActionAvailable ?? false) { pauseResumeSection }
+                standardActionsSection
+            }
+            .listStyle(.insetGrouped)
+            .blur(radius: (showPauseConfirm || showCustomerReplyModal) ? 3 : 0)
+        }
+    }
+
+    private var overlayIsVisible: Bool { showPauseConfirm || showCustomerReplyModal || showDeleteConfirm }
+
+    private var dimmedOverlay: some View {
+        Color.black.opacity(0.4)
+            .ignoresSafeArea()
+            .transition(.opacity)
+            .onTapGesture {
+                withAnimation {
+                    showPauseConfirm = false
+                    showCustomerReplyModal = false
+                }
+            }
+            .zIndex(10)
+    }
+
+    private var modalsLayer: some View {
+        Group {
+            if showCustomerReplyModal {
+                customerReplyDialog
+                    .zIndex(20)
+            } else if showPauseConfirm {
+                VStack(spacing: 0) {
+                    PauseEscalationView(isPresented: $showPauseConfirm, path: $path, canEscalate: recoveryState?.canEscalate ?? false, invoice: invoice)
+                }
+                .padding(25)
+                .zIndex(20)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            } else if showDeleteConfirm {
+                if let recoveryState {
+                    ArchiveConfirmationView(
+                        isPresented: $showDeleteConfirm,
+                        onConfirm: deleteInvoice,
+                        invoice: invoice,
+                        recoveryState: recoveryState
+                    )
+                    .zIndex(20)
+                }
+            }
+        }
+    }
+
+    // MARK: - Sections
+
+    private var bannersSection: some View {
+        Group {
+            if showPausedBanner {
+                Section {
+                    InvoiceInfoBanner(
+                        title: "Escalation paused due to dispute",
+                        subtitle: "No reminders will be sent until you resume."
+                    )
+                }
+            } else if showEscalationDelayBanner {
+                Section {
+                    InvoiceInfoBanner(
+                        title: "Next escalation due \((recoveryState?.nextAvailableDate ?? Date()).formatted(.relative(presentation: .named)))",
+                        subtitle: ""
+                    )
+                }
+            } else if showEscalationReadyBanner, let state = recoveryState {
+                Section {
+                    InvoiceInfoBanner(
+                        title: "\(state.nextRecommendedStage?.displayName ?? "Next stage") is ready to send",
+                        subtitle: ""
+                    )
+                }
+            }
+        }
+    }
+
+    private var escalationActionsSection: some View {
+        Section {
+            if isActiveInvoice {
+                if canShowEscalateButton, let state = recoveryState {
+                    escalateButton(for: state)
+                }
+                if let state = recoveryState, state.externalActionAvailable {
+                    Button { handleExternalAction() } label: {
+                        Label("Proceed to External Action", systemImage: "arrow.right.circle.fill")
+                            .foregroundColor(.orange)
+                    }
+                }
+            }
+            NavigationLink { EscalationHistoryView(invoice: invoice) } label: {
+                Label("Escalation History", systemImage: "clock.arrow.circlepath")
+            }
+        }
+    }
+    private func onModalComplete(_ resolver: DisputeResolver) {
+        // Optionally act on resolver if needed (e.g., resume escalation)
+        // If the dispute was resolved and invoice requires manual resume, resume now
+        showResolveModal = false
+        switch resolver{
+        case .promised(let date):
+            invoice.resolveDisputeWithPromise(date: date)
+        case .declined:
+            invoice.resolveDisputeAndResumeEscalation()
+            deleteInvoice(reason: .wontPay, note: "Client declined to pay")
+        case .paid:
+            invoice.resolveDisputeAndResumeEscalation()
+            invoice.markAsPaid()
+        }
+        viewModel?.refreshState()
+        try? context.save()
+        dismiss()
+    }
+
+    private func escalateButton(for state: RecoveryState) -> some View {
+        Button {
+            if state.currentStage != .awaitingPayment {
+                withAnimation(.spring()) { showCustomerReplyModal = true }
+            } else {
+                path.append(AppRoute.escalationLadder(invoice))
+            }
+        } label: {
+            HStack {
+                Label(escalationButtonTitle, systemImage: "paperplane.fill")
+                Spacer()
+                if !state.canEscalate && state.currentStage != .awaitingPayment {
+                    Image(systemName: "clock")
+                        .foregroundColor(.secondary)
+                        .font(.caption)
+                }
+            }
+            .foregroundColor((state.canEscalate || state.currentStage == .awaitingPayment) ? .accentColor : .secondary)
+        }
+        .disabled(!state.canEscalate && state.currentStage != .awaitingPayment)
+    }
+
+    private var pauseResumeSection: some View {
+        Section {
+            HStack {
+                    Button {
+                        withAnimation(.spring()) { showPauseConfirm = true }
+                    } label: {
+                        Label("Pause Escalation", systemImage: "pause.circle.fill")
+                            .foregroundColor(invoice.isPaused  || viewModel?.recoveryState?.currentStage == .awaitingPayment ? .gray : .blue)
+                    }
+                    .disabled(invoice.isPaused || viewModel?.recoveryState?.currentStage == .awaitingPayment)
+                
+                
+
+                if let state = recoveryState, state.currentStage != .awaitingPayment {
+                    Spacer()
+                    if invoice.requiresManualResume {
+                        Button {
+                            showResolveModal = true
+                        } label: {
+                            HStack(spacing: 4) {
+                                Image(systemName: "play.fill")
+                                Text("Resolve Dispute")
+                            }
+                            .font(.subheadline.bold())
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(Color.blue)
+                            .cornerRadius(8)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+    }
+
+    private var standardActionsSection: some View {
+        Section {
+            if isActiveInvoice {
+                if let recoveryState, !recoveryState.externalActionAvailable {
+                    Button("Edit Invoice") { showEditSheet = true }
+                }
+                Button("Mark as Paid") { markAsPaid() }
+                Button("Archive Invoice", role: .destructive) {
+                    withAnimation(.spring()) { showDeleteConfirm = true }
+                }
+            }
+        }
+    }
+
+    // MARK: - Custom Dialog Components
+
+    private var customerReplyDialog: some View {
+        VStack(spacing: 0) {
+            VStack(spacing: 12) {
+                Image(systemName: "questionmark.bubble.fill")
+                    .font(.system(size: 40))
+                    .foregroundColor(.blue)
+                    .padding(.top, 10)
+
+                Text("Check Client Response")
+                    .font(.system(size: 20, weight: .bold, design: .rounded))
+
+                Text("Has the client replied? If so, you should pause to review their response.")
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 20)
+            }
+            .padding(.vertical, 24)
+
+            VStack(spacing: 12) {
+                Button {
+                    showCustomerReplyModal = false
+                    path.append(AppRoute.escalationLadder(invoice))
+                } label: {
+                    Text("No reply, continue escalation")
+                        .font(.headline)
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 16)
+                        .background(Color.blue)
+                        .cornerRadius(14)
+                }
+                
+                Button {
+                    showCustomerReplyModal = false
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                        withAnimation(.spring()) { showPauseConfirm = true }
+                    }
+                } label: {
+                    Text("Yes, review response")
+                        .font(.headline)
+                        .foregroundColor(.blue)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 16)
+                        .background(Color.blue.opacity(0.1))
+                        .cornerRadius(14)
+                }
+
+                Button {
+                    withAnimation { showCustomerReplyModal = false }
+                } label: {
+                    Text("Not now")
+                        .font(.subheadline)
+                        .foregroundColor(.gray)
+                        .padding(.vertical, 8)
+                }
+            }
+            .padding([.horizontal, .bottom], 20)
+        }
+        .background(Color(UIColor.systemBackground))
+        .cornerRadius(28)
+        .shadow(color: Color.black.opacity(0.2), radius: 20)
+        .padding(.horizontal, 35)
+        .transition(.scale(scale: 0.9).combined(with: .opacity))
+    }
+
+    // MARK: - Logic Helpers
+
+    private func onAppearLogic() {
+        if viewModel == nil {
+            viewModel = EscalationViewModel(invoice: invoice)
+        }
+
+        if invoice.lastEmailActionResult == .sent {
+            
+            draftExists = false
+            invoice.lastEmailActionResult = .idle
+            showSuccessBanner()
+        }
+        if invoice.lastEmailActionResult == .saved {
+            draftExists = true
+        }
+        if invoice.lastEmailActionResult != .saved {
+            invoice.lastEmailActionResult = .idle
+        }
+        viewModel?.refreshState()
+        if let state = viewModel?.recoveryState,
+           state.canEscalate,
+           invoice.lastAcknowledgedStage != state.nextRecommendedStage
+        {
+            invoice.lastAcknowledgedStage = state.nextRecommendedStage
+            try? context.save()
+        }
+    }
+    private func showSuccessBanner() {
+
+        showEscalationSuccessToast = true
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
+
+            withAnimation {
+                showEscalationSuccessToast = false
+            }
+        }
+    }
+
+    func handleExternalAction() { /* Logic for hand-off */ }
+
+    func markAsPaid() {
+       
+        invoice.lastEmailActionResult = .idle
+        draftExists = false
+        invoice.markAsPaid()
+        try? context.save()
+        viewModel?.refreshState()
+        dismiss()
+    }
+
+    func deleteInvoice(reason: ArchiveCategory, note:String?) {
+        invoice.lastEmailActionResult = .idle
+        draftExists = false
+        invoice.softDelete(reason:reason, note: note)
+        try? context.save()
+        viewModel?.refreshState()
+        dismiss()
+    }
+}
+

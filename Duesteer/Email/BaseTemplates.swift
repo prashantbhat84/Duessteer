@@ -1,0 +1,294 @@
+////
+////  BaseTemplates.swift
+////  PayChaser
+////
+////  Created by Prashant Bhat on 05/05/26.
+////
+//
+//func getBaseTemplate(stage: EscalationStage) -> EmailTemplate {
+//
+//    switch stage {
+//
+//    case .friendlyReminder:
+//        return EmailTemplate(
+//            subject: "",
+//            opener: "Hi {clientName},",
+//            body: """
+//            Just checking in regarding invoice #{invoiceId} for {amount}, which is now {daysOverdue} days overdue.
+//            """,
+//            cta: "Let me know if this is already in process or if you need anything from my side."
+//        )
+//    case .firmReminder:
+//        return EmailTemplate(
+//            subject: "",
+//            opener: "Following up — invoice #{invoiceId} is now overdue.",
+//            body: "I wanted to check where things stand on this.",
+//            cta: "Could you share a quick update?"
+//        )
+//
+//    case .finalNotice:
+//        return EmailTemplate(
+//            subject: "",
+//            opener: "This invoice is still pending.",
+//            body: "It’s been outstanding for some time and needs attention.",
+//            cta: "Please confirm when this will be resolved."
+//        )
+//
+//    case .formalDemandLetter:
+//        return EmailTemplate(
+//            subject: "",
+//            opener: "This invoice remains unpaid.",
+//            body: "Despite previous follow-ups, this has not yet been settled.",
+//            cta: "Please respond with an update or confirm payment."
+//        )
+//
+//    default:
+//        return EmailTemplate(subject: "", opener: "", body: "", cta: "")
+//    }
+//}
+//
+//  BaseTemplates.swift (IMPROVED)
+//  PayChaser
+//
+//  Created by Prashant Bhat on 05/05/26.
+//
+
+//func getBaseTemplate(
+//    stage: EscalationStage,
+//    urgency: RecoveryState.UrgencyLevel
+//) -> EmailTemplate {
+//
+//    switch stage {
+//
+//    case .friendlyReminder:
+//        return friendlyReminderBase(urgency: urgency)
+//
+//    case .firmReminder:
+//        return EmailTemplate(
+//            subject: "",
+//            opener: "Following up — invoice #{invoiceId} is now overdue.",
+//            body: "I wanted to check where things stand on this.",
+//            cta: "Could you share a quick update?"
+//        )
+//
+//    case .finalNotice:
+//        return EmailTemplate(
+//            subject: "",
+//            opener: "This invoice is still pending.",
+//            body: "It's been outstanding for some time and needs attention.",
+//            cta: "Please confirm when this will be resolved."
+//        )
+//
+//    case .formalDemandLetter:
+//        return EmailTemplate(
+//            subject: "",
+//            opener: "This invoice remains unpaid.",
+//            body: "Despite previous follow-ups, this has not yet been settled.",
+//            cta: "Please respond with an update or confirm payment."
+//        )
+//
+//    default:
+//        return EmailTemplate(subject: "", opener: "", body: "", cta: "")
+//    }
+//}
+//
+//// MARK: - FRIENDLY REMINDER: Urgency-Aware Base
+//
+//private func friendlyReminderBase(
+//    urgency: RecoveryState.UrgencyLevel
+//) -> EmailTemplate {
+//
+//    switch urgency {
+//
+//    case .low:  // 1-14 days overdue
+//        return EmailTemplate(
+//            subject: "",
+//            opener: "Hi {clientName},",
+//            body: """
+//            Just confirming you received invoice #{invoiceId} for {amount}.
+//            
+//            It's now {daysOverdue} days past due. Let me know if you need anything from me.
+//            """,
+//            cta: "When can I expect payment?"
+//        )
+//
+//    case .medium:  // 15-45 days overdue
+//        return EmailTemplate(
+//            subject: "",
+//            opener: "Hi {clientName},",
+//            body: """
+//            Following up on invoice #{invoiceId} for {amount}, which is now {daysOverdue} days overdue.
+//            
+//            I wanted to check if you have everything you need from me and when I should expect payment.
+//            """,
+//            cta: "Can you confirm the expected payment date?"
+//        )
+//
+//    case .high:  // 46+ days overdue
+//        return EmailTemplate(
+//            subject: "",
+//            opener: "Hi {clientName},",
+//            body: """
+//            Invoice #{invoiceId} for {amount} is now {daysOverdue} days overdue.
+//            
+//            This is significantly overdue and I need to resolve it.
+//            Can you let me know what's happening with payment?
+//            """,
+//            cta: "Please confirm the payment date or explain what's preventing it."
+//        )
+//
+//    case .none:
+//        return EmailTemplate(subject: "", opener: "", body: "", cta: "")
+//    }
+//}
+//
+//  BaseTemplates.swift (IMPROVED)
+//  PayChaser
+//
+//  Created by Prashant Bhat on 05/05/26.
+//
+
+func getBaseTemplate(
+    stage: EscalationStage,
+    urgency: RecoveryState.UrgencyLevel
+) -> EmailTemplate {
+
+    switch stage {
+
+    case .friendlyReminder:
+        return friendlyReminderBase(urgency: urgency)
+
+    case .firmReminder:
+        return firmReminderBase(urgency: urgency)
+
+    case .finalNotice:
+        return EmailTemplate(
+            subject: "",
+            opener: "Hi {clientName},",
+            body: """
+            This invoice remains unpaid despite previous follow-ups.
+
+            Invoice #{invoiceId} for {amount} is now {daysOverdue} days overdue.
+
+            Please treat this as a priority and confirm when payment will be completed.
+            """,
+            cta: "I need a clear update on resolution."
+        )
+
+    case .formalDemandLetter:
+        return EmailTemplate(
+            subject: "",
+            opener: "Hi {clientName},",
+            body: """
+            Despite multiple follow-ups, invoice #{invoiceId} for {amount} remains unpaid.
+
+            This invoice is now {daysOverdue} days overdue.
+
+            Please confirm payment immediately or provide a definitive update on resolution.
+            """,
+            cta: "If I do not hear back, I will need to consider next steps."
+        )
+
+    default:
+        return EmailTemplate(subject: "", opener: "", body: "", cta: "")
+    }
+}
+
+// MARK: - FRIENDLY REMINDER: Urgency-Aware Base
+
+private func friendlyReminderBase(
+    urgency: RecoveryState.UrgencyLevel
+) -> EmailTemplate {
+
+    switch urgency {
+
+    case .low:
+        return EmailTemplate(
+            subject: "",
+            opener: "Hi {clientName},",
+            body: """
+            Just checking in on invoice #{invoiceId} for {amount}.
+
+            It's now {daysOverdue} days overdue. Let me know if you need anything from me to process this.
+            """,
+            cta: "When should I expect payment?"
+        )
+
+    case .medium:
+        return EmailTemplate(
+            subject: "",
+            opener: "Hi {clientName},",
+            body: """
+            Following up on invoice #{invoiceId} for {amount}, which is now {daysOverdue} days overdue.
+
+            Just wanted to check where things stand and when I should expect payment.
+            """,
+            cta: "Can you confirm the expected payment date?"
+        )
+
+    case .high:
+        return EmailTemplate(
+            subject: "",
+            opener: "Hi {clientName},",
+            body: """
+            Following up again on invoice #{invoiceId} for {amount}.
+
+            It's now {daysOverdue} days overdue, so I wanted to follow up directly on the payment status.           
+            
+            """,
+            cta: " Please let me know where things currently stand"
+        )
+
+    case .none:
+        return EmailTemplate(subject: "", opener: "", body: "", cta: "")
+    }
+}
+
+// MARK: - FIRM REMINDER: Urgency-Aware Base
+// Key: This is the SECOND escalation. No response to first attempt.
+// Pressure increases because silence has continued.
+
+private func firmReminderBase(
+    urgency: RecoveryState.UrgencyLevel
+) -> EmailTemplate {
+
+    switch urgency {
+
+    case .low:
+        return EmailTemplate(
+            subject: "",
+            opener: "Hi {clientName},",
+            body: """
+            I reached out earlier regarding invoice #{invoiceId} for {amount} and haven't yet heard back.
+
+            Please let me know the expected payment timeline.
+            """,
+            cta: "Can you confirm when payment will be completed?"
+        )
+
+    case .medium:
+        return EmailTemplate(
+            subject: "",
+            opener: "Hi {clientName},",
+            body: """
+            I've followed up regarding invoice #{invoiceId} for {amount} and still haven't received an update.
+
+            This invoice is now {daysOverdue} days overdue, and I need clarity on when payment will be completed.
+            """,
+            cta: "Please confirm the payment timeline."
+        )
+
+    case .high:
+        return EmailTemplate(
+            subject: "",
+            opener: "Hi {clientName},",
+            body: """
+            Following up again on invoice #{invoiceId} for {amount} which remains unresolved.
+            """,
+            cta: "Please let me know where things currently stand."
+        )
+
+    case .none:
+        return EmailTemplate(subject: "", opener: "", body: "", cta: "")
+    }
+}
