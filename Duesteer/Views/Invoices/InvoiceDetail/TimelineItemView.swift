@@ -20,7 +20,8 @@ struct TimelineItemView: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text(title(for: event))
+//                    Text(title(for: event))
+                    Text(event.displayTitle)
                         .font(.headline)
 
                     Spacer()

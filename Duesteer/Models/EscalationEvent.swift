@@ -81,3 +81,46 @@ final class EscalationEvent {
         self.invoice = invoice
     }
 }
+extension EscalationEvent {
+
+    var displayTitle: String {
+
+        if let preview = messagePreview,
+           !preview.isEmpty {
+            return preview
+        }
+
+        switch type {
+
+        case .escalation:
+            return stage?.displayName ?? "Escalation"
+
+        case .paid:
+            return "Marked as Paid"
+
+        case .archived:
+            return "Invoice Archived"
+
+        case .created:
+            return "Invoice Created"
+
+        case .edited:
+            return "Invoice Edited"
+
+        case .paused:
+            return "Escalation Paused"
+
+        case .resumed:
+            return "Escalation Resumed"
+
+        case .promiseMade:
+            return "Promise to Pay Made"
+
+        case .disputeRaised:
+            return "Dispute Raised"
+
+        case .disputeResolved:
+            return "Dispute Resolved"
+        }
+    }
+}
