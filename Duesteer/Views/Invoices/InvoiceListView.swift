@@ -7,8 +7,6 @@ struct InvoiceListView: View {
     @State private var selectedFilter: InvoiceFilter = .all
     @State private var showSettings = false
     @State private var navigationPath = NavigationPath()
-    @State private var exportURL: URL?
-    @State private var showShareSheet = false
 
     @Environment(\.modelContext) private var context
 
@@ -95,12 +93,6 @@ struct InvoiceListView: View {
             }
             .sheet(isPresented: $showSettings) {
                 SettingsView()
-            }
-            .sheet(isPresented: $showShareSheet){
-                if let exportURL {
-                    ShareSheet(items: [exportURL])
-                }
-                
             }
         }
     }
