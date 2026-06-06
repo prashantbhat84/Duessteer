@@ -12,6 +12,7 @@ enum AppRoute: Hashable {
     case setup
     case invoices
     case escalationLadder(Invoice)
+    case externalHelp(Invoice)
 }
 
 final class AppState: ObservableObject {

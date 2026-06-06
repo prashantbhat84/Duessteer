@@ -13,6 +13,7 @@ enum ArchiveCategory: String, CaseIterable, Codable {
     case paidOutside
     case notWorthIt
     case manual
+    case externalHelpRequired
 
     var displayName: String {
         switch self {
@@ -20,6 +21,7 @@ enum ArchiveCategory: String, CaseIterable, Codable {
         case .paidOutside: return "Paid outside app"
         case .notWorthIt: return "Not worth pursuing"
         case .manual: return "Closed manually"
+        case .externalHelpRequired: return "Recovery Journey Completed"
         }
     }
 }

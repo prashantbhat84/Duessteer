@@ -234,17 +234,20 @@ final class EscalationReportPDFService {
             font: .systemFont(ofSize: 12)
         )
     }
-
+    
 
     func generatePDF(
         report: EscalationReport,
         invoice: Invoice,
-        events: [EscalationEvent]
+       
     ) -> URL? {
-
+        var sortedEvents: [EscalationEvent] {
+           
+            return invoice.escalationEvents.filter{$0.type != .created }.sorted { $0.sentAt > $1.sentAt } // latest first
+        }
         let estimatedHeight =
             600 +
-            CGFloat(events.count * 70)
+            CGFloat(sortedEvents.count * 70)
 
         let pageRect = CGRect(
             x: 0,
@@ -281,7 +284,7 @@ final class EscalationReportPDFService {
             drawDivider(y: 330)
 
             let footerStartY = drawTimeline(
-                events: events.reversed()
+                events: sortedEvents.reversed()
             )
 
             drawFooter(

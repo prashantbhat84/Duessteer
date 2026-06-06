@@ -110,7 +110,7 @@ struct EscalationHistoryView: View {
         if let url = service.generatePDF(
             report: report,
             invoice: invoice,
-            events: sortedEvents
+            
         ) {
            exportURL = url
             showShareSheet = true

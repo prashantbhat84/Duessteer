@@ -209,7 +209,7 @@ struct InvoiceDetailView: View {
                         subtitle: "No reminders will be sent until you resume."
                     )
                 }
-            } else if showEscalationDelayBanner {
+           } else if showEscalationDelayBanner {
                 Section {
                     InvoiceInfoBanner(
                         title: "Next escalation due \((recoveryState?.nextAvailableDate ?? Date()).formatted(.relative(presentation: .named)))",
@@ -442,7 +442,10 @@ struct InvoiceDetailView: View {
         }
     }
 
-    func handleExternalAction() { /* Logic for hand-off */ }
+    //
+    func handleExternalAction() {
+        path.append(AppRoute.externalHelp(invoice))
+    }
 
     func markAsPaid() {
        
@@ -463,4 +466,5 @@ struct InvoiceDetailView: View {
         dismiss()
     }
 }
+
 
