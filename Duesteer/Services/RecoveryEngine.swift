@@ -99,9 +99,6 @@ struct RecoveryEngine {
                 lastSentAt: invoice.lastEscalationSentAt,
                 interval: interval
             ),
-//            templateKey: nextRecommendedStage != nil
-//                ? templateKeyFor(stage: nextRecommendedStage!, urgency: urgency)
-//                : nil,
             status: canEscalate ? .actionRequired : .waiting
         )
     }
@@ -171,7 +168,6 @@ struct RecoveryEngine {
             escalationExhausted: false,
             externalActionAvailable: false,
             nextAvailableDate: invoice.pauseUntil,
-//            templateKey: nil,
             status: isPromiseExpired ? .actionRequired : .waiting
         )
     }
@@ -195,13 +191,9 @@ struct RecoveryEngine {
         }
 
         let deadlinePassed: Bool
-        if TimeConfig.isDebug {
-            let minutesSinceDemand = Calendar.current.dateComponents([.minute], from: sentAt, to: now).minute ?? 0
-            deadlinePassed = minutesSinceDemand >= 7
-        } else {
-            let daysSinceDemand = Calendar.current.dateComponents([.day], from: sentAt, to: now).day ?? 0
-            deadlinePassed = daysSinceDemand >= 7
-        }
+        let daysSinceDemand = Calendar.current.dateComponents([.day], from: sentAt, to: now).day ?? 0
+        deadlinePassed = daysSinceDemand >= 7
+    
 
         return RecoveryState(
             id: invoice.id,
@@ -216,30 +208,12 @@ struct RecoveryEngine {
             escalationExhausted: false,
             externalActionAvailable: deadlinePassed,
             nextAvailableDate: Calendar.current.date(byAdding: .day, value: 7, to: sentAt),
-//            templateKey: templateKeyFor(
-//                stage: deadlinePassed ? .externalAction : .formalDemandLetter,
-//                urgency: urgency
-//            ),
             status: deadlinePassed ? .externalReady : .waiting
         )
     }
 
     // MARK: - Utilities
 
-//    private func calculateDaysOverdue(invoice: Invoice, now: Date) -> Int {
-//        let calendar = Calendar.current
-//        let dueDate = calendar.startOfDay(for: invoice.dueDate)
-//        let today = calendar.startOfDay(for: now)
-//
-//        guard let graceDeadline = calendar.date(
-//            byAdding: .day,
-//            value: invoice.gracePeriod,
-//            to: dueDate
-//        ),
-//        today > graceDeadline else { return 0 }
-//
-//        return calendar.dateComponents([.day], from: graceDeadline, to: today).day ?? 0
-//    }
     private func calculateDaysOverdue(invoice: Invoice, now: Date) -> Int {
         let calendar = Calendar.current
         let dueDate = calendar.startOfDay(for: invoice.dueDate)
@@ -249,45 +223,22 @@ struct RecoveryEngine {
             value: invoice.gracePeriod,
             to: dueDate
         ) else { return 0 }
-
-        if TimeConfig.isDebug {
-            let seconds = now.timeIntervalSince(graceDeadline)
-            if seconds <= 0 { return 0 }
-            return Int(seconds / 60) // 1 min = 1 day
-        } else {
-            let today = calendar.startOfDay(for: now)
-            guard today > graceDeadline else { return 0 }
-            return calendar.dateComponents([.day], from: graceDeadline, to: today).day ?? 0
-        }
+        let today = calendar.startOfDay(for: now)
+        guard today > graceDeadline else { return 0 }
+        return calendar.dateComponents([.day], from: graceDeadline, to: today).day ?? 0
+        
     }
 
-//    private func calculateDaysSinceLastAction(invoice: Invoice, now: Date) -> Int {
-//        guard let lastSent = invoice.lastEscalationSentAt else { return 999 }
-//        return Calendar.current.dateComponents([.day], from: lastSent, to: now).day ?? 0
-//    }
     private func calculateDaysSinceLastAction(invoice: Invoice, now: Date) -> Int {
         guard let lastSent = invoice.lastEscalationSentAt else { return 999 }
-
-        if TimeConfig.isDebug {
-            let seconds = now.timeIntervalSince(lastSent)
-            return Int(seconds / 60) // 1 min = 1 day
-        } else {
-            return Calendar.current.dateComponents([.day], from: lastSent, to: now).day ?? 0
-        }
+        return Calendar.current.dateComponents([.day], from: lastSent, to: now).day ?? 0
+        
     }
 
-//    private func calculateNextAvailableDate(lastSentAt: Date?, interval: Int) -> Date {
-//        guard let lastSent = lastSentAt else { return Date() }
-//        return Calendar.current.date(byAdding: .day, value: interval, to: lastSent) ?? Date()
-//    }
     private func calculateNextAvailableDate(lastSentAt: Date?, interval: Int) -> Date {
         guard let lastSent = lastSentAt else { return Date() }
-
-        if TimeConfig.isDebug {
-            return Calendar.current.date(byAdding: .minute, value: interval, to: lastSent) ?? Date()
-        } else {
-            return Calendar.current.date(byAdding: .day, value: interval, to: lastSent) ?? Date()
-        }
+        return Calendar.current.date(byAdding: .day, value: interval, to: lastSent) ?? Date()
+        
     }
     private func computeUrgency(
         daysOverdue: Int,
@@ -326,7 +277,6 @@ struct RecoveryEngine {
             escalationExhausted: exhausted,
             externalActionAvailable: false,
             nextAvailableDate: nil,
-//            templateKey: nil,
             status: status
         )
     }

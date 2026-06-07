@@ -19,14 +19,15 @@ enum EscalationEventType: String, Codable {
     case promiseMade
     case disputeRaised
     case disputeResolved
-    
 }
+
 enum EscalationEventReason: String, Codable {
     case dispute
     case clientRequestedExtension
-    case  manual
+    case manual
     case clientRefused
 }
+
 @Model
 final class EscalationEvent {
     var id: UUID
@@ -50,6 +51,7 @@ final class EscalationEvent {
     var type: EscalationEventType {
         EscalationEventType(rawValue: typeRaw) ?? .escalation
     }
+
     var reason: EscalationEventReason? {
         guard let reasonRaw else { return nil }
         return EscalationEventReason(rawValue: reasonRaw)
@@ -73,7 +75,7 @@ final class EscalationEvent {
     ) {
         id = UUID()
         typeRaw = type.rawValue
-    reasonRaw = reason?.rawValue
+        reasonRaw = reason?.rawValue
         stageRaw = stage?.rawValue
         self.sentAt = sentAt
         self.messagePreview = messagePreview
@@ -81,46 +83,45 @@ final class EscalationEvent {
         self.invoice = invoice
     }
 }
+
 extension EscalationEvent {
-
     var displayTitle: String {
-
         if let preview = messagePreview,
-           !preview.isEmpty {
+           !preview.isEmpty
+        {
             return preview
         }
 
         switch type {
-
         case .escalation:
-            return stage?.displayName ?? "Escalation"
+            return stage?.displayName ?? StaticContent.EscalationEvent.escalation
 
         case .paid:
-            return "Marked as Paid"
+            return StaticContent.EscalationEvent.invoiceMarkedAsPaid
 
         case .archived:
-            return "Invoice Archived"
+            return StaticContent.EscalationEvent.invoiceArchived
 
         case .created:
-            return "Invoice Created"
+            return StaticContent.EscalationEvent.invoiceCreated
 
         case .edited:
-            return "Invoice Edited"
+            return StaticContent.EscalationEvent.invoiceEdited
 
         case .paused:
-            return "Escalation Paused"
+            return StaticContent.EscalationEvent.invoiceEscalationPaused
 
         case .resumed:
-            return "Escalation Resumed"
+            return StaticContent.EscalationEvent.invoiceEscalationResumed
 
         case .promiseMade:
-            return "Promise to Pay Made"
+            return StaticContent.EscalationEvent.promiseToPay
 
         case .disputeRaised:
-            return "Dispute Raised"
+            return StaticContent.EscalationEvent.disputeRaised
 
         case .disputeResolved:
-            return "Dispute Resolved"
+            return StaticContent.EscalationEvent.disputeResolved
         }
     }
 }

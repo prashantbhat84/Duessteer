@@ -16,7 +16,9 @@ enum EscalationStage: Int, Codable, CaseIterable, Identifiable {
     case externalAction
     case paid
     case paused
-    var id: Int { rawValue }
+    var id: Int {
+        rawValue
+    }
 
     // MARK: - Navigation
 
@@ -46,25 +48,4 @@ enum EscalationStage: Int, Codable, CaseIterable, Identifiable {
             return StaticContent.EscalationStage.paused
         }
     }
-
-//    var shortLabel: String {
-//        switch self {
-//        case .awaitingPayment:
-//            return "Stage 0"
-//        case .friendlyReminder:
-//            return "Stage 1"
-//        case .firmReminder:
-//            return "Stage 2"
-//        case .finalNotice:
-//            return "Stage 3"
-//        case .formalDemandLetter:
-//            return "Stage 4"
-//        case .externalAction:
-//            return "Stage 5"
-//        case .paid:
-//            return "Paid"
-//        case .paused:
-//            return "Paused"
-//        }
-//    }
 }

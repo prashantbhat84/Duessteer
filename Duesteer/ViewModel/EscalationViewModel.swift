@@ -59,20 +59,6 @@ final class EscalationViewModel: ObservableObject {
 
     /// Re-evaluates the invoice based on the current date and engine rules
     func refreshState() {
-        #if DEBUG
-
-            if isTestMode {
-                // Calculate minutes since due date to use as "days"
-                let units = Int(Date().timeIntervalSince(invoice.dueDate) / 60)
-
-                recoveryState = engine.evaluate(
-                    invoice: invoice,
-                    overrideUnits: units
-                )
-                return
-            }
-        #endif
-
         // Normal Production Path
         recoveryState = engine.evaluate(invoice: invoice)
     }

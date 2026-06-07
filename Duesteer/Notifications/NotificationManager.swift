@@ -41,7 +41,9 @@ final class NotificationManager: NSObject, ObservableObject {
                 switch settings.authorizationStatus {
 
                 case .notDetermined:
-                    self.requestPermission()
+                    Task { @MainActor in
+                        self.requestPermission()
+                    }
 
                 default:
                     break
@@ -59,7 +61,7 @@ final class NotificationManager: NSObject, ObservableObject {
                     return
                 }
 
-                print("Permission granted:", granted)
+            // user granted permission to  send notifications. need to log later
             }
     }
     func schedule(
@@ -93,7 +95,7 @@ final class NotificationManager: NSObject, ObservableObject {
 
             UNUserNotificationCenter.current()
                 .add(request)
-            self.printPendingNotifications()
+//            self.printPendingNotifications()
         }
 
         func cancel(identifier: String) {
@@ -102,22 +104,22 @@ final class NotificationManager: NSObject, ObservableObject {
                 .removePendingNotificationRequests(
                     withIdentifiers: [identifier]
                 )
-            self.printPendingNotifications()
+//            self.printPendingNotifications()
         }
-    func printPendingNotifications() {
-
-        UNUserNotificationCenter.current()
-            .getPendingNotificationRequests { requests in
-
-                print("🔔 Pending Notifications: \(requests.count)")
-
-                for request in requests {
-
-                    print("ID: \(request.identifier)")
-                    print("Title: \(request.content.title)")
-                }
-            }
-    }
+//    func printPendingNotifications() {
+//
+//        UNUserNotificationCenter.current()
+//            .getPendingNotificationRequests { requests in
+//
+//                print("🔔 Pending Notifications: \(requests.count)")
+//
+//                for request in requests {
+//
+//                    print("ID: \(request.identifier)")
+//                    print("Title: \(request.content.title)")
+//                }
+//            }
+//    }
     func cancelAllNotifications(
         for invoiceId: UUID
     ) {

@@ -56,7 +56,7 @@ enum StaticContent {
         static let paymentBehaviour = "Payment behavior"
         static let helperTextforPaymentBehavior = "Helps suggest follow-ups"
         static let days = "days"
-        static func addInvoiceCreatedEventMessage(clientName: String, formattedAmount: String) -> String {
+        static func addInvoiceCreatedEventMessage(clientName: String, formattedAmount _: String) -> String {
             return "Invoice created for \(clientName)"
         }
     }
@@ -116,6 +116,7 @@ enum StaticContent {
         static let pauseEscalationButtonTitle = "Pause Escalation"
     }
 
+    /// will be deleted later
     enum EditInvoice {
         static let client = "Client"
     }
@@ -139,6 +140,16 @@ enum StaticContent {
 
     enum EscalationEvent {
         static let sent = "Sent"
+        static let escalation = "Escalation"
+        static let invoiceMarkedAsPaid = "Marked as Paid"
+        static let invoiceArchived = "Invoice Archived"
+        static let invoiceCreated = "Invoice Created"
+        static let invoiceEdited = "Invoice Edited"
+        static let invoiceEscalationPaused = "Escalation Paused"
+        static let invoiceEscalationResumed = "Escalation Resumed"
+        static let promiseToPay = "Promise to Pay"
+        static let disputeRaised = "Dispute Raised"
+        static let disputeResolved = "Dispute Resolved"
     }
 
     enum EscalationStage {

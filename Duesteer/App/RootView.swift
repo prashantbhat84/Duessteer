@@ -32,8 +32,6 @@ struct RootView: View {
             switch appState.route {
             case .setup:
                 SetupView()
-//               EscalationDebugView()
-
             case .invoices:
                 InvoiceListView()
 

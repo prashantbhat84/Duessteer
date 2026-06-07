@@ -410,30 +410,21 @@ final class Invoice {
         event.invoice = self
         escalationEvents.append(event)
         let firstEscalationDate: Date
-
-        if TimeConfig.isDebug {
-            firstEscalationDate = Calendar.current.date(
-                byAdding: .minute,
-                value: gracePeriod + 1,
-                to: dueDate
-            ) ?? dueDate
-        } else {
             firstEscalationDate = Calendar.current.date(
                 byAdding: .day,
                 value: gracePeriod + 1,
                 to: dueDate
             ) ?? dueDate
-        }
+    
         let invoiceID = self.id
         let invNumber = self.invoiceNumber
-        let formattedAmount = self.formattedAmount
+        _ = self.formattedAmount
         Task { @MainActor in
             // Snapshot values on the main actor to avoid capturing non-Sendable `self` in @Sendable closures
          
 
             NotificationManager.shared.hasPermission { [invoiceID, invNumber] granted in
                 guard granted else {
-                    print("notifcation  not authorised")
                     return
                 }
 

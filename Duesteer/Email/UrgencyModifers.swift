@@ -11,7 +11,7 @@ func boostUrgency(
 ) -> RecoveryState.UrgencyLevel {
 
     guard invoice.hasBrokenPromise,
-          let date = invoice.promisedPaymentDate
+          let _ = invoice.promisedPaymentDate
     else {
         return base
     }
