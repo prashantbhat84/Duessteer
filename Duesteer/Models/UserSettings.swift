@@ -59,7 +59,7 @@ final class UserSettingsStore {
 
     func getOrCreate(
         context: ModelContext
-    ) -> UserSettings {
+    ) -> UserSettings? {
 
         if let existing = fetch(context: context) {
             return existing
@@ -74,9 +74,8 @@ final class UserSettingsStore {
             return settings
         } catch {
             // log to post hog.
-            fatalError(
-                "Failed creating UserSettings: \(error)"
-            )
+            print("Error saving settings: \(error)")
+            return nil
         }
     }
 
@@ -85,9 +84,7 @@ final class UserSettingsStore {
         context: ModelContext
     ) throws {
 
-        let settings = getOrCreate(
-            context: context
-        )
+        guard let settings = getOrCreate(context: context) else { return }
         
         settings.senderName = name
             .trimmingCharacters(
@@ -99,3 +96,4 @@ final class UserSettingsStore {
        
     }
 }
+
