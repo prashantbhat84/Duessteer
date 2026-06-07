@@ -14,8 +14,11 @@ struct RootView: View {
 
     private func evaluateInitialRoute() {
 
-        let settings = UserSettingsStore.shared
-            .getOrCreate(context: context)
+        guard let settings = UserSettingsStore.shared
+            .getOrCreate(context: context) else {
+            appState.route = .setup
+            return
+        }
 
         let hasName = !settings.senderName
             .trimmingCharacters(
@@ -44,3 +47,4 @@ struct RootView: View {
         }
     }
 }
+

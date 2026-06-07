@@ -21,7 +21,7 @@ struct AddInvoiceView: View {
 
     var isAmountValid: Bool {
         guard let amount else { return false }
-        return amount > 0 && amount < 1_000_000 // cap it
+        return amount > 0 
     }
     var isClientNameValid: Bool {
         let name = clientName.trimmingCharacters(in: .whitespaces)
@@ -31,18 +31,7 @@ struct AddInvoiceView: View {
         let number = invoiceNumber.trimmingCharacters(in: .whitespaces)
         return number.count >= 3
     }
-//    var isFormValid: Bool {
-//        guard
-//            !clientName.trimmingCharacters(in: .whitespaces).isEmpty,
-//            !clientEmail.trimmingCharacters(in: .whitespaces).isEmpty,
-//            !invoiceNumber.trimmingCharacters(in: .whitespaces).isEmpty,
-//            let amount,
-//            amount > 0
-//        else {
-//            return false
-//        }
-//        return true
-//    }
+
     var isFormValid: Bool {
         isClientNameValid &&
         isEmailValid(clientEmail) &&
