@@ -13,7 +13,7 @@ enum StaticContent {
         static let InvoiceTitle = "Invoices"
         static let AddInvoiceTitle = "Add Invoice"
     }
-
+    
     // common strings
     static let title = "DueSteer"
     static let mainMessage = "Take Control of\nOverdue Payments"
@@ -21,14 +21,14 @@ enum StaticContent {
     static let continueButton = "Continue"
     static let placeHolderContent = "Your Name"
     static let checkmarkCircleIcon = "checkmark.circle"
-
+    
     /// No Invoice Screen
     enum NoInvoices {
         static let noInvoiceTitle = "No Invoices Found"
         static let noInvoiceMessage = "Add your first invoice to stat tracking payments."
         static let noInvoiceActionButton = "Add Invoice"
     }
-
+    
     /// Add Invoice Screen
     enum AddInvoice {
         static let clientDetails = "Client Details"
@@ -60,7 +60,7 @@ enum StaticContent {
             return "Invoice created for \(clientName)"
         }
     }
-
+    
     /// Invoice List Screen
     enum InvoiceList {
         static let activeInvoices = "Active Invoices"
@@ -71,7 +71,7 @@ enum StaticContent {
         static let invoiceMarkedComplete = "Paid"
         static let invoiceArchived = "Archived"
     }
-
+    
     /// individual row component
     enum RowView {
         static let archived = "Archived"
@@ -86,7 +86,7 @@ enum StaticContent {
         static let formalDemandLetter = "Formal Demand Issued"
         static let externalAction = "External Action Suggested"
     }
-
+    
     /// filter empty state view component
     enum FilterEmptyState {
         static let all = "No invoices found."
@@ -101,7 +101,7 @@ enum StaticContent {
         static let pausedInvoicesLabel = "Paused"
         static let completedInvoicesLabel = "Completed2"
     }
-
+    
     /// invoice detail screen
     enum InvoiceDetail {
         static let startEscalation = "Start Escalation Plan"
@@ -126,12 +126,12 @@ enum StaticContent {
         static let pauseReasonManualShortLabel = "Paused"
         static let pauseReasonInternalHoldShortLabel = "Internal hold"
     }
-
+    
     /// will be deleted later
     enum EditInvoice {
         static let client = "Client"
     }
-
+    
     enum EscalationLadder {
         static let escalation = "Escalation"
         static let invoiceNumber = "Invoice #"
@@ -148,7 +148,7 @@ enum StaticContent {
         static let sendFriendlyReminder = "Send Friendly Reminder"
         static let sendFirmReminder = "Send Firm Reminder"
     }
-
+    
     enum EscalationEvent {
         static let sent = "Sent"
         static let escalation = "Escalation"
@@ -162,7 +162,7 @@ enum StaticContent {
         static let disputeRaised = "Dispute Raised"
         static let disputeResolved = "Dispute Resolved"
     }
-
+    
     enum EscalationStage {
         static let awaitingPayment = "Awaiting Payment"
         static let externalAction = "External Action"
@@ -170,217 +170,5 @@ enum StaticContent {
         static let paid = "Paid"
         static let paused = "Invoice escalation paused"
     }
-
-    enum emailTemplateStore {
-        static func getFriendlyLowReminderSubject(invoiceNumber: String) -> String {
-            return "Quick check — invoice \(invoiceNumber)"
-        }
-
-        static func getFriendlyLowReminderBody(clientName: String, invoiceNumber: String, dueDate: String, paymentLink: String, sender: String) -> String {
-            return """
-              Hi \(clientName),
-                Just checking on invoice \(invoiceNumber) which was due on \(dueDate). If you’ve already taken care of it, please
-                disregard this message. 
-                Otherwise, you can make the payment using the following link: 
-                   \(paymentLink)
-                Regards
-                \(sender)
-            """
-        }
-
-        static func getFriendlyMediumReminderSubject(invoiceNumber: String) -> String {
-            return "Following up on invoice \(invoiceNumber)"
-        }
-
-        static func getFriendlyMediumReminderBody(clientName: String, invoiceNumber: String, daysOverDue: String, paymentLink: String, sender: String) -> String {
-            return """
-              Hi \(clientName),
-                Just following up on  invoice \(invoiceNumber) which  \(daysOverDue) days overdue. 
-                Would appreciate an a quick update when you have the chance
-                
-                Payment Link: 
-                   \(paymentLink)
-             Regards
-             \(sender)
-            """
-        }
-
-        static func getFriendlyHighReminderSubject(invoiceNumber: String) -> String {
-            return "Invoice \(invoiceNumber) is overdue"
-        }
-
-        static func getFriendlyHighReminderBody(clientName: String, invoiceNumber: String, paymentLink: String, sender: String) -> String {
-            return """
-              Hi \(clientName),
-                Just checking on invoice \(invoiceNumber)  which is now overdue.
-                Please let me know if there is any issue or the payment is already in progress,
-               
-                paymentLink: \(paymentLink)                
-
-                regards
-                \(sender)
-            """
-        }
-
-        static func getFirmLowRemiderSubject(invoiceNumber: String) -> String {
-            return "Reminder: Invoice \(invoiceNumber) is overdue"
-        }
-
-        static func getFirmLowReminderBody(clientName: String, invoiceNumber: String, paymentLink: String, sender: String) -> String {
-            return """
-              Hi \(clientName),
-                Just checking on invoice \(invoiceNumber)  which is now overdue.
-                Please let me know if there is any issue or the payment is already in progress,
-               
-                paymentLink: \(paymentLink)                
-
-                regards
-                \(sender)
-            """
-        }
-
-        static func getFirmMediumReminderSubject(invoiceNumber: String) -> String {
-            return "Action Required: Invoice \(invoiceNumber) is overdue"
-        }
-
-        static func getFirmMediumReminderBody(clientName: String, invoiceNumber: String, daysOverDue: String, paymentLink: String, sender: String) -> String {
-            return """
-              Hi \(clientName),
-                Invoice # \(invoiceNumber) is \(daysOverDue) days overdue.
-                Please confirm when this will be settled.
-               
-                paymentLink: 
-                 \(paymentLink) 
-
-                regards
-                \(sender)
-            """
-        }
-
-        static func getFirmHighReminderSubject(invoiceNumber: String) -> String {
-            return "Urgent Attention Required: Invoice \(invoiceNumber) is significantly overdue"
-        }
-
-        static func getFirmHighReminderBody(clientName: String, invoiceNumber: String, paymentLink: String, sender: String) -> String {
-            return """
-              Hi \(clientName),
-                I have followed up multiple times regarding  invoice #\(invoiceNumber) which is now significantly overdue.
-                 Please confirm if there is any problem with the invoice or if the payment is already in process. 
-               
-                paymentLink: 
-                 \(paymentLink)                
-
-                regards
-                \(sender)
-            """
-        }
-
-        static func getFinalNoticeLowSubject(invoiceNumber: String) -> String {
-            return "Final Reminder: Invoice \(invoiceNumber) is overdue"
-        }
-
-        static func getFinalNoticeLowReminderBody(clientName: String, invoiceNumber: String, paymentLink: String, sender: String) -> String {
-            return """
-              Hi \(clientName),
-                I have followed up multiple times regarding  invoice #\(invoiceNumber) which is now significantly overdue.
-                 Please confirm if there is any problem with the invoice or if the payment is already in process. 
-               
-                paymentLink: 
-                 \(paymentLink)                
-
-                regards
-                \(sender)
-            """
-        }
-
-        static func getFinalNoticeMediumSubject(invoiceNumber: String) -> String {
-            return "Immediate Action Required: Invoice \(invoiceNumber) is overdue"
-        }
-
-        static func getFinalNoticeMediumReminderBody(clientName: String, invoiceNumber: String, paymentLink: String, sender: String) -> String {
-            return """
-              Hi \(clientName),
-                I have followed up multiple times regarding  invoice #\(invoiceNumber) which is now significantly overdue.
-                 Please confirm if there is any problem with the invoice or if the payment is already in process. 
-               
-                paymentLink: 
-                 \(paymentLink)                
-
-                regards
-                \(sender)
-            """
-        }
-
-        static func getFinalNoticeHighSubject(invoiceNumber: String) -> String {
-            return "Final Notice before escalation: Invoice \(invoiceNumber)"
-        }
-
-        static func getFinalNoticeHighReminderBody(clientName: String, invoiceNumber: String, paymentLink: String, sender: String) -> String {
-            return """
-              Hi \(clientName),
-                I have followed up multiple times regarding  invoice #\(invoiceNumber) which is now significantly overdue.
-                 Please confirm if there is any problem with the invoice or if the payment is already in process. 
-               
-                paymentLink: 
-                 \(paymentLink)                
-
-                regards
-                \(sender)
-            """
-        }
-
-        static func getFormalDemandLowSubject(invoiceNumber: String) -> String {
-            return "Formal Notice - outstanding invoice \(invoiceNumber)"
-        }
-
-        static func getFormalDemandLowReminderBody(clientName: String, invoiceNumber: String, paymentLink: String, sender: String) -> String {
-            return """
-              Hi \(clientName),
-                I have followed up multiple times regarding  invoice #\(invoiceNumber) which is now significantly overdue.
-                 Please confirm if there is any problem with the invoice or if the payment is already in process. 
-               
-                paymentLink: 
-                 \(paymentLink)                
-
-                regards
-                \(sender)
-            """
-        }
-
-        static func getFormalDemandMediumSubject(invoiceNumber: String) -> String {
-            return "Formal Demand - payment required for invoice \(invoiceNumber)"
-        }
-
-        static func getFormalDemandMediumReminderBody(clientName: String, invoiceNumber: String, paymentLink: String, sender: String) -> String {
-            return """
-              Hi \(clientName),
-                I have followed up multiple times regarding  invoice #\(invoiceNumber) which is now significantly overdue.
-                 Please confirm if there is any problem with the invoice or if the payment is already in process. 
-               
-                paymentLink: 
-                 \(paymentLink)                
-
-                regards
-                \(sender)
-            """
-        }
-
-        static func getFormalDemandHighSubject(invoiceNumber: String) -> String {
-            return "Notice of Escalation - unpaid invoice \(invoiceNumber)"
-        }
-
-        static func getFormalDemandHighReminderBody(clientName: String, invoiceNumber: String, paymentLink: String, sender: String) -> String {
-            return """
-              Hi \(clientName),
-                I have followed up multiple times regarding  invoice #\(invoiceNumber) which is now significantly overdue.
-                 Please confirm if there is any problem with the invoice or if the payment is already in process. 
-               
-                paymentLink: 
-                 \(paymentLink)                
-
-                regards
-                \(sender)
-            """
-        }
-    }
+    
 }
