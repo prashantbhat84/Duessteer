@@ -13,6 +13,12 @@ struct SetupView: View {
     @Environment(\.modelContext) private var context
 
     @State private var senderName: String = ""
+    @State private var email: String = ""
+    
+    var isValid: Bool {
+        !senderName.trimmingCharacters(in: .whitespaces).isEmpty &&
+        email.contains("@")
+    }
     var body: some View {
         VStack(spacing: 32) {
             Spacer()
@@ -20,11 +26,10 @@ struct SetupView: View {
             // MARK: - Brand Logo Placeholder
 
             VStack(spacing: 8) {
-                Image(systemName: "arrow.up.right.circle.fill")
+                Image("BrandLogo")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 48, height: 48)
-                    .foregroundStyle(.black)
+                    .frame(width: 90, height: 90)
 
                 Text(StaticContent.title)
                     .font(.title2)
@@ -35,7 +40,7 @@ struct SetupView: View {
 
             // MARK: - Headline
 
-            VStack(spacing: 12) {
+            VStack(spacing: 2) {
                 Text(StaticContent.mainMessage)
                     .font(.system(size: 30, weight: .bold))
                     .multilineTextAlignment(.center)
@@ -50,12 +55,16 @@ struct SetupView: View {
             VStack(spacing: 16) {
                 TextField(StaticContent.placeHolderContent, text: $senderName)
                     .textFieldStyle(.roundedBorder)
+                TextField("Email Address", text: $email)
+                    .keyboardType(.emailAddress)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
 
                 Button(StaticContent.continueButton) {
                     saveAndProceed()
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(senderName.trimmingCharacters(in: .whitespaces).isEmpty)
+                .disabled(!isValid)
             }
 
             Spacer()

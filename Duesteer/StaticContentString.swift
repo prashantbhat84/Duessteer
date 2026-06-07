@@ -15,9 +15,9 @@ enum StaticContent {
     }
 
     // common strings
-    static let title = "Invoice Reminder"
+    static let title = "DueSteer"
     static let mainMessage = "Take Control of\nOverdue Payments"
-    static let secondaryMessage = "Set up your Sender name for escalation emails"
+    static let secondaryMessage = "Enter your name and email for support,updates and important product announcements."
     static let continueButton = "Continue"
     static let placeHolderContent = "Your Name"
     static let checkmarkCircleIcon = "checkmark.circle"

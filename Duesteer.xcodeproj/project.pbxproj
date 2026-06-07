@@ -6,7 +6,12 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		E7A7CCEC2FD5A42C00F9462E /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = E7A7CCEB2FD5A42C00F9462E /* LaunchScreen.storyboard */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
+		E7A7CCEB2FD5A42C00F9462E /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		E7E33F6C2F3842E500CF692B /* Duesteer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Duesteer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -32,6 +37,7 @@
 		E7E33F632F3842E500CF692B = {
 			isa = PBXGroup;
 			children = (
+				E7A7CCEB2FD5A42C00F9462E /* LaunchScreen.storyboard */,
 				E7E33F6E2F3842E500CF692B /* Duesteer */,
 				E7E33F6D2F3842E500CF692B /* Products */,
 			);
@@ -109,6 +115,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E7A7CCEC2FD5A42C00F9462E /* LaunchScreen.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
