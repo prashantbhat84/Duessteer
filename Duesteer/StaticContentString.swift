@@ -97,6 +97,9 @@ enum StaticContent {
         static let paidInvoices = "Paid invoices will appear here."
         static let docText = "doc.text"
         static let checkmarkShield = "checkmark.shield"
+        static let activeInvoicesLabel = "Active"
+        static let pausedInvoicesLabel = "Paused"
+        static let completedInvoicesLabel = "Completed2"
     }
 
     /// invoice detail screen
@@ -114,6 +117,14 @@ enum StaticContent {
         static let areYouSure = "Are you sure?"
         static let invoiceNumber = "Invoice #"
         static let pauseEscalationButtonTitle = "Pause Escalation"
+        static let pauseReasonClientRequest =  "Client requested  time to pay"
+        static let pauseReasonDispute = "Invoice is under dispute"
+        static let pauseReasonManual = "Manual"
+        static let pauseReasonInternalHold = "Internal hold on invoice"
+        static let pauseReasonClientRequestShortLabel = "Payment extension"
+        static let pauseReasonDisputeShortLabel = "Dispute"
+        static let pauseReasonManualShortLabel = "Paused"
+        static let pauseReasonInternalHoldShortLabel = "Internal hold"
     }
 
     /// will be deleted later

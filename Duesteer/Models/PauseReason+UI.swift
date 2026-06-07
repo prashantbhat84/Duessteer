@@ -9,26 +9,26 @@ extension Invoice.PauseReason {
     var displayText: String {
         switch self {
         case .clientRequestedExtension:
-            return "Client requested  time to pay"
+            return StaticContent.InvoiceDetail.pauseReasonClientRequest
         case .dispute:
-            return "Invoice is under dispute"
+            return StaticContent.InvoiceDetail.pauseReasonDispute
         case .manual:
-            return "Escalation paused manually"
+            return StaticContent.InvoiceDetail.pauseReasonManual
         case .internalHold:
-            return "Internal hold on invoice"
+            return StaticContent.InvoiceDetail.pauseReasonInternalHold
         }
     }
 
     var shortLabel: String {
         switch self {
         case .clientRequestedExtension:
-            return "Payment extension"
+            return StaticContent.InvoiceDetail.pauseReasonClientRequestShortLabel
         case .dispute:
-            return "Dispute"
+            return StaticContent.InvoiceDetail.pauseReasonDisputeShortLabel
         case .manual:
-            return "Paused"
+            return StaticContent.InvoiceDetail.pauseReasonManualShortLabel
         case .internalHold:
-            return "Internal hold"
+            return StaticContent.InvoiceDetail.pauseReasonInternalHoldShortLabel
         }
     }
 }

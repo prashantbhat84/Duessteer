@@ -73,6 +73,7 @@ final class UserSettingsStore {
             try context.save()
             return settings
         } catch {
+            // log to post hog.
             fatalError(
                 "Failed creating UserSettings: \(error)"
             )
