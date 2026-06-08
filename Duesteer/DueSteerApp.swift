@@ -12,8 +12,9 @@ import UserNotifications
 @main
 struct DueSteerApp: App {
     @StateObject private var appState = AppState()
-    init () {
-        UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
+    init() {
+        UNUserNotificationCenter.current().delegate =
+            NotificationDelegate.shared
     }
     var body: some Scene {
         WindowGroup {
@@ -23,7 +24,7 @@ struct DueSteerApp: App {
         .modelContainer(
             for: [
                 Invoice.self,
-                UserSettings.self
+                UserSettings.self,
             ]
         )
     }

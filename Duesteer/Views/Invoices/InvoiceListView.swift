@@ -1,4 +1,3 @@
-
 import SwiftData
 import SwiftUI
 
@@ -12,7 +11,7 @@ struct InvoiceListView: View {
 
     @Query(
         sort: [
-            SortDescriptor(\Invoice.createdAt, order: .reverse),
+            SortDescriptor(\Invoice.createdAt, order: .reverse)
         ]
     )
     private var invoices: [Invoice]
@@ -25,19 +24,15 @@ struct InvoiceListView: View {
         switch selectedFilter {
         case .all:
             return invoices.filter {
-                $0.deletedAt == nil &&
-                $0.paidAt == nil &&
-                $0.isPaused == false
+                $0.deletedAt == nil && $0.paidAt == nil && $0.isPaused == false
             }
-                
+
         case .overdue:
             // Ensure paused items don't show up here if they are deleted or paid
             return invoices.filter {
-                $0.isPaused == true &&
-                $0.deletedAt == nil &&
-                $0.paidAt == nil
+                $0.isPaused == true && $0.deletedAt == nil && $0.paidAt == nil
             }
-                
+
         case .paid:
             // This acts as your "Archive".
             // If it's paid OR deleted, it comes here.
@@ -50,7 +45,7 @@ struct InvoiceListView: View {
     // MARK: - Body
 
     var body: some View {
-        NavigationStack(path: $navigationPath) { // Bind the path here
+        NavigationStack(path: $navigationPath) {  // Bind the path here
             Group {
                 if invoices.isEmpty {
                     InvoiceEmptyStateView()
@@ -65,9 +60,13 @@ struct InvoiceListView: View {
             }
             .navigationDestination(for: AppRoute.self) { route in
                 switch route {
-                case let .escalationLadder(invoice):
-                    EscalationLadderView(invoice: invoice, path: $navigationPath, context: context)
-                case let .externalHelp(invoice):
+                case .escalationLadder(let invoice):
+                    EscalationLadderView(
+                        invoice: invoice,
+                        path: $navigationPath,
+                        context: context
+                    )
+                case .externalHelp(let invoice):
                     ExternalHelpView(invoice: invoice)
                 default:
                     EmptyView()
@@ -104,17 +103,27 @@ struct InvoiceListView: View {
             Section {
                 if !invoices.isEmpty {
                     InvoiceMetricsView(invoices: invoices)
-                        .listRowInsets(EdgeInsets(top:0,leading:0,bottom:0,trailing:0)).listRowBackground(Color.clear)
+                        .listRowInsets(
+                            EdgeInsets(
+                                top: 0,
+                                leading: 0,
+                                bottom: 0,
+                                trailing: 0
+                            )
+                        ).listRowBackground(Color.clear)
                 }
-                
-                Picker("Filter", selection: $selectedFilter.animation(.spring())) {
+
+                Picker(
+                    "Filter",
+                    selection: $selectedFilter.animation(.spring())
+                ) {
                     ForEach(InvoiceFilter.allCases) { filter in
                         Text(filter.rawValue).tag(filter)
                     }
                 }
                 .pickerStyle(.segmented)
             }
-            .listRowBackground(Color.clear) // Optional: makes picker look cleaner
+            .listRowBackground(Color.clear)  // Optional: makes picker look cleaner
             .listRowInsets(EdgeInsets())
 
             if filteredInvoices.isEmpty {
@@ -148,14 +157,20 @@ struct InvoiceListView: View {
             Button(role: .destructive) {
                 delete(invoice)
             } label: {
-                Label(StaticContent.InvoiceList.archiveInvoiceButton, systemImage: StaticContent.InvoiceList.archiveInvoiceIcon)
+                Label(
+                    StaticContent.InvoiceList.archiveInvoiceButton,
+                    systemImage: StaticContent.InvoiceList.archiveInvoiceIcon
+                )
             }
 
             if invoice.paidAt == nil {
                 Button {
                     markAsPaid(invoice)
                 } label: {
-                    Label(StaticContent.InvoiceList.markAsPaidButton, systemImage: StaticContent.checkmarkCircleIcon)
+                    Label(
+                        StaticContent.InvoiceList.markAsPaidButton,
+                        systemImage: StaticContent.checkmarkCircleIcon
+                    )
                 }
                 .tint(.green)
             }

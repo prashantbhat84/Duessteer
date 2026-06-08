@@ -11,7 +11,7 @@ enum StepStatus {
 struct TimelineRow: View {
     let title: String
     var subtitle: String? = nil
-    var customSubtext: String? = nil // New property for specific stage notes
+    var customSubtext: String? = nil  // New property for specific stage notes
     let status: StepStatus
     let seriousness: SeriousnessLevel
     var isLast: Bool = false
@@ -21,7 +21,7 @@ struct TimelineRow: View {
     var isButtonEnabled: Bool = true
     var buttonAction: (() -> Void)? = nil
     var fontSize: CGFloat = 12
-    var extraTopSpacing: CGFloat = 0 // Used to increase gap before specific nodes
+    var extraTopSpacing: CGFloat = 0  // Used to increase gap before specific nodes
 
     var body: some View {
         HStack(alignment: .top, spacing: 15) {
@@ -36,7 +36,11 @@ struct TimelineRow: View {
 
                 if !isLast {
                     Rectangle()
-                        .fill(status == .completed ? seriousnessColor : seriousnessColor.opacity(0.3))
+                        .fill(
+                            status == .completed
+                                ? seriousnessColor
+                                : seriousnessColor.opacity(0.3)
+                        )
                         .frame(width: 2)
                 }
             }
@@ -48,15 +52,22 @@ struct TimelineRow: View {
                 Spacer().frame(height: extraTopSpacing)
 
                 Text(title)
-                    .font(.system(size: seriousness == .formalDemand ? 16 : 15,
-                                  weight: titleWeight))
-                    .foregroundColor(status == .pending || status == .last ? .secondary : .primary)
+                    .font(
+                        .system(
+                            size: seriousness == .formalDemand ? 16 : 15,
+                            weight: titleWeight
+                        )
+                    )
+                    .foregroundColor(
+                        status == .pending || status == .last
+                            ? .secondary : .primary
+                    )
 
                 // GUIDELINE: Firmer subtext (Smaller but Darker/Medium weight)
                 if let subtext = customSubtext {
                     Text(subtext)
-                        .font(.system(size: 11, weight: .medium)) // Firmer weight
-                        .foregroundColor(Color.blue) // Darker than standard secondary
+                        .font(.system(size: 11, weight: .medium))  // Firmer weight
+                        .foregroundColor(Color.blue)  // Darker than standard secondary
                         .padding(.bottom, 2)
                 }
 
@@ -73,7 +84,9 @@ struct TimelineRow: View {
                             .foregroundColor(.white)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 8)
-                            .background(isButtonEnabled ? Color.blue : Color.gray)
+                            .background(
+                                isButtonEnabled ? Color.blue : Color.gray
+                            )
                             .cornerRadius(8)
                     }
                     .disabled(!isButtonEnabled)

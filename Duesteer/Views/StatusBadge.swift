@@ -13,7 +13,7 @@ struct StatusBadge: View {
 
     var body: some View {
         Text(title)
-            .font(.system(.caption2, weight: .bold)) // Consistent font weight/size
+            .font(.system(.caption2, weight: .bold))  // Consistent font weight/size
             .padding(.horizontal, 8)
             .padding(.vertical, 8)
             .background(color.opacity(0.15))

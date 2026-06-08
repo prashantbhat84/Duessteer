@@ -20,7 +20,7 @@ struct TimelineItemView: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-//                    Text(title(for: event))
+                    //                    Text(title(for: event))
                     Text(event.displayTitle)
                         .font(.headline)
 
@@ -33,9 +33,11 @@ struct TimelineItemView: View {
                     }
                 }
 
-                Text(event.sentAt.formatted(date: .abbreviated, time: .shortened))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                Text(
+                    event.sentAt.formatted(date: .abbreviated, time: .shortened)
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 8)
@@ -43,8 +45,9 @@ struct TimelineItemView: View {
 
     /// 👇 KEEP IT HERE
     private func title(for event: EscalationEvent) -> String {
-        if  let preview  = event.messagePreview,
-            !preview.isEmpty {
+        if let preview = event.messagePreview,
+            !preview.isEmpty
+        {
             return preview
         }
         switch event.type {
@@ -63,11 +66,11 @@ struct TimelineItemView: View {
         case .resumed:
             return "Escalation Resumed"
         case .promiseMade:
-            return  "Promise to Pay Made"
+            return "Promise to Pay Made"
         case .disputeRaised:
             return "Dispute Raised"
         case .disputeResolved:
-             return "Dispute Resolved"
+            return "Dispute Resolved"
         }
     }
 
@@ -92,7 +95,7 @@ struct TimelineItemView: View {
         case .disputeRaised:
             return "Dispute Raised"
         case .disputeResolved:
-                return "Dispute Resolved"
+            return "Dispute Resolved"
         }
     }
 }

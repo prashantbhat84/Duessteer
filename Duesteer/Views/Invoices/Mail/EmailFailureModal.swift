@@ -5,7 +5,6 @@
 //  Created by Prashant Bhat on 06/04/26.
 //
 
-
 import SwiftUI
 
 struct EmailFailureModal: View {
@@ -25,12 +24,14 @@ struct EmailFailureModal: View {
                 Text("Email Failed to Send")
                     .font(.headline)
                     .multilineTextAlignment(.center)
-                
-                Text("Something went wrong. Try again or copy the email to send manually.")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 20)
+
+                Text(
+                    "Something went wrong. Try again or copy the email to send manually."
+                )
+                .font(.subheadline)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 20)
             }
 
             // Action Buttons
@@ -54,8 +55,7 @@ struct EmailFailureModal: View {
                         .background(Color(UIColor.systemGray6))
                         .cornerRadius(10)
                 }
-                
-              
+
                 .font(.subheadline)
                 .foregroundColor(.secondary)
                 .padding(.top, 4)
@@ -69,5 +69,3 @@ struct EmailFailureModal: View {
         .shadow(radius: 10)
     }
 }
-
-

@@ -8,7 +8,7 @@ struct InvoiceMetricsView: View {
     var lostInvoices: [Invoice] {
         return invoices.filter { $0.deletedAt != nil }
     }
-    var paidInvoices : [Invoice] {
+    var paidInvoices: [Invoice] {
         return invoices.filter { $0.paidAt != nil }
     }
     var recoveredAmount: Double {
@@ -28,11 +28,11 @@ struct InvoiceMetricsView: View {
             total + invoice.amount
         }
     }
-        
+
     init(invoices: [Invoice] = []) {
         self.invoices = invoices
     }
-   
+
     private func formatCurrency(_ amount: Double) -> String {
         let formatter = NumberFormatter()
         formatter.numberStyle = .currency
@@ -42,25 +42,25 @@ struct InvoiceMetricsView: View {
     }
     var body: some View {
         HStack(spacing: 0) {
-            
+
             MetricItemView(
                 title: "Recovered",
                 amount: formatCurrency(recoveredAmount),
                 color: .green
             )
-            
+
             Divider()
                 .frame(height: 40)
-            
+
             MetricItemView(
                 title: "Pending",
                 amount: formatCurrency(pendingAmount),
                 color: .gray
             )
-            
+
             Divider()
                 .frame(height: 32)
-            
+
             MetricItemView(
                 title: "Lost",
                 amount: formatCurrency(lostAmount),
@@ -75,21 +75,21 @@ struct InvoiceMetricsView: View {
 }
 
 private struct MetricItemView: View {
-    
+
     let title: String
     let amount: String
     let color: Color
-    
+
     var body: some View {
         VStack(spacing: 6) {
-            
+
             Text(title)
-        
+
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-            
+
             Text(amount)
                 .font(.system(size: 16, weight: .bold))
                 .foregroundStyle(color)
@@ -106,11 +106,11 @@ private struct MetricItemView: View {
     ZStack {
         Color(.systemGray6)
             .ignoresSafeArea()
-        
+
         VStack {
             InvoiceMetricsView()
                 .padding()
-            
+
             Spacer()
         }
     }

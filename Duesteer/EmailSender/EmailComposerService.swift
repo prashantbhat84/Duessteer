@@ -24,13 +24,15 @@ final class EmailComposerService {
         let settings = UserSettingsStore.shared.getOrCreate(
                    context: context
                )
-        let senderName = settings.senderName
-                   .trimmingCharacters(
-                       in: .whitespacesAndNewlines
-                   )
-                   .isEmpty
-                   ? "DueSteer"
-                   : settings.senderName
+        let trimmedSender = settings?.senderName.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                let senderName = trimmedSender.isEmpty ? "DueSteer" : trimmedSender
+//        let senderName = settings?.senderName
+//                   .trimmingCharacters(
+//                       in: .whitespacesAndNewlines
+//                   )
+//                   .isEmpty
+//                   ? "DueSteer"
+//        : settings?.senderName
         
       
 

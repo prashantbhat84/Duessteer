@@ -34,18 +34,31 @@ struct EditInvoiceView: View {
         NavigationStack {
             Form {
                 Section(StaticContent.EditInvoice.client) {
-                    TextField(StaticContent.AddInvoice.clientName, text: $clientName)
-                    TextField(StaticContent.AddInvoice.clientEmail, text: $clientEmail)
-                        .keyboardType(.emailAddress)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
+                    TextField(
+                        StaticContent.AddInvoice.clientName,
+                        text: $clientName
+                    )
+                    TextField(
+                        StaticContent.AddInvoice.clientEmail,
+                        text: $clientEmail
+                    )
+                    .keyboardType(.emailAddress)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
                 }
 
                 Section(StaticContent.AddInvoice.invoiceDetails) {
-                    TextField(StaticContent.AddInvoice.invoiceNumber, text: $invoiceNumber)
+                    TextField(
+                        StaticContent.AddInvoice.invoiceNumber,
+                        text: $invoiceNumber
+                    )
 
-                    TextField(StaticContent.AddInvoice.amount, value: $amount, format: .number)
-                        .keyboardType(.decimalPad)
+                    TextField(
+                        StaticContent.AddInvoice.amount,
+                        value: $amount,
+                        format: .number
+                    )
+                    .keyboardType(.decimalPad)
 
                     DatePicker(
                         StaticContent.AddInvoice.invoiceDate,
@@ -76,17 +89,19 @@ struct EditInvoiceView: View {
 
 // MARK: - Private Logic
 
-private extension EditInvoiceView {
-    var isValid: Bool {
-        !clientName.trimmingCharacters(in: .whitespaces).isEmpty &&
-            !invoiceNumber.trimmingCharacters(in: .whitespaces).isEmpty &&
-            amount > 0
+extension EditInvoiceView {
+    fileprivate var isValid: Bool {
+        !clientName.trimmingCharacters(in: .whitespaces).isEmpty
+            && !invoiceNumber.trimmingCharacters(in: .whitespaces).isEmpty
+            && amount > 0
     }
 
-    func saveChanges() {
+    fileprivate func saveChanges() {
         invoice.clientName = clientName.trimmingCharacters(in: .whitespaces)
         invoice.clientEmail = clientEmail.trimmingCharacters(in: .whitespaces)
-        invoice.invoiceNumber = invoiceNumber.trimmingCharacters(in: .whitespaces)
+        invoice.invoiceNumber = invoiceNumber.trimmingCharacters(
+            in: .whitespaces
+        )
         invoice.amount = amount
         invoice.dueDate = dueDate
 

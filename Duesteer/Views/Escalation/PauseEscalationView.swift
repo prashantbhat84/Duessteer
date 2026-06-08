@@ -1,3 +1,4 @@
+import SwiftData
 //
 //  PauseEscalationView.swift
 //  PayChaser
@@ -5,7 +6,6 @@
 //  Created by Prashant Bhat on 22/03/26.
 //
 import SwiftUI
-import SwiftData
 
 struct PauseEscalationView: View {
     @Binding var isPresented: Bool
@@ -16,7 +16,7 @@ struct PauseEscalationView: View {
     // MARK: - State
 
     @State private var selection: PauseReason? = nil
-    @State private var promisedDate = Date().addingTimeInterval(86400 * 7) // Default to 7 days from now
+    @State private var promisedDate = Date().addingTimeInterval(86400 * 7)  // Default to 7 days from now
     @State private var isShowingCalendar = false
     enum PauseReason {
         case promised, disputed
@@ -39,7 +39,8 @@ struct PauseEscalationView: View {
                     // Option 1: Promised Payment
                     SelectionCard(
                         title: "Client promised payment",
-                        subtitle: "They confirmed they will pay on a specific date",
+                        subtitle:
+                            "They confirmed they will pay on a specific date",
                         icon: "clock.fill",
                         isSelected: selection == .promised
                     ) {
@@ -48,13 +49,16 @@ struct PauseEscalationView: View {
 
                     if selection == .promised {
                         promisedDetailsView
-                            .transition(.move(edge: .top).combined(with: .opacity))
+                            .transition(
+                                .move(edge: .top).combined(with: .opacity)
+                            )
                     }
 
                     // Option 2: Disputed
                     SelectionCard(
                         title: "Invoice disputed",
-                        subtitle: "Client raised a dispute (amount, scope, etc.)",
+                        subtitle:
+                            "Client raised a dispute (amount, scope, etc.)",
                         icon: "exclamationmark.triangle.fill",
                         isSelected: selection == .disputed
                     ) {
@@ -63,7 +67,9 @@ struct PauseEscalationView: View {
 
                     if selection == .disputed {
                         disputeWarningView
-                            .transition(.move(edge: .top).combined(with: .opacity))
+                            .transition(
+                                .move(edge: .top).combined(with: .opacity)
+                            )
                     }
                 }
 
@@ -75,33 +81,39 @@ struct PauseEscalationView: View {
                     Button(action: {
                         // Logic to update invoice status
                         if selection == .promised {
-                            invoice.pauseWithPromise(until: promisedDate, source: .clientRequestedExtension)
-                            } else if selection == .disputed {
-                                invoice.pauseForDispute()
-                            }
-                            try? invoice.modelContext?.save()
-                            isPresented = false
+                            invoice.pauseWithPromise(
+                                until: promisedDate,
+                                source: .clientRequestedExtension
+                            )
+                        } else if selection == .disputed {
+                            invoice.pauseForDispute()
+                        }
+                        try? invoice.modelContext?.save()
+                        isPresented = false
                     }) {
                         Text(primaryButtonLabel)
                             .font(.headline)
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
                             .padding()
-                            .background(selection == nil ? Color.gray.opacity(0.5) : Color.blue)
+                            .background(
+                                selection == nil
+                                    ? Color.gray.opacity(0.5) : Color.blue
+                            )
                             .cornerRadius(14)
                     }
                     .disabled(selection == nil)
 
                     Button(secondaryButtonLabel) {
                         isPresented = false
-                        if(canEscalate) {
+                        if canEscalate {
                             path.append(AppRoute.escalationLadder(invoice))
                         }
-                       
+
                     }
                     .font(.subheadline)
                     .foregroundColor(.blue)
-//                    .disabled(disabled: )
+                    //                    .disabled(disabled: )
                 }
             }
             .padding([.horizontal, .bottom], 24)
@@ -110,7 +122,6 @@ struct PauseEscalationView: View {
             .cornerRadius(24, corners: [.topLeft, .topRight])
         }
     }
-   
 
     // MARK: - Updated Subviews
 
@@ -146,7 +157,12 @@ struct PauseEscalationView: View {
                     .frame(minHeight: 340)
                     .background(Color(.systemBackground))
                     .cornerRadius(12)
-                    .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5)
+                    .shadow(
+                        color: Color.black.opacity(0.1),
+                        radius: 10,
+                        x: 0,
+                        y: 5
+                    )
                     .onChange(of: promisedDate) { _, _ in
                         // Auto-close after selection
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
@@ -162,7 +178,7 @@ struct PauseEscalationView: View {
                 // This ensures it doesn't take up space in the main layout
                 .background(
                     Color.black.opacity(0.001)
-                        .frame(width: 2000, height: 2000) // Cover everything
+                        .frame(width: 2000, height: 2000)  // Cover everything
                         .onTapGesture {
                             withAnimation(.spring()) {
                                 isShowingCalendar = false
@@ -173,7 +189,8 @@ struct PauseEscalationView: View {
 
             // 3. Info Box
             InfoBox(
-                text: "Reminders will stop until \(formattedShortDate).\n\nEscalation will automatically resume if payment is not received.",
+                text:
+                    "Reminders will stop until \(formattedShortDate).\n\nEscalation will automatically resume if payment is not received.",
                 color: .orange
             )
             .zIndex(1)
@@ -183,7 +200,8 @@ struct PauseEscalationView: View {
 
     private var disputeWarningView: some View {
         InfoBox(
-            text: "Reminders and escalation will be paused. You’ll need to resume escalation manually.",
+            text:
+                "Reminders and escalation will be paused. You’ll need to resume escalation manually.",
             color: .red
         )
         .padding(.leading, 44)
@@ -193,7 +211,7 @@ struct PauseEscalationView: View {
 
     private var formattedShortDate: String {
         let formatter = DateFormatter()
-        formatter.dateFormat = "MMM d" // e.g., "Apr 19"
+        formatter.dateFormat = "MMM d"  // e.g., "Apr 19"
         return formatter.string(from: promisedDate)
     }
 
@@ -217,9 +235,9 @@ struct PauseEscalationView: View {
     }
     private var secondaryButtonLabel: String {
         return canEscalate ? "Send next escalation" : "Back to invoice details"
-        
+
     }
-    
+
 }
 
 // MARK: - Helper Components
@@ -234,9 +252,11 @@ struct SelectionCard: View {
     var body: some View {
         Button(action: action) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .foregroundColor(isSelected ? .blue : .secondary)
-                    .font(.system(size: 22))
+                Image(
+                    systemName: isSelected ? "checkmark.circle.fill" : "circle"
+                )
+                .foregroundColor(isSelected ? .blue : .secondary)
+                .font(.system(size: 22))
 
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
@@ -287,7 +307,11 @@ struct RoundedCorner: Shape {
     var corners: UIRectCorner = .allCorners
 
     func path(in rect: CGRect) -> Path {
-        let path = UIBezierPath(roundedRect: rect, byRoundingCorners: corners, cornerRadii: CGSize(width: radius, height: radius))
+        let path = UIBezierPath(
+            roundedRect: rect,
+            byRoundingCorners: corners,
+            cornerRadii: CGSize(width: radius, height: radius)
+        )
         return Path(path.cgPath)
     }
 }

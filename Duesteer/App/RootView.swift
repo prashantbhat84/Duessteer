@@ -10,12 +10,13 @@ import SwiftUI
 struct RootView: View {
     @EnvironmentObject var appState: AppState
     @Environment(\.modelContext) private var context
-   
 
     private func evaluateInitialRoute() {
 
-        guard let settings = UserSettingsStore.shared
-            .getOrCreate(context: context) else {
+        guard
+            let settings = UserSettingsStore.shared
+                .getOrCreate(context: context)
+        else {
             appState.route = .setup
             return
         }
@@ -25,7 +26,8 @@ struct RootView: View {
                 in: .whitespacesAndNewlines
             )
             .isEmpty
-        appState.route = hasName
+        appState.route =
+            hasName
             ? .invoices
             : .setup
     }
@@ -47,4 +49,3 @@ struct RootView: View {
         }
     }
 }
-

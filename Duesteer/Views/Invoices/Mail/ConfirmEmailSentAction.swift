@@ -9,8 +9,7 @@ import SwiftUI
 struct ConfirmEmailSentActionView: View {
     var onMarkAsSent: () -> Void
     var onCancel: () -> Void
-    
-    
+
     @Environment(\.dismiss) var dismissSheet
 
     var body: some View {
@@ -38,7 +37,6 @@ struct ConfirmEmailSentActionView: View {
                 // Secondary Action
                 Button(action: {
                     onCancel()
-                    
 
                 }) {
                     Text("Not now")

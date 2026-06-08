@@ -5,11 +5,10 @@
 //  Created by Prashant Bhat on 05/04/26.
 //
 import SwiftUI
+
 struct EmailSavedBanner: View {
     var onSendNow: () -> Void
-    
-   
-    
+
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
             // 1. Icon
@@ -22,16 +21,16 @@ struct EmailSavedBanner: View {
                 Text("Reminder not sent yet.")
                     .font(.system(size: 14, weight: .bold))
                     .foregroundColor(.primary)
-                
+
                 Text("Continue sending to help recover payment faster.")
                     .font(.system(size: 10))
                     .foregroundColor(.secondary)
-                    .lineLimit(3) // Allow multiple lines
+                    .lineLimit(3)  // Allow multiple lines
                     .multilineTextAlignment(.leading)
                     // THIS TELLS SWIFTUI: Don't grow horizontally, grow vertically
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity, alignment: .leading) // Take up remaining space
+            .frame(maxWidth: .infinity, alignment: .leading)  // Take up remaining space
 
             // 3. Action Button
             Button(action: onSendNow) {
@@ -43,8 +42,8 @@ struct EmailSavedBanner: View {
                     .foregroundColor(Color(white: 0.1))
                     .cornerRadius(10)
             }
-            .layoutPriority(1) // ENSURES the button gets its space first
-            .fixedSize()       // Prevents the button from being squeezed
+            .layoutPriority(1)  // ENSURES the button gets its space first
+            .fixedSize()  // Prevents the button from being squeezed
         }
         .padding(16)
         .background(Color.yellow.opacity(0.12))

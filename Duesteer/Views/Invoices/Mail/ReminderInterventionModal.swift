@@ -17,11 +17,11 @@ struct ReminderInterventionModal: View {
             // Icon Header (matches the red shield style)
             ZStack {
                 RoundedRectangle(cornerRadius: 14)
-                    .fill(Color.yellow.opacity(0.15)) // Softer yellow background
+                    .fill(Color.yellow.opacity(0.15))  // Softer yellow background
                     .frame(width: 56, height: 56)
 
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundColor(.orange) // Neutral warning color
+                    .foregroundColor(.orange)  // Neutral warning color
                     .font(.system(size: 28))
             }
             .padding(.top, 8)
@@ -32,11 +32,13 @@ struct ReminderInterventionModal: View {
                     .font(.system(size: 20, weight: .bold))
                     .foregroundColor(.primary)
 
-                Text(" \(invoiceAmount) is still unpaid. Most clients pay only after follow-ups.")
-                    .font(.system(size: 16))
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 4)
+                Text(
+                    " \(invoiceAmount) is still unpaid. Most clients pay only after follow-ups."
+                )
+                .font(.system(size: 16))
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 4)
             }
 
             // Action Buttons
@@ -70,6 +72,6 @@ struct ReminderInterventionModal: View {
                 .fill(Color(UIColor.systemBackground))
         )
         .shadow(color: Color.black.opacity(0.15), radius: 20, x: 0, y: 10)
-        .padding(.horizontal, 30) // Margin from screen edges
+        .padding(.horizontal, 30)  // Margin from screen edges
     }
 }

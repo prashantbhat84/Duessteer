@@ -49,7 +49,7 @@ final class EscalationViewModel: ObservableObject {
         let settings = UserSettingsStore.shared
             .getOrCreate(context: context)
 
-        guard let senderName = settings?.senderName else { return <#default value#> }
+        guard let senderName = settings?.senderName else { return nil }
         return Duesteer.buildEmail(
             state: recoveryState,
             invoice: invoice,

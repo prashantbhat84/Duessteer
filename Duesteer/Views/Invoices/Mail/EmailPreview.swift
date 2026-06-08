@@ -1,6 +1,7 @@
 import MessageUI
-import SwiftUI
 import SwiftData
+import SwiftUI
+
 struct EmailPreviewView: View {
     @Query private var settings: [UserSettings]
     @State private var showToast: Bool = false
@@ -10,38 +11,46 @@ struct EmailPreviewView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     let invoice: Invoice
-    let draft : EmailDraft
+    let draft: EmailDraft
     var onComplete: () -> Void
     var onEscalationSuccess: () -> Void
     var onExitToDetail: () -> Void
-    
+
     @Binding var path: NavigationPath
     @StateObject private var viewModel: EscalationViewModel
-    
+
     // New states for Mail logic
     @State private var showMailSheet = false
     @State private var showMailError = false
-    
-    init(invoice: Invoice, draft: EmailDraft, path: Binding<NavigationPath>, onComplete: @escaping () -> Void, onEscalationSuccess: @escaping () -> Void, onExitToDetail: @escaping () -> Void) {
+
+    init(
+        invoice: Invoice,
+        draft: EmailDraft,
+        path: Binding<NavigationPath>,
+        onComplete: @escaping () -> Void,
+        onEscalationSuccess: @escaping () -> Void,
+        onExitToDetail: @escaping () -> Void
+    ) {
         self.invoice = invoice
         self.draft = draft
         _path = path
         self.onComplete = onComplete
         self.onEscalationSuccess = onEscalationSuccess
         self.onExitToDetail = onExitToDetail
-        
-        _viewModel = StateObject(wrappedValue: EscalationViewModel(invoice: invoice))
+
+        _viewModel = StateObject(
+            wrappedValue: EscalationViewModel(invoice: invoice)
+        )
     }
-    
-    
+
     private var invoiceIDText: String {
         "ID: #\(viewModel.invoice.invoiceNumber)"
     }
-    
+
     private var amountText: String {
         String(format: "Amount: %.2f", viewModel.invoice.amount)
     }
-    
+
     private var daysOverdueText: String {
         if let days = viewModel.recoveryState?.daysOverdue {
             return "Status: \(days) days overdue"
@@ -49,7 +58,7 @@ struct EmailPreviewView: View {
             return "Status: unknown days overdue"
         }
     }
-    
+
     var body: some View {
         ZStack {
             VStack(spacing: 0) {
@@ -72,23 +81,22 @@ struct EmailPreviewView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding()
                 .background(Color(UIColor.systemGray6).opacity(0.5))
-                
+
                 Divider()
-                
+
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(" Sending To:  \(invoice.clientEmail) ")
-                            
-                            
+
                             Text(draft.subject)
                                 .bold()
                                 .padding(.top, 4)
                         }
                         .font(.system(size: 17))
-                        
+
                         Divider()
-                        
+
                         //                        Text(emailBody)
                         Text(draft.body)
                             .font(.system(size: 17))
@@ -96,15 +104,17 @@ struct EmailPreviewView: View {
                     }
                     .padding()
                 }
-                
+
                 // Footer Buttons
                 VStack(spacing: 12) {
                     Divider()
-                    
-                    Text("This email is ready to send. You can edit before sending.")
-                        .font(.system(size: 14))
-                        .foregroundColor(.primary)
-                    
+
+                    Text(
+                        "This email is ready to send. You can edit before sending."
+                    )
+                    .font(.system(size: 14))
+                    .foregroundColor(.primary)
+
                     // FIXED BUTTON SYNTAX
                     Button(action: {
                         if MFMailComposeViewController.canSendMail() {
@@ -121,7 +131,7 @@ struct EmailPreviewView: View {
                             .background(Color.black)
                             .cornerRadius(8)
                     }
-                    
+
                     Button(action: { handleCopyEmail() }) {
                         Text("Copy Email")
                             .font(.system(size: 16, weight: .medium))
@@ -132,7 +142,7 @@ struct EmailPreviewView: View {
                 .padding(.horizontal)
                 .background(Color.white)
             }
-            
+
             if showInterventionModal {
                 Color.black.opacity(0.4)
                     .ignoresSafeArea()
@@ -141,7 +151,7 @@ struct EmailPreviewView: View {
                         // Optional: close on tap outside
                         // withAnimation { showIntervention = false }
                     }
-                
+
                 ReminderInterventionModal(
                     invoiceAmount: invoice.formattedAmount,
                     onContinue: {
@@ -157,11 +167,11 @@ struct EmailPreviewView: View {
                             showInterventionModal = false
                             onExitToDetail()
                         }
-                        
+
                         // Action: User accepts not sending, stay on detail
                     }
                 )
-                
+
                 .transition(.scale(scale: 0.9).combined(with: .opacity))
             }
             if showFailureModal {
@@ -172,7 +182,7 @@ struct EmailPreviewView: View {
                         // Optional: close on tap outside
                         // withAnimation { showIntervention = false }
                     }
-                
+
                 EmailFailureModal(
                     onRetry: {
                         showFailureModal = false
@@ -186,7 +196,7 @@ struct EmailPreviewView: View {
                         handleCopyEmail()
                     }
                 )
-                
+
                 .transition(.scale(scale: 0.9).combined(with: .opacity))
             }
             // Toast Overlay (Visible for 10 seconds)
@@ -203,10 +213,14 @@ struct EmailPreviewView: View {
                     .background(Color.black.opacity(0.9))
                     .cornerRadius(30)
                     .shadow(radius: 10)
-                    .transition(.asymmetric(
-                        insertion: .move(edge: .bottom).combined(with: .opacity),
-                        removal: .opacity
-                    ))
+                    .transition(
+                        .asymmetric(
+                            insertion: .move(edge: .bottom).combined(
+                                with: .opacity
+                            ),
+                            removal: .opacity
+                        )
+                    )
                 }
                 .padding(.bottom, 120)
                 .zIndex(1)
@@ -217,11 +231,13 @@ struct EmailPreviewView: View {
         // Error Alert
         .alert("Email not available", isPresented: $showMailError) {
             Button("Copy Email", role: .cancel) {
-                
+
                 handleCopyEmail()
             }
         } message: {
-            Text("Mail is not set up on this device. You can copy the email and send it manually.")
+            Text(
+                "Mail is not set up on this device. You can copy the email and send it manually."
+            )
         }
         // Native Mail Sheet
         .sheet(isPresented: $showMailSheet) {
@@ -235,7 +251,7 @@ struct EmailPreviewView: View {
                 invoice.lastEmailActionResult = result
                 showMailSheet = false
                 if result == .sent {
-                    
+
                     onEscalationSuccess()
                 }
                 if result == .saved {
@@ -252,8 +268,7 @@ struct EmailPreviewView: View {
                     }
                 }
             }
-            
-            
+
         }
         .sheet(isPresented: $showBottomSheet) {
             ConfirmEmailSentActionView(
@@ -273,15 +288,13 @@ struct EmailPreviewView: View {
             .presentationDetents([.fraction(0.35)])
             .presentationDragIndicator(.visible)
         }
-        
+
     }
     private func handleCopyEmail() {
-        
+
         EmailClipboardService.copy(draft)
         onComplete()
         dismiss()
     }
-    
-    
-    
+
 }

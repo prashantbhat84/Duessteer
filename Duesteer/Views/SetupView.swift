@@ -14,10 +14,10 @@ struct SetupView: View {
 
     @State private var senderName: String = ""
     @State private var email: String = ""
-    
+
     var isValid: Bool {
-        !senderName.trimmingCharacters(in: .whitespaces).isEmpty &&
-        email.contains("@")
+        !senderName.trimmingCharacters(in: .whitespaces).isEmpty
+            && email.contains("@")
     }
     var body: some View {
         VStack(spacing: 32) {
@@ -70,14 +70,13 @@ struct SetupView: View {
             Spacer()
         }
         .padding()
-        
-  
+
     }
-    func getUser()-> String {
+    func getUser() -> String {
         let settings = UserSettingsStore.shared
             .getOrCreate(context: context)
 
-        let senderName = settings.senderName
+        guard let senderName = settings?.senderName else { return "" }
         return senderName
     }
     func saveAndProceed() {

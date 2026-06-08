@@ -10,24 +10,24 @@ import SwiftUI
 struct InvoiceInfoBanner: View {
     let title: String
     let subtitle: String
-    
+
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: "info.bubble.fill")
                 .font(.largeTitle)
                 .foregroundColor(.orange)
-            
+
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(.subheadline)
                     .fontWeight(.bold)
                     .foregroundColor(.primary)
-                
+
                 Text(subtitle)
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
-            
+
             Spacer()
         }
         .padding()

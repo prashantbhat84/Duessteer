@@ -21,7 +21,7 @@ struct RecommendedActionView: View {
                 .foregroundStyle(.secondary)
 
             if state.canEscalate,
-               let next = state.nextRecommendedStage
+                let next = state.nextRecommendedStage
             {
                 Button {
                     onEscalateTapped(next)

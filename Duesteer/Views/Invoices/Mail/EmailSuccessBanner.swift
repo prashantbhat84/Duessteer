@@ -13,11 +13,11 @@ struct EmailSuccessBanner: View {
             Image(systemName: "checkmark.circle.fill")
                 .foregroundColor(.green)
                 .font(.system(size: 18))
-            
+
             Text("Reminder sent. Escalation  moved forward.")
                 .font(.system(size: 14, weight: .medium))
                 .foregroundColor(.primary)
-            
+
             Spacer()
         }
         .padding(.horizontal, 16)

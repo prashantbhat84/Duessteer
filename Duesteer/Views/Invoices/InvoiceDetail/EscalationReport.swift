@@ -7,7 +7,6 @@
 
 import Foundation
 
-
 struct EscalationReport {
     let invoiceNumber: String
     let clientName: String

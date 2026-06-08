@@ -3,7 +3,7 @@ import SwiftUI
 
 struct EscalationLadderView: View {
     let invoice: Invoice
-    @State private var  draft: EmailDraft?
+    @State private var draft: EmailDraft?
 
     @Binding var path: NavigationPath
 
@@ -12,8 +12,6 @@ struct EscalationLadderView: View {
     @State private var viewModel: EscalationViewModel
 
     @Environment(\.modelContext) private var context
-
-
 
     init(
         invoice: Invoice,
@@ -66,11 +64,14 @@ struct EscalationLadderView: View {
                         status: rowStatus(for: .friendlyReminder),
                         seriousness: .friendly,
                         buttonTitle:
-                            viewModel.recoveryState?.nextRecommendedStage == .friendlyReminder
-                            ? StaticContent.EscalationLadder.sendFriendlyReminder
+                            viewModel.recoveryState?.nextRecommendedStage
+                            == .friendlyReminder
+                            ? StaticContent.EscalationLadder
+                                .sendFriendlyReminder
                             : nil,
                         isButtonEnabled:
-                            viewModel.recoveryState?.nextRecommendedStage == .friendlyReminder,
+                            viewModel.recoveryState?.nextRecommendedStage
+                            == .friendlyReminder,
                         buttonAction: {
                             handleEscalationButton()
                         }
@@ -82,11 +83,13 @@ struct EscalationLadderView: View {
                         status: rowStatus(for: .firmReminder),
                         seriousness: .firm,
                         buttonTitle:
-                            viewModel.recoveryState?.nextRecommendedStage == .firmReminder
+                            viewModel.recoveryState?.nextRecommendedStage
+                            == .firmReminder
                             ? StaticContent.EscalationLadder.sendFirmReminder
                             : nil,
                         isButtonEnabled:
-                            viewModel.recoveryState?.nextRecommendedStage == .firmReminder,
+                            viewModel.recoveryState?.nextRecommendedStage
+                            == .firmReminder,
                         buttonAction: {
                             handleEscalationButton()
                         }
@@ -98,30 +101,33 @@ struct EscalationLadderView: View {
                         status: rowStatus(for: .finalNotice),
                         seriousness: .finalNotice,
                         buttonTitle:
-                            viewModel.recoveryState?.nextRecommendedStage == .finalNotice
+                            viewModel.recoveryState?.nextRecommendedStage
+                            == .finalNotice
                             ? StaticContent.EscalationLadder.finalNotice
                             : nil,
                         isButtonEnabled:
-                            viewModel.recoveryState?.nextRecommendedStage == .finalNotice,
+                            viewModel.recoveryState?.nextRecommendedStage
+                            == .finalNotice,
                         buttonAction: {
                             handleEscalationButton()
                         }
                     )
 
                     TimelineRow(
-                        title: StaticContent.EscalationLadder.formalDemandLetter,
+                        title: StaticContent.EscalationLadder
+                            .formalDemandLetter,
                         subtitle: rowSubtitle(for: .formalDemandLetter),
                         status: rowStatus(for: .formalDemandLetter),
                         seriousness: .formalDemand,
                         isLast: true,
                         buttonTitle:
                             viewModel.recoveryState?.nextRecommendedStage
-                                == .formalDemandLetter
+                            == .formalDemandLetter
                             ? StaticContent.EscalationLadder.formalDemandLetter
                             : nil,
                         isButtonEnabled:
                             viewModel.recoveryState?.nextRecommendedStage
-                                == .formalDemandLetter,
+                            == .formalDemandLetter,
                         buttonAction: {
                             handleEscalationButton()
                         }
@@ -173,25 +179,24 @@ struct EscalationLadderView: View {
         .background(Color(uiColor: .systemGroupedBackground))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $draft) { draft in
-            
-           
-                EmailPreviewView(
-                    invoice: invoice,
-                    draft: draft,
-                    path: $path,
-                    onComplete: {
-                        viewModel.performEscalation(context: context) {}
-                        path = NavigationPath([invoice])
-                    },
-                    onEscalationSuccess: {
-                        viewModel.performEscalation(context: context) {}
-                        dismiss()
-                    },
-                    onExitToDetail: {
-                        dismiss()
-                    }
-                )
-            
+
+            EmailPreviewView(
+                invoice: invoice,
+                draft: draft,
+                path: $path,
+                onComplete: {
+                    viewModel.performEscalation(context: context) {}
+                    path = NavigationPath([invoice])
+                },
+                onEscalationSuccess: {
+                    viewModel.performEscalation(context: context) {}
+                    dismiss()
+                },
+                onExitToDetail: {
+                    dismiss()
+                }
+            )
+
         }
     }
 
@@ -296,21 +301,22 @@ struct EscalationLadderView: View {
 
     private func handleEscalationButton() {
         guard let recoveryState = viewModel.recoveryState else {
-              return
-          }
-       
-        guard let generatedDraft = EmailComposerService.createDraft(
-            invoice: invoice,
-            recoveryState: recoveryState,
-            context: context,
-            overrideStage: .friendlyReminder,
-            overrideUrgency: .low
-        ) else {
+            return
+        }
+
+        guard
+            let generatedDraft = EmailComposerService.createDraft(
+                invoice: invoice,
+                recoveryState: recoveryState,
+                context: context,
+                overrideStage: .friendlyReminder,
+                overrideUrgency: .low
+            )
+        else {
             return
         }
         draft = generatedDraft
     }
-
 
     private func handleProfessionalAssistance() {
         print("Redirecting to Professional Assistance")
@@ -323,4 +329,3 @@ struct EscalationLadderView: View {
         try? context.save()
     }
 }
-

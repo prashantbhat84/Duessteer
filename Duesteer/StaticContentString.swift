@@ -13,22 +13,24 @@ enum StaticContent {
         static let InvoiceTitle = "Invoices"
         static let AddInvoiceTitle = "Add Invoice"
     }
-    
+
     // common strings
     static let title = "DueSteer"
     static let mainMessage = "Take Control of\nOverdue Payments"
-    static let secondaryMessage = "Enter your name and email for support,updates and important product announcements."
+    static let secondaryMessage =
+        "Enter your name and email for support,updates and important product announcements."
     static let continueButton = "Continue"
     static let placeHolderContent = "Your Name"
     static let checkmarkCircleIcon = "checkmark.circle"
-    
+
     /// No Invoice Screen
     enum NoInvoices {
         static let noInvoiceTitle = "No Invoices Found"
-        static let noInvoiceMessage = "Add your first invoice to stat tracking payments."
+        static let noInvoiceMessage =
+            "Add your first invoice to stat tracking payments."
         static let noInvoiceActionButton = "Add Invoice"
     }
-    
+
     /// Add Invoice Screen
     enum AddInvoice {
         static let clientDetails = "Client Details"
@@ -56,11 +58,14 @@ enum StaticContent {
         static let paymentBehaviour = "Payment behavior"
         static let helperTextforPaymentBehavior = "Helps suggest follow-ups"
         static let days = "days"
-        static func addInvoiceCreatedEventMessage(clientName: String, formattedAmount _: String) -> String {
+        static func addInvoiceCreatedEventMessage(
+            clientName: String,
+            formattedAmount _: String
+        ) -> String {
             return "Invoice created for \(clientName)"
         }
     }
-    
+
     /// Invoice List Screen
     enum InvoiceList {
         static let activeInvoices = "Active Invoices"
@@ -71,7 +76,7 @@ enum StaticContent {
         static let invoiceMarkedComplete = "Paid"
         static let invoiceArchived = "Archived"
     }
-    
+
     /// individual row component
     enum RowView {
         static let archived = "Archived"
@@ -86,13 +91,16 @@ enum StaticContent {
         static let formalDemandLetter = "Formal Demand Issued"
         static let externalAction = "External Action Suggested"
     }
-    
+
     /// filter empty state view component
     enum FilterEmptyState {
         static let all = "No invoices found."
-        static let overdue = "No paused escalation invoices. Once paused you can view them here."
-        static let paid = "No closed invoices Your paid and archived invoices will appear here."
-        static let createInvoice = "Create an invoice to start tracking payments."
+        static let overdue =
+            "No paused escalation invoices. Once paused you can view them here."
+        static let paid =
+            "No closed invoices Your paid and archived invoices will appear here."
+        static let createInvoice =
+            "Create an invoice to start tracking payments."
         static let allInvoices = ""
         static let paidInvoices = "Paid invoices will appear here."
         static let docText = "doc.text"
@@ -101,7 +109,7 @@ enum StaticContent {
         static let pausedInvoicesLabel = "Paused"
         static let completedInvoicesLabel = "Completed2"
     }
-    
+
     /// invoice detail screen
     enum InvoiceDetail {
         static let startEscalation = "Start Escalation Plan"
@@ -117,7 +125,7 @@ enum StaticContent {
         static let areYouSure = "Are you sure?"
         static let invoiceNumber = "Invoice #"
         static let pauseEscalationButtonTitle = "Pause Escalation"
-        static let pauseReasonClientRequest =  "Client requested  time to pay"
+        static let pauseReasonClientRequest = "Client requested  time to pay"
         static let pauseReasonDispute = "Invoice is under dispute"
         static let pauseReasonManual = "Manual"
         static let pauseReasonInternalHold = "Internal hold on invoice"
@@ -126,12 +134,12 @@ enum StaticContent {
         static let pauseReasonManualShortLabel = "Paused"
         static let pauseReasonInternalHoldShortLabel = "Internal hold"
     }
-    
+
     /// will be deleted later
     enum EditInvoice {
         static let client = "Client"
     }
-    
+
     enum EscalationLadder {
         static let escalation = "Escalation"
         static let invoiceNumber = "Invoice #"
@@ -142,13 +150,14 @@ enum StaticContent {
         static let finalNotice = "Final Notice"
         static let formalDemandLetter = "Formal Demand Letter"
         static let escalationCompleted = "Escalation Completed"
-        static let allStructuredRemindersSent = "All structured reminders have been sent"
+        static let allStructuredRemindersSent =
+            "All structured reminders have been sent"
         static let seekProfessionalAssistance = "Seek Professional Assistance"
         static let nextSteps = "Next Steps"
         static let sendFriendlyReminder = "Send Friendly Reminder"
         static let sendFirmReminder = "Send Firm Reminder"
     }
-    
+
     enum EscalationEvent {
         static let sent = "Sent"
         static let escalation = "Escalation"
@@ -162,7 +171,7 @@ enum StaticContent {
         static let disputeRaised = "Dispute Raised"
         static let disputeResolved = "Dispute Resolved"
     }
-    
+
     enum EscalationStage {
         static let awaitingPayment = "Awaiting Payment"
         static let externalAction = "External Action"
@@ -170,5 +179,5 @@ enum StaticContent {
         static let paid = "Paid"
         static let paused = "Invoice escalation paused"
     }
-    
+
 }

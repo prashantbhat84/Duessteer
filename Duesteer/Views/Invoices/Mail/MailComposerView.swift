@@ -15,7 +15,13 @@ struct MailView: UIViewControllerRepresentable {
     @Binding var isShowing: Bool
     private var onFinish: (EmailActionResult) -> Void
 
-    init(subject: String, body: String, to: String, isShowing: Binding<Bool>, onFinish: @escaping (EmailActionResult) -> Void) {
+    init(
+        subject: String,
+        body: String,
+        to: String,
+        isShowing: Binding<Bool>,
+        onFinish: @escaping (EmailActionResult) -> Void
+    ) {
         self.subject = subject
         self.body = body
         self.to = to
@@ -32,7 +38,10 @@ struct MailView: UIViewControllerRepresentable {
         return vc
     }
 
-    func updateUIViewController(_: MFMailComposeViewController, context _: Context) {}
+    func updateUIViewController(
+        _: MFMailComposeViewController,
+        context _: Context
+    ) {}
 
     func makeCoordinator() -> Coordinator {
         Coordinator(isShowing: $isShowing, onFinish: onFinish)
@@ -42,12 +51,19 @@ struct MailView: UIViewControllerRepresentable {
         @Binding var isShowing: Bool
         var onFinish: (EmailActionResult) -> Void
 
-        init(isShowing: Binding<Bool>, onFinish: @escaping (EmailActionResult) -> Void) {
+        init(
+            isShowing: Binding<Bool>,
+            onFinish: @escaping (EmailActionResult) -> Void
+        ) {
             _isShowing = isShowing
             self.onFinish = onFinish
         }
 
-        func mailComposeController(_: MFMailComposeViewController, didFinishWith result: MFMailComposeResult, error: Error?) {
+        func mailComposeController(
+            _: MFMailComposeViewController,
+            didFinishWith result: MFMailComposeResult,
+            error: Error?
+        ) {
             isShowing = false
             var actionResult: EmailActionResult
             switch result {
@@ -59,7 +75,9 @@ struct MailView: UIViewControllerRepresentable {
                 actionResult = .sent
             case .failed:
                 actionResult = .failed
-                print("Error: Mail could not be sent. \(error?.localizedDescription ?? "")")
+                print(
+                    "Error: Mail could not be sent. \(error?.localizedDescription ?? "")"
+                )
             @unknown default:
                 actionResult = .idle
             }

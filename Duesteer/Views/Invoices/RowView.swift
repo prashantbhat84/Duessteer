@@ -16,14 +16,10 @@ struct InvoiceRowView: View {
                     .font(.headline)
 
                 if invoice.deletedAt != nil {
-//                    Text("\(StaticContent.InvoiceList.invoiceArchived)")
-//                        .font(.caption)
-//                        .padding(.horizontal, 8)
-//                        .padding(.vertical, 4)
-//                        .background(Color.orange.opacity(0.15))
-//                        .foregroundColor(.orange)
-//                        .cornerRadius(6)
-                    StatusBadge(title: StaticContent.InvoiceList.invoiceArchived, color: .orange)
+                    StatusBadge(
+                        title: StaticContent.InvoiceList.invoiceArchived,
+                        color: .orange
+                    )
                 }
 
                 Spacer()
@@ -32,32 +28,43 @@ struct InvoiceRowView: View {
                     .font(.headline)
             }
 
-            if state.daysOverdue > 0 && invoice.paidAt == nil && invoice.deletedAt == nil {
-                Text("\(state.daysOverdue) day\(state.daysOverdue == 1 ? "" : "s") overdue")
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
-                    .foregroundColor(invoice.deletedAt == nil ? .red : .secondary)
+            if state.daysOverdue > 0 && invoice.paidAt == nil
+                && invoice.deletedAt == nil
+            {
+                Text(
+                    "\(state.daysOverdue) day\(state.daysOverdue == 1 ? "" : "s") overdue"
+                )
+                .font(.subheadline)
+                .fontWeight(.semibold)
+                .foregroundColor(invoice.deletedAt == nil ? .red : .secondary)
             }
-            if invoice.deletedAt == nil && !invoice.isPaused && invoice.paidAt == nil {
+            if invoice.deletedAt == nil && !invoice.isPaused
+                && invoice.paidAt == nil
+            {
                 Text(currentStageText)
                     .font(.footnote)
                     .foregroundColor(.secondary)
             }
 
-            if invoice.paidAt != nil  {
-//                Text("\(StaticContent.RowView.next) \(StaticContent.InvoiceList.invoiceMarkedComplete)")
-//                    .font(.footnote)
-//                    .foregroundColor(.blue)
-//                Text("\( StaticContent.InvoiceList.invoiceMarkedComplete)")
-//                    .font(.caption)
-//                    .padding(.horizontal, 8)
-//                    .padding(.vertical,4)
-//                    .background(Color.green.opacity(0.15))
-//                    .foregroundColor(.green)
-//                    .cornerRadius(6)
-                StatusBadge(title: StaticContent.InvoiceList.invoiceMarkedComplete, color: .green)
+            if invoice.paidAt != nil {
+                //                Text("\(StaticContent.RowView.next) \(StaticContent.InvoiceList.invoiceMarkedComplete)")
+                //                    .font(.footnote)
+                //                    .foregroundColor(.blue)
+                //                Text("\( StaticContent.InvoiceList.invoiceMarkedComplete)")
+                //                    .font(.caption)
+                //                    .padding(.horizontal, 8)
+                //                    .padding(.vertical,4)
+                //                    .background(Color.green.opacity(0.15))
+                //                    .foregroundColor(.green)
+                //                    .cornerRadius(6)
+                StatusBadge(
+                    title: StaticContent.InvoiceList.invoiceMarkedComplete,
+                    color: .green
+                )
             }
-            if invoice.isPaused && invoice.paidAt == nil && invoice.deletedAt == nil {
+            if invoice.isPaused && invoice.paidAt == nil
+                && invoice.deletedAt == nil
+            {
                 let pauseReasonText: String = {
                     // Try to render a friendly description for the pause reason.
                     // If `pauseReasonRaw` is an enum with a `rawValue`, prefer that; otherwise fall back to `String(describing:)`.
@@ -67,8 +74,10 @@ struct InvoiceRowView: View {
                         return "Unknown reason"
                     }
                 }()
-                Text("\(Text("\(Image(systemName: "pause.circle.fill")) Paused").foregroundColor(.orange)) after \(state.currentStage.displayName) (\(Text(pauseReasonText.capitalized).foregroundColor(.gray)))")
-                    .font(.footnote)
+                Text(
+                    "\(Text("\(Image(systemName: "pause.circle.fill")) Paused").foregroundColor(.orange)) after \(state.currentStage.displayName) (\(Text(pauseReasonText.capitalized).foregroundColor(.gray)))"
+                )
+                .font(.footnote)
 
             }
         }
@@ -79,7 +88,8 @@ struct InvoiceRowView: View {
         if invoice.paidAt != nil {
             return StaticContent.InvoiceList.invoiceMarkedComplete
         }
-        return "\(StaticContent.RowView.stage) \(stageTitle(invoice.escalationStage))"
+        return
+            "\(StaticContent.RowView.stage) \(stageTitle(invoice.escalationStage))"
     }
 
     private func stageTitle(_ stage: EscalationStage) -> String {
