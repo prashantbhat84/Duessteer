@@ -4,6 +4,59 @@ struct StatusHeaderView: View {
     let invoice: Invoice
     let state: RecoveryState
 
+    private var dueStatus: (text: String, color: Color) {
+        let daysUntilDue =
+            Calendar.current.dateComponents(
+                [.day],
+                from: Date(),
+                to: invoice.dueDate
+            ).day ?? 0
+
+        if state.daysOverdue > 0 {
+            return ("\(state.daysOverdue) days overdue", .red)
+        }
+
+        switch daysUntilDue {
+        case 0:
+            return ("Payment due today", .orange)
+        case 1:
+            return (" Payment due tomorrow", .blue)
+        case 2...7:
+            return ("Payment due in \(daysUntilDue) days", .blue)
+        default:
+            return (
+                "Payment due on \(invoice.dueDate.formatted(date: .abbreviated, time: .omitted))",
+                .blue
+            )
+        }
+    }
+    private var dueHeadline: String {
+        let today = Calendar.current.startOfDay(for: Date())
+        let dueDate = Calendar.current.startOfDay(for: invoice.dueDate)
+
+        let daysUntilDue =
+            Calendar.current.dateComponents(
+                [.day],
+                from: today,
+                to: dueDate
+            ).day ?? 0
+
+        if state.daysOverdue > 0 {
+            return "\(state.daysOverdue) days overdue"
+        }
+
+        switch daysUntilDue {
+        case 0:
+            return "Payment due today"
+        case 1:
+            return "Payment due tomorrow"
+        case 2...7:
+            return "Payment due in \(daysUntilDue) days"
+        default:
+            return "Invoice is not yet due"
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(invoice.clientName)
@@ -37,11 +90,19 @@ struct StatusHeaderView: View {
             } else if state.daysOverdue <= 0 && invoice.paidAt == nil
                 && invoice.deletedAt == nil
             {
-                Text("Invoice is not yet due.")
+
+                Text(dueHeadline)
                     .font(.title3)
                     .bold()
                     .foregroundStyle(urgencyColor)
 
+                StatusBadge(
+                    title: invoice.dueDate.formatted(
+                        date: .abbreviated,
+                        time: .omitted
+                    ),
+                    color: dueStatus.color
+                )
             } else if invoice.paidAt == nil && state.daysOverdue > 0
                 && invoice.deletedAt == nil
             {
