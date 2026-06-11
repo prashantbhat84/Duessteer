@@ -266,7 +266,33 @@ struct AddInvoiceView: View {
         )
         modelContext.insert(invoice)
         invoice.addCreatedEvent()
-        NotificationManager.shared.requestPermissionIfNeeded()
+        Task {
+            enum AppInfo {
+                static let appName =
+                Bundle.main.object(
+                    forInfoDictionaryKey: "CFBundleDisplayName"
+                ) as? String ?? "PayChaser2"
+            }
+            let fireDate = Calendar.current.date(
+                byAdding: .day,
+                value: 1,
+                to: invoice.dueDate
+            ) ?? invoice.dueDate
+            let allowed =
+                await NotificationManager.shared.ensurePermission()
+
+            if allowed, invoice.dueDate > Date() {
+                NotificationManager.shared.schedule(
+                    identifier: "\(invoice.id)_add",
+                    title: "Invoice overdue",
+                    body: """
+                        Invoice \(invoice.invoiceNumber) for \(invoice.formattedAmount) is overdue.
+                        Open \(AppInfo.appName) to start recovery.
+                        """,
+                    fireDate: fireDate
+                )
+            }
+        }
         dismiss()
     }
 }
