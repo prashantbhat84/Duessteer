@@ -15,8 +15,11 @@ struct SetupView: View {
 
     @State private var senderName: String = ""
     @State private var email: String = ""
-    @State private var userViewModel = UserViewModel()
-    @State private var appConfigViewModel = AppConfigViewModel()
+//    @State private var userViewModel = UserViewModel()
+    @Environment(UserViewModel.self)
+    private var userViewModel
+    @Environment(AppConfigViewModel.self)
+    private var appConfigViewModel
 
     var isValid: Bool {
         !senderName.trimmingCharacters(in: .whitespaces).isEmpty
@@ -92,7 +95,9 @@ struct SetupView: View {
                     .foregroundStyle(.secondary)
                 HStack(spacing: 4) {
                     if let termsURL = URL(string: appConfigViewModel.termsURL),
-                       let privacyURL = URL(string: appConfigViewModel.privacyPolicyURL)
+                        let privacyURL = URL(
+                            string: appConfigViewModel.privacyPolicyURL
+                        )
                     {
                         Link("Terms of Service", destination: termsURL)
                         Text("and")
@@ -116,10 +121,17 @@ struct SetupView: View {
                     print(configs.privacyPolicyURL)
                     print(configs.termsURL)
                     print(configs.supportEmail)
-                    if configs.privacyPolicyURL.isEmpty || configs.termsURL.isEmpty || configs.supportEmail.isEmpty {
+                    if configs.privacyPolicyURL.isEmpty
+                        || configs.termsURL.isEmpty
+                        || configs.supportEmail.isEmpty
+                    {
                         return
                     }
-                    appConfigViewModel.load(configs.privacyPolicyURL, configs.termsURL, configs.supportEmail)
+                    appConfigViewModel.load(
+                        configs.privacyPolicyURL,
+                        configs.termsURL,
+                        configs.supportEmail
+                    )
                     // Use configs if needed
                 } catch {
                     print("Failed to fetch configs:", error)
@@ -154,4 +166,3 @@ struct SetupView: View {
         }
     }
 }
-

@@ -8,8 +8,10 @@ import SwiftUI
 
 struct SettingsView: View {
     var body: some View {
-        NavigationLink(destination: SettingsView()) {
-            Text("Settings view")
-        }
+        SettingsSheetView(
+            email: "prashantbhat84@gmail.com",
+            isPremium: false
+           
+        )
     }
 }

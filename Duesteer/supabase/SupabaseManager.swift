@@ -8,7 +8,6 @@
 import Foundation
 import Supabase
 
-
 struct UserDTO: Codable {
     let email: String
     let name: String
@@ -52,40 +51,55 @@ final class SupabaseManager {
 
     private init() {
         client = SupabaseClient(
-              supabaseURL: URL(string: "https://qumeqexsmtitkfuplhtn.supabase.co")!,
-             supabaseKey: "sb_publishable_5HpQYAZlfaX7WACiqv18ag_9GXc5xo0"
-            )
+            supabaseURL: URL(
+                string: "https://qumeqexsmtitkfuplhtn.supabase.co"
+            )!,
+            supabaseKey: "sb_publishable_5HpQYAZlfaX7WACiqv18ag_9GXc5xo0"
+        )
     }
     func createOrUpdateUser(
-            email: String,
-            name: String
-        ) async throws -> UserResponse {
+        email: String,
+        name: String
+    ) async throws -> UserResponse {
 
-            let user = UserDTO(
-                email: email,
-                name: name
+        let user = UserDTO(
+            email: email,
+            name: name
+        )
+
+        let response =
+            try await client
+            .from("users")
+            .upsert(
+                user,
+                onConflict: "email"
             )
+            .select()
+            .single()
+            .execute()
 
-            let response = try await client
-                .from("users")
-                .upsert(
-                    user,
-                    onConflict: "email"
-                )
-                .select()
-                .single()
-                .execute()
-            
-            return try JSONDecoder()
-                .decode(
-                    UserResponse.self,
-                    from: response.data
-                )
-        }
-    func getConfig() async throws -> AppConfig {
-        print("get config called")
-
+        return try JSONDecoder()
+            .decode(
+                UserResponse.self,
+                from: response.data
+            )
+    }
+    func refreshSubscriptionStatus(email: String) async throws -> Bool {
+        // Fetch the user row matching the email and return premium status
         let response = try await client
+            .from("users")
+            .select()
+            .eq("email", value: email)
+            .single()
+            .execute()
+
+        let user = try JSONDecoder().decode(UserResponse.self, from: response.data)
+        return user.isPremium
+    }
+    func getConfig() async throws -> AppConfig {
+
+        let response =
+            try await client
             .from("app_config")
             .select()
             .execute()
@@ -93,7 +107,9 @@ final class SupabaseManager {
         let data = response.data
         let rows = try JSONDecoder().decode([AppConfigRow].self, from: data)
 
-        let configMap = Dictionary(uniqueKeysWithValues: rows.map { ($0.key, $0.value) })
+        let configMap = Dictionary(
+            uniqueKeysWithValues: rows.map { ($0.key, $0.value) }
+        )
 
         return AppConfig(
             privacyPolicyURL: configMap["privacy_policy_url"] ?? "",
@@ -101,28 +117,5 @@ final class SupabaseManager {
             supportEmail: configMap["support_email"] ?? ""
         )
     }
-    
+
 }
-
-
-func testConnection() async {
-    print("test connection called")
-
-    do {
-        try await SupabaseManager.shared.client
-            .from("users")
-            .insert([
-                [
-                    "email": "test2@example.com",
-                    "name": "Test User2"
-                ]
-            ])
-            .execute()
-
-        print("Insert successful")
-
-    } catch {
-        print("Supabase error:", error)
-    }
-}
-

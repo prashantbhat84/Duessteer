@@ -13,12 +13,8 @@ import UserNotifications
 struct DueSteerApp: App {
     @StateObject private var appState = AppState()
     @State private var userViewModel = UserViewModel()
+    @State private var appConfigViewModel = AppConfigViewModel()
     init() {
-        // temp code to be removed
-//        UserDefaults.standard.set(
-//              "Prashant",
-//              forKey: "senderName"
-//          )
         UNUserNotificationCenter.current().delegate =
             NotificationDelegate.shared
     }
@@ -27,6 +23,7 @@ struct DueSteerApp: App {
             RootView()
                 .environmentObject(appState)
                 .environment(userViewModel)
+                .environment(appConfigViewModel)
         }
         .modelContainer(
             for: [

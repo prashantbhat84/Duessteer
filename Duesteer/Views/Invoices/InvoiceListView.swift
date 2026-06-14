@@ -6,6 +6,7 @@ struct InvoiceListView: View {
     @State private var selectedFilter: InvoiceFilter = .all
     @State private var showSettings = false
     @State private var navigationPath = NavigationPath()
+    @State private var userViewModel = UserViewModel()
 
     @Environment(\.modelContext) private var context
 
@@ -92,6 +93,18 @@ struct InvoiceListView: View {
             }
             .sheet(isPresented: $showSettings) {
                 SettingsView()
+//                    .presentationDetents([.large])
+                    .presentationDragIndicator(.visible)
+                    .task {
+                        do {
+                            try await Task { @MainActor in
+                                try await userViewModel.refreshSubscriptionStatus()
+                            }.value
+                        } catch {
+                            // Optionally log the error
+                             print("Failed to refresh subscription status: \(error)")
+                        }
+                    }
             }
         }
     }
@@ -189,3 +202,4 @@ struct InvoiceListView: View {
         try? context.save()
     }
 }
+

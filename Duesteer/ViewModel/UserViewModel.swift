@@ -5,21 +5,22 @@
 //  Created by Prashant Bhat on 13/06/26.
 //
 
-import Observation
 import Foundation
+import Observation
 
 @Observable
 final class UserViewModel {
-//    static let shared = UserViewModel()
+    //    static let shared = UserViewModel()
     var senderName: String
     var email: String
     var isPremium: Bool
 
-      init() {
-        self.senderName = UserDefaults.standard.string(forKey: "senderName") ?? ""
+    init() {
+        self.senderName =
+            UserDefaults.standard.string(forKey: "senderName") ?? ""
         self.email = UserDefaults.standard.string(forKey: "email") ?? ""
         self.isPremium = UserDefaults.standard.bool(forKey: "isPremium")
-        
+
     }
 
     func updateName(_ name: String) {
@@ -35,5 +36,10 @@ final class UserViewModel {
     func updatePremium(_ premium: Bool) {
         isPremium = premium
         UserDefaults.standard.set(premium, forKey: "isPremium")
+    }
+    func refreshSubscriptionStatus()async throws {
+        
+         let status = try await SupabaseManager.shared.refreshSubscriptionStatus(email: self.email)
+         self.updatePremium(status)
     }
 }

@@ -11,6 +11,7 @@ struct RootView: View {
     @EnvironmentObject var appState: AppState
 //    @Environment(\.modelContext) private var context
     @Environment(UserViewModel.self)
+    
     private var userViewModel
 
     private func evaluateInitialRoute() {
