@@ -5,14 +5,12 @@
 //  Created by Prashant Bhat on 10/05/26.
 //
 
-
+import Combine
 import Foundation
 import UserNotifications
-import Combine
 
 @MainActor
 final class NotificationManager: NSObject, ObservableObject {
-    
 
     static let shared = NotificationManager()
 
@@ -31,13 +29,12 @@ final class NotificationManager: NSObject, ObservableObject {
                 )
             }
     }
-    
+
     func requestPermissionIfNeeded() {
 
         UNUserNotificationCenter.current()
             .getNotificationSettings { settings in
 
-                
                 switch settings.authorizationStatus {
 
                 case .notDetermined:
@@ -67,7 +64,7 @@ final class NotificationManager: NSObject, ObservableObject {
             return false
         }
     }
-    
+
     func requestPermission() async -> Bool {
 
         do {
@@ -80,47 +77,48 @@ final class NotificationManager: NSObject, ObservableObject {
         }
     }
     func schedule(
-            identifier: String,
-            title: String,
-            body: String,
-            fireDate: Date
-        ) {
+        identifier: String,
+        title: String,
+        body: String,
+        fireDate: Date
+    ) {
 
-            let content = UNMutableNotificationContent()
+        let content = UNMutableNotificationContent()
 
-            content.title = title
-            content.body = body
-            content.sound = .default
+        content.title = title
+        content.body = body
+        content.sound = .default
 
-            let components = Calendar.current.dateComponents(
-                [.year, .month, .day, .hour, .minute],
-                from: fireDate
+        var components = Calendar.current.dateComponents(
+            [.year, .month, .day, .hour, .minute],
+            from: fireDate
+        )
+        components.hour = 9
+        components.minute = 0
+        components.second = 0
+
+        let trigger = UNCalendarNotificationTrigger(
+            dateMatching: components,
+            repeats: false
+        )
+
+        let request = UNNotificationRequest(
+            identifier: identifier,
+            content: content,
+            trigger: trigger
+        )
+
+        UNUserNotificationCenter.current()
+            .add(request)
+    }
+
+    func cancel(identifier: String) {
+
+        UNUserNotificationCenter.current()
+            .removePendingNotificationRequests(
+                withIdentifiers: [identifier]
             )
-
-            let trigger = UNCalendarNotificationTrigger(
-                dateMatching: components,
-                repeats: false
-            )
-
-            let request = UNNotificationRequest(
-                identifier: identifier,
-                content: content,
-                trigger: trigger
-            )
-
-            UNUserNotificationCenter.current()
-                .add(request)
-//            self.printPendingNotifications()
-        }
-
-        func cancel(identifier: String) {
-
-            UNUserNotificationCenter.current()
-                .removePendingNotificationRequests(
-                    withIdentifiers: [identifier]
-                )
-//            self.printPendingNotifications()
-        }
+    }
     func printPendingNotifications() {
 
         UNUserNotificationCenter.current()
@@ -142,7 +140,8 @@ final class NotificationManager: NSObject, ObservableObject {
         UNUserNotificationCenter.current()
             .getPendingNotificationRequests { requests in
 
-                let identifiers = requests
+                let identifiers =
+                    requests
                     .map(\.identifier)
                     .filter {
                         $0.hasPrefix(invoiceId.uuidString)
@@ -159,35 +158,4 @@ final class NotificationManager: NSObject, ObservableObject {
             }
     }
 
-    func scheduleTestNotification() {
-
-        let content = UNMutableNotificationContent()
-
-        content.title = "PayChaser Test"
-        content.body = "This is a local notification test."
-        content.sound = .default
-
-        // Fires after 60 seconds
-        let trigger = UNTimeIntervalNotificationTrigger(
-            timeInterval: 60,
-            repeats: false
-        )
-
-        let request = UNNotificationRequest(
-            identifier: UUID().uuidString,
-            content: content,
-            trigger: trigger
-        )
-
-        UNUserNotificationCenter.current()
-            .add(request) { error in
-
-                if let error {
-                    print("Notification Error:", error)
-                } else {
-                    print("Notification Scheduled")
-                }
-            }
-    }
 }
-

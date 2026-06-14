@@ -20,7 +20,7 @@ struct StatusHeaderView: View {
         case 0:
             return ("Payment due today", .orange)
         case 1:
-            return (" Payment due tomorrow", .blue)
+            return ("Payment due tomorrow", .blue)
         case 2...7:
             return ("Payment due in \(daysUntilDue) days", .blue)
         default:
@@ -95,14 +95,16 @@ struct StatusHeaderView: View {
                     .font(.title3)
                     .bold()
                     .foregroundStyle(urgencyColor)
+                if !Calendar.current.isDateInToday(invoice.dueDate) {
+                    StatusBadge(
+                        title: invoice.dueDate.formatted(
+                            date: .abbreviated,
+                            time: .omitted
+                        ),
+                        color: dueStatus.color
+                    )
+                }
 
-                StatusBadge(
-                    title: invoice.dueDate.formatted(
-                        date: .abbreviated,
-                        time: .omitted
-                    ),
-                    color: dueStatus.color
-                )
             } else if invoice.paidAt == nil && state.daysOverdue > 0
                 && invoice.deletedAt == nil
             {
@@ -115,13 +117,6 @@ struct StatusHeaderView: View {
             } else if invoice.deletedAt != nil {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
-                        //                        Text("\(StaticContent.InvoiceList.invoiceArchived)")
-                        //                            .font(.caption)
-                        //                            .padding(.horizontal, 8)
-                        //                            .padding(.vertical, 4)
-                        //                            .background(Color.orange.opacity(0.15))
-                        //                            .foregroundColor(.orange)
-                        //                            .cornerRadius(6)
                         StatusBadge(
                             title: StaticContent.InvoiceList.invoiceArchived,
                             color: .orange
@@ -141,17 +136,6 @@ struct StatusHeaderView: View {
                 }
 
             } else {
-
-                //                            Text("Stage: \(StaticContent.InvoiceList.invoiceMarkedComplete)")
-                //                                .font(.subheadline)
-                //                                .foregroundStyle(.secondary)
-                //                Text("\( StaticContent.InvoiceList.invoiceMarkedComplete)")
-                //                    .font(.caption)
-                //                    .padding(.horizontal, 8)
-                //                    .padding(.vertical,4)
-                //                    .background(Color.green.opacity(0.15))
-                //                    .foregroundColor(.green)
-                //                    .cornerRadius(6)
                 StatusBadge(
                     title: StaticContent.InvoiceList.invoiceMarkedComplete,
                     color: .green

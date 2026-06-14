@@ -409,33 +409,7 @@ final class Invoice {
         )
         event.invoice = self
         escalationEvents.append(event)
-        let firstEscalationDate: Date
-            firstEscalationDate = Calendar.current.date(
-                byAdding: .day,
-                value: gracePeriod + 1,
-                to: dueDate
-            ) ?? dueDate
-    
-        let invoiceID = self.id
-        let invNumber = self.invoiceNumber
-        _ = self.formattedAmount
-        Task { @MainActor in
-            // Snapshot values on the main actor to avoid capturing non-Sendable `self` in @Sendable closures
-         
-
-            NotificationManager.shared.hasPermission { [invoiceID, invNumber] granted in
-                guard granted else {
-                    return
-                }
-
-                NotificationManager.shared.schedule(
-                    identifier: "\(invoiceID.uuidString)_escalation",
-                    title: "Invoice Requires Attention",
-                    body: "Invoice #\(invNumber) is ready for its first recovery step.",
-                    fireDate: firstEscalationDate
-                )
-            }
-        }
+      
     }
 
     func addEditedEvent() {

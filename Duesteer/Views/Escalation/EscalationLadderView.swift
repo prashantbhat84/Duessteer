@@ -308,7 +308,6 @@ struct EscalationLadderView: View {
             let generatedDraft = EmailComposerService.createDraft(
                 invoice: invoice,
                 recoveryState: recoveryState,
-                context: context,
                 overrideStage: .friendlyReminder,
                 overrideUrgency: .low
             )

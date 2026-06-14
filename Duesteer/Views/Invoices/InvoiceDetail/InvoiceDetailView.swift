@@ -2,6 +2,7 @@ import Combine
 import MessageUI
 import SwiftData
 import SwiftUI
+import UserNotifications
 
 struct InvoiceDetailView: View {
     @Bindable var invoice: Invoice
@@ -22,6 +23,9 @@ struct InvoiceDetailView: View {
     @State private var showEscalationSuccessToast = false
     @State private var draftExists = false
     @State private var showResolveModal = false
+    // for debugging not to be committed
+    @State private var pendingNotificationLines: [String] = []
+    @State private var showNotificationOverlay = false
 
     init(invoice: Invoice, path: Binding<NavigationPath>) {
         self.invoice = invoice
@@ -81,6 +85,51 @@ struct InvoiceDetailView: View {
         let awaiting = recoveryState?.currentStage == .awaitingPayment
         return isActiveInvoice && !invoice.isPaused && !awaiting
     }
+    // for debugging not to be committed
+    private func loadPendingNotifications() {
+
+        UNUserNotificationCenter.current()
+            .getPendingNotificationRequests { requests in
+
+                let invoiceRequests = requests.filter {
+                    $0.identifier.hasPrefix(invoice.id.uuidString)
+                }
+
+                let lines = invoiceRequests.map { request in
+
+                    var triggerText = "Unknown"
+
+                    if let trigger = request.trigger as? UNCalendarNotificationTrigger {
+                        if let nextTriggerDate = trigger.nextTriggerDate() {
+                            triggerText = nextTriggerDate.formatted(
+                                date: .abbreviated,
+                                time: .shortened
+                            )
+                        }
+                    }
+
+                    return """
+                    \(request.identifier)
+                    \(request.content.title)
+                    \(triggerText)
+                    """
+                }
+
+                DispatchQueue.main.async {
+
+                    pendingNotificationLines = lines
+
+                    showNotificationOverlay = true
+
+                    DispatchQueue.main.asyncAfter(
+                        deadline: .now() + 5
+                        
+                    ) {
+                        showNotificationOverlay = false
+                    }
+                }
+            }
+    }
 
     // MARK: - Body
 
@@ -123,6 +172,45 @@ struct InvoiceDetailView: View {
         .onChange(of: showPauseConfirm) { oldValue, newValue in
             if newValue == false { viewModel?.refreshState() }
         }
+        .toolbar {
+            Button("🔔") {
+                loadPendingNotifications()
+            }
+        }
+        .overlay(alignment: .top) {
+
+            if showNotificationOverlay {
+
+                VStack(alignment: .leading, spacing: 8) {
+
+                    Text("🔔 Pending Notifications")
+                        .font(.headline)
+
+                    if pendingNotificationLines.isEmpty {
+
+                        Text("No pending notifications")
+                            .font(.caption)
+
+                    } else {
+
+                        ForEach(
+                            pendingNotificationLines,
+                            id: \.self
+                        ) { line in
+
+                            Text(line)
+                                .font(.caption)
+                        }
+                    }
+                }
+                .padding()
+                .frame(maxWidth: 300)
+                .background(.ultraThinMaterial)
+                .cornerRadius(12)
+                .shadow(radius: 5)
+                .padding(.top, 20)
+            }
+        }
     }
 
     // MARK: - Extracted Layers
@@ -150,7 +238,7 @@ struct InvoiceDetailView: View {
                                 EmailComposerService.createDraft(
                                     invoice: invoice,
                                     recoveryState: recoveryState,
-                                    context: context
+                                    
                                 )
                         else {
                             return
@@ -454,6 +542,7 @@ struct InvoiceDetailView: View {
     // MARK: - Logic Helpers
 
     private func onAppearLogic() {
+       
         if viewModel == nil {
             viewModel = EscalationViewModel(invoice: invoice)
         }
@@ -515,3 +604,4 @@ struct InvoiceDetailView: View {
         dismiss()
     }
 }
+

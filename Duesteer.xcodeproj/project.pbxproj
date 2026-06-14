@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		E7874B6C2FD9AA7500DC57FE /* PostgREST in Frameworks */ = {isa = PBXBuildFile; productRef = E7874B6B2FD9AA7500DC57FE /* PostgREST */; };
+		E7874C0C2FDAA24500DC57FE /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = E7874C0B2FDAA24500DC57FE /* Supabase */; };
 		E7A7CCEC2FD5A42C00F9462E /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = E7A7CCEB2FD5A42C00F9462E /* LaunchScreen.storyboard */; };
 /* End PBXBuildFile section */
 
@@ -15,9 +17,22 @@
 		E7E33F6C2F3842E500CF692B /* Duesteer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Duesteer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		E70994BB2FDD20D200C07920 /* Exceptions for "Duesteer" folder in "Duesteer" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = E7E33F6B2F3842E500CF692B /* Duesteer */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		E7E33F6E2F3842E500CF692B /* Duesteer */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				E70994BB2FDD20D200C07920 /* Exceptions for "Duesteer" folder in "Duesteer" target */,
+			);
 			path = Duesteer;
 			sourceTree = "<group>";
 		};
@@ -28,17 +43,27 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E7874C0C2FDAA24500DC57FE /* Supabase in Frameworks */,
+				E7874B6C2FD9AA7500DC57FE /* PostgREST in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		E7874C0A2FDAA24500DC57FE /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		E7E33F632F3842E500CF692B = {
 			isa = PBXGroup;
 			children = (
 				E7A7CCEB2FD5A42C00F9462E /* LaunchScreen.storyboard */,
 				E7E33F6E2F3842E500CF692B /* Duesteer */,
+				E7874C0A2FDAA24500DC57FE /* Frameworks */,
 				E7E33F6D2F3842E500CF692B /* Products */,
 			);
 			sourceTree = "<group>";
@@ -71,6 +96,8 @@
 			);
 			name = Duesteer;
 			packageProductDependencies = (
+				E7874B6B2FD9AA7500DC57FE /* PostgREST */,
+				E7874C0B2FDAA24500DC57FE /* Supabase */,
 			);
 			productName = PayChaser;
 			productReference = E7E33F6C2F3842E500CF692B /* Duesteer.app */;
@@ -100,6 +127,9 @@
 			);
 			mainGroup = E7E33F632F3842E500CF692B;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				E7874B6A2FD9AA7500DC57FE /* XCRemoteSwiftPackageReference "supabase-swift" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = E7E33F6D2F3842E500CF692B /* Products */;
 			projectDirPath = "";
@@ -260,22 +290,25 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = 5TQ9ZD6Q64;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Duesteer/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = DuesSteer;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait";
 				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.7;
 				PRODUCT_BUNDLE_IDENTIFIER = com.prashantbhat84.Duesteer;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -299,22 +332,25 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = 5TQ9ZD6Q64;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Duesteer/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = DuesSteer;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait";
 				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.7;
 				PRODUCT_BUNDLE_IDENTIFIER = com.prashantbhat84.Duesteer;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -353,6 +389,30 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		E7874B6A2FD9AA7500DC57FE /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase-community/supabase-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.5.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		E7874B6B2FD9AA7500DC57FE /* PostgREST */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E7874B6A2FD9AA7500DC57FE /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = PostgREST;
+		};
+		E7874C0B2FDAA24500DC57FE /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E7874B6A2FD9AA7500DC57FE /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = E7E33F642F3842E500CF692B /* Project object */;
 }

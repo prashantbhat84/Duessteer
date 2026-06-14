@@ -273,15 +273,14 @@ struct AddInvoiceView: View {
                     forInfoDictionaryKey: "CFBundleDisplayName"
                 ) as? String ?? "PayChaser2"
             }
-            let fireDate = Calendar.current.date(
+            let nextDay = Calendar.current.date(
                 byAdding: .day,
                 value: 1,
                 to: invoice.dueDate
-            ) ?? invoice.dueDate
-            let allowed =
-                await NotificationManager.shared.ensurePermission()
+            )!
 
-            if allowed, invoice.dueDate > Date() {
+            let allowed = await NotificationManager.shared.ensurePermission()
+            if allowed, nextDay > Date() {
                 NotificationManager.shared.schedule(
                     identifier: "\(invoice.id)_add",
                     title: "Invoice overdue",
@@ -289,7 +288,7 @@ struct AddInvoiceView: View {
                         Invoice \(invoice.invoiceNumber) for \(invoice.formattedAmount) is overdue.
                         Open \(AppInfo.appName) to start recovery.
                         """,
-                    fireDate: fireDate
+                    fireDate: nextDay
                 )
             }
         }

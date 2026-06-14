@@ -8,6 +8,7 @@
 import Foundation
 import SwiftData
 
+
 enum EscalationEventType: String, Codable {
     case escalation
     case paid

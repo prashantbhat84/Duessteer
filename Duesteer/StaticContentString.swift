@@ -18,7 +18,11 @@ enum StaticContent {
     static let title = "DueSteer"
     static let mainMessage = "Take Control of\nOverdue Payments"
     static let secondaryMessage =
-        "Enter your name and email for support,updates and important product announcements."
+        "Set up your account to start tracking overdue invoices and sending professional payment reminders."
+    static let emailPurposeMessage = """
+            Name: Your name appears in reminders sent to clients.
+            Email: Used for support, account updates,and occasional product updates.
+        """
     static let continueButton = "Continue"
     static let placeHolderContent = "Your Name"
     static let checkmarkCircleIcon = "checkmark.circle"

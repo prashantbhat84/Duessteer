@@ -15,19 +15,27 @@ final class UserSettings {
     var id: String
 
     var senderName: String
+    var email: String
+    var isPremium: Bool
+
     var createdAt: Date
     var updatedAt: Date
 
     init(
         id: String = "primary",
-        senderName: String = ""
+        senderName: String = "",
+        email: String = "",
+        isPremium: Bool = false
     ) {
         self.id = id
         self.senderName = senderName
+        self.email = email
+        self.isPremium = isPremium
         self.createdAt = Date()
         self.updatedAt = Date()
     }
 }
+
 
 
 @MainActor

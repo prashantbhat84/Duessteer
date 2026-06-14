@@ -10,10 +10,13 @@ import SwiftUI
 
 struct SetupView: View {
     @EnvironmentObject var appState: AppState
-    @Environment(\.modelContext) private var context
+    //    @Environment(\.modelContext) private var context
+    @State private var isLoading: Bool = false
 
     @State private var senderName: String = ""
     @State private var email: String = ""
+    @State private var userViewModel = UserViewModel()
+    @State private var appConfigViewModel = AppConfigViewModel()
 
     var isValid: Bool {
         !senderName.trimmingCharacters(in: .whitespaces).isEmpty
@@ -40,14 +43,20 @@ struct SetupView: View {
 
             // MARK: - Headline
 
-            VStack(spacing: 2) {
+            VStack(spacing: 8) {
                 Text(StaticContent.mainMessage)
                     .font(.system(size: 30, weight: .bold))
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .center, spacing: 4) {
+                    Text(StaticContent.secondaryMessage)
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
 
-                Text(StaticContent.secondaryMessage)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+                }
+
             }
 
             // MARK: - Input
@@ -60,39 +69,89 @@ struct SetupView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
 
-                Button(StaticContent.continueButton) {
-                    saveAndProceed()
+                Button {
+                    Task {
+                        await saveAndProceed()
+                    }
+                } label: {
+
+                    if isLoading {
+                        HStack {
+                            ProgressView()
+                            Text("Please wait...")
+                        }
+                    } else {
+                        Text(StaticContent.continueButton)
+                    }
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(!isValid)
+                .disabled(!isValid || isLoading)
             }
+            VStack(spacing: 2) {
+                Text("By continuing, you agree to our")
+                    .foregroundStyle(.secondary)
+                HStack(spacing: 4) {
+                    if let termsURL = URL(string: appConfigViewModel.termsURL),
+                       let privacyURL = URL(string: appConfigViewModel.privacyPolicyURL)
+                    {
+                        Link("Terms of Service", destination: termsURL)
+                        Text("and")
+                            .foregroundStyle(.secondary)
+                        Link("Privacy Policy", destination: privacyURL)
+                    }
+                }
+            }
+            .font(.caption)
+
+            .multilineTextAlignment(.center)
 
             Spacer()
         }
         .padding()
+        .onAppear {
+            Task {
+                do {
+                    let configs = try await SupabaseManager.shared.getConfig()
+                    print("configs")
+                    print(configs.privacyPolicyURL)
+                    print(configs.termsURL)
+                    print(configs.supportEmail)
+                    if configs.privacyPolicyURL.isEmpty || configs.termsURL.isEmpty || configs.supportEmail.isEmpty {
+                        return
+                    }
+                    appConfigViewModel.load(configs.privacyPolicyURL, configs.termsURL, configs.supportEmail)
+                    // Use configs if needed
+                } catch {
+                    print("Failed to fetch configs:", error)
+                }
+            }
+        }
 
     }
-    func getUser() -> String {
-        let settings = UserSettingsStore.shared
-            .getOrCreate(context: context)
-
-        guard let senderName = settings?.senderName else { return "" }
-        return senderName
-    }
-    func saveAndProceed() {
+    func saveAndProceed() async {
+        isLoading = true
+        defer {
+            isLoading = false
+        }
         do {
 
-            try UserSettingsStore.shared
-                .updateSenderName(
-                    senderName,
-                    context: context
+            // Supabase sync
+            let user = try await SupabaseManager.shared
+                .createOrUpdateUser(
+                    email: email,
+                    name: senderName
                 )
+            userViewModel.updateName(user.name)
+            userViewModel.updateEmail(user.email)
+            userViewModel.updatePremium(user.isPremium)
 
             appState.route = .invoices
 
         } catch {
-
-            print("Failed saving sender name:", error)
+            print("error")
+            print(error)
+            print("Failed saving user:")
         }
     }
 }
+

@@ -10,29 +10,26 @@ import Foundation
 import SwiftData
 
 final class EmailComposerService {
+    
 
     static func createDraft(
         invoice: Invoice,
         recoveryState: RecoveryState?,
-        context: ModelContext,
         overrideStage: EscalationStage? = nil,
         overrideUrgency: RecoveryState.UrgencyLevel? = nil
     ) -> EmailDraft? {
      
 
         guard let recoveryState else { return nil }
-        let settings = UserSettingsStore.shared.getOrCreate(
-                   context: context
-               )
-        let trimmedSender = settings?.senderName.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                let senderName = trimmedSender.isEmpty ? "DueSteer" : trimmedSender
-//        let senderName = settings?.senderName
-//                   .trimmingCharacters(
-//                       in: .whitespacesAndNewlines
-//                   )
-//                   .isEmpty
-//                   ? "DueSteer"
-//        : settings?.senderName
+//        let settings = UserSettingsStore.shared.getOrCreate(
+//                   context: context
+//        let settings = UserViewModel.shared.senderName
+               
+        let trimmedSender = (
+            UserDefaults.standard.string(forKey: "senderName") ?? ""
+        )
+        .trimmingCharacters(in: .whitespacesAndNewlines)
+
         
       
 
@@ -53,7 +50,7 @@ final class EmailComposerService {
         guard let email = Duesteer.buildEmail(
             state: effectiveState,
             invoice: invoice,
-            senderName: senderName
+            senderName: trimmedSender
         ) else{
             return nil
         }
