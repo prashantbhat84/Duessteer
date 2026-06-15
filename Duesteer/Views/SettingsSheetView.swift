@@ -26,9 +26,9 @@ enum AppInfo {
 
 struct SettingsSheetView: View {
     @Environment(\.openURL) private var openURL
-
-    let email: String
-    let isPremium: Bool
+    
+    let onUpgradeTapped: () -> Void
+     
     @Environment(UserViewModel.self)
     private var userViewModel
 
@@ -36,7 +36,7 @@ struct SettingsSheetView: View {
     private var appConfigViewModel
 
     @State private var showDeleteConfirmation = false
-    @State private var showPayWall = false
+//    @State private var showPayWall = false
 
     var body: some View {
         NavigationStack {
@@ -61,6 +61,9 @@ struct SettingsSheetView: View {
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.large)
+//            .fullScreenCover(isPresented: $showPayWall) {
+//                PaywallView()
+//            }
             .alert(
                 "Delete Account & Data",
                 isPresented: $showDeleteConfirmation
@@ -81,6 +84,7 @@ struct SettingsSheetView: View {
                     """
                 )
             }
+            
         }
 
     }
@@ -260,7 +264,7 @@ extension SettingsSheetView {
     fileprivate var freeContent: some View {
 
         Button {
-            showPayWall = true
+            onUpgradeTapped()
         } label: {
 
             HStack(alignment: .top, spacing: 12) {
@@ -375,10 +379,4 @@ extension SettingsSheetView {
     }
 }
 
-#Preview {
-    SettingsSheetView(
-        email: "prashant@mail.com",
-        isPremium: false
 
-    )
-}

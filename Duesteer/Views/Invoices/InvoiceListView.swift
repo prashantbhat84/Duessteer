@@ -7,6 +7,7 @@ struct InvoiceListView: View {
     @State private var showSettings = false
     @State private var navigationPath = NavigationPath()
     @State private var userViewModel = UserViewModel()
+    @State private var showPayWall = false
 
     @Environment(\.modelContext) private var context
 
@@ -92,7 +93,13 @@ struct InvoiceListView: View {
                 AddInvoiceView()
             }
             .sheet(isPresented: $showSettings) {
-                SettingsView()
+                SettingsSheetView(onUpgradeTapped:{
+                    print("onpgrade tapped")
+                    showSettings = false
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                                   showPayWall = true
+                               }
+                })
 //                    .presentationDetents([.large])
                     .presentationDragIndicator(.visible)
                     .task {
@@ -106,6 +113,10 @@ struct InvoiceListView: View {
                         }
                     }
             }
+           
+        }
+        .fullScreenCover(isPresented: $showPayWall) {
+            PaywallView()
         }
     }
 

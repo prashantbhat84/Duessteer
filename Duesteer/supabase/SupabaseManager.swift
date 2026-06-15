@@ -25,17 +25,30 @@ struct UserResponse: Codable {
         case isPremium = "is_premium"
     }
 }
+//struct AppConfig: Decodable {
+//    let privacyPolicyURL: String
+//    let termsURL: String
+//    let supportEmail: String
+//}
 struct AppConfig: Decodable {
     let privacyPolicyURL: String
     let termsURL: String
     let supportEmail: String
+
+    let paywallHeadline: String
+    let paywallSubheadline: String
+    let recommendedPlan: String
+    let yearlyBadgeText: String
+
+    let monthlyProductId: String
+    let yearlyProductId: String
 }
 
-struct AppSettingsRow: Decodable {
-    let privacy_policy_url: String
-    let terms_url: String
-    let support_email: String
-}
+//struct AppSettingsRow: Decodable {
+//    let privacy_policy_url: String
+//    let terms_url: String
+//    let support_email: String
+//}
 
 private struct AppConfigRow: Decodable {
     let key: String
@@ -111,10 +124,23 @@ final class SupabaseManager {
             uniqueKeysWithValues: rows.map { ($0.key, $0.value) }
         )
 
+//        return AppConfig(
+//            privacyPolicyURL: configMap["privacy_policy_url"] ?? "",
+//            termsURL: configMap["terms_url"] ?? "",
+//            supportEmail: configMap["support_email"] ?? ""
+//        )
         return AppConfig(
             privacyPolicyURL: configMap["privacy_policy_url"] ?? "",
             termsURL: configMap["terms_url"] ?? "",
-            supportEmail: configMap["support_email"] ?? ""
+            supportEmail: configMap["support_email"] ?? "",
+
+            paywallHeadline: configMap["paywall_headline"] ?? "",
+            paywallSubheadline: configMap["paywall_subheadline"] ?? "",
+            recommendedPlan: configMap["recommended_plan"] ?? "yearly",
+            yearlyBadgeText: configMap["yearly_badge_text"] ?? "",
+
+            monthlyProductId: configMap["monthly_product_id"] ?? "",
+            yearlyProductId: configMap["yearly_product_id"] ?? ""
         )
     }
 

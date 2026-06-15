@@ -127,11 +127,18 @@ struct SetupView: View {
                     {
                         return
                     }
-                    appConfigViewModel.load(
-                        configs.privacyPolicyURL,
-                        configs.termsURL,
-                        configs.supportEmail
+                    let appConfig = AppConfig(
+                        privacyPolicyURL: configs.privacyPolicyURL,
+                        termsURL: configs.termsURL,
+                        supportEmail: configs.supportEmail,
+                        paywallHeadline: (configs.paywallHeadline),
+                        paywallSubheadline: (configs.paywallSubheadline),
+                        recommendedPlan: (configs.recommendedPlan),
+                        yearlyBadgeText: (configs.yearlyBadgeText),
+                        monthlyProductId: (configs.monthlyProductId),
+                        yearlyProductId: (configs.yearlyProductId)
                     )
+                    appConfigViewModel.load(config: appConfig)
                     // Use configs if needed
                 } catch {
                     print("Failed to fetch configs:", error)
@@ -166,3 +173,4 @@ struct SetupView: View {
         }
     }
 }
+
