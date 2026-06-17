@@ -15,7 +15,7 @@ struct SetupView: View {
 
     @State private var senderName: String = ""
     @State private var email: String = ""
-//    @State private var userViewModel = UserViewModel()
+    //    @State private var userViewModel = UserViewModel()
     @Environment(UserViewModel.self)
     private var userViewModel
     @Environment(AppConfigViewModel.self)
@@ -117,10 +117,6 @@ struct SetupView: View {
             Task {
                 do {
                     let configs = try await SupabaseManager.shared.getConfig()
-                    print("configs")
-                    print(configs.privacyPolicyURL)
-                    print(configs.termsURL)
-                    print(configs.supportEmail)
                     if configs.privacyPolicyURL.isEmpty
                         || configs.termsURL.isEmpty
                         || configs.supportEmail.isEmpty
@@ -173,4 +169,3 @@ struct SetupView: View {
         }
     }
 }
-

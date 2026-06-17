@@ -26,17 +26,20 @@ enum AppInfo {
 
 struct SettingsSheetView: View {
     @Environment(\.openURL) private var openURL
-    
+
     let onUpgradeTapped: () -> Void
-     
+
     @Environment(UserViewModel.self)
     private var userViewModel
 
     @Environment(AppConfigViewModel.self)
     private var appConfigViewModel
 
+    @Environment(SubscriptionManager.self)
+    private var subscriptionManager
+
     @State private var showDeleteConfirmation = false
-//    @State private var showPayWall = false
+    //    @State private var showPayWall = false
 
     var body: some View {
         NavigationStack {
@@ -61,9 +64,9 @@ struct SettingsSheetView: View {
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.large)
-//            .fullScreenCover(isPresented: $showPayWall) {
-//                PaywallView()
-//            }
+            //            .fullScreenCover(isPresented: $showPayWall) {
+            //                PaywallView()
+            //            }
             .alert(
                 "Delete Account & Data",
                 isPresented: $showDeleteConfirmation
@@ -84,7 +87,7 @@ struct SettingsSheetView: View {
                     """
                 )
             }
-            
+
         }
 
     }
@@ -133,19 +136,22 @@ extension SettingsSheetView {
                     Text("Current Plan")
                     Spacer()
 
-                    Text(userViewModel.isPremium ? "Premium" : "Free")
-                        .font(.caption)
-                        .fontWeight(.semibold)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(Color.gray.opacity(0.15))
-                        .clipShape(Capsule())
+                    Text(
+                        subscriptionManager.hasActiveSubscription
+                            ? "Premium" : "Free"
+                    )
+                    .font(.caption)
+                    .fontWeight(.semibold)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(Color.gray.opacity(0.15))
+                    .clipShape(Capsule())
                 }
                 .padding()
 
                 Divider()
 
-                if userViewModel.isPremium {
+                if subscriptionManager.hasActiveSubscription {
                     premiumContent
                 } else {
                     freeContent
@@ -378,5 +384,3 @@ extension SettingsSheetView {
         .padding()
     }
 }
-
-

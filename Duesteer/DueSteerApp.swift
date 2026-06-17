@@ -14,6 +14,7 @@ struct DueSteerApp: App {
     @StateObject private var appState = AppState()
     @State private var userViewModel = UserViewModel()
     @State private var appConfigViewModel = AppConfigViewModel()
+    @State private var subscriptionManager = SubscriptionManager()
     init() {
         UNUserNotificationCenter.current().delegate =
             NotificationDelegate.shared
@@ -24,6 +25,7 @@ struct DueSteerApp: App {
                 .environmentObject(appState)
                 .environment(userViewModel)
                 .environment(appConfigViewModel)
+                .environment(subscriptionManager)
         }
         .modelContainer(
             for: [

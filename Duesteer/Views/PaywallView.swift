@@ -5,6 +5,7 @@
 //  Created by Prashant Bhat on 15/06/26.
 //
 
+import StoreKit
 import SwiftUI
 
 struct PaywallView: View {
@@ -12,10 +13,37 @@ struct PaywallView: View {
     @State private var selectedPlan: PlanType = .yearly
     @Environment(AppConfigViewModel.self)
     private var appConfigViewModel
+    @Environment(SubscriptionManager.self)
+    private var subscriptionManager
 
     enum PlanType {
         case monthly
         case yearly
+    }
+
+    private var selectedProduct: Product? {
+        switch selectedPlan {
+        case .monthly:
+            return subscriptionManager.products.first {
+                $0.id == "premium_monthly"
+            }
+
+        case .yearly:
+            return subscriptionManager.products.first {
+                $0.id == "premium_yearly"
+            }
+        }
+    }
+    private var monthlyProduct: Product? {
+        subscriptionManager.products.first {
+            $0.id == "premium_monthly"
+        }
+    }
+
+    private var yearlyProduct: Product? {
+        subscriptionManager.products.first {
+            $0.id == "premium_yearly"
+        }
     }
 
     var body: some View {
@@ -37,19 +65,14 @@ struct PaywallView: View {
         .navigationBarBackButtonHidden(true)
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            print("paywall view")
-            print(appConfigViewModel.monthlyProductId)
-            print(appConfigViewModel.paywallHeadline)
-            print(appConfigViewModel.yearlyBadgeText)
-        }
+
     }
 }
 
 // MARK: - Hero
 
-private extension PaywallView {
-    var heroSection: some View {
+extension PaywallView {
+    fileprivate var heroSection: some View {
         VStack(spacing: 12) {
             Image(systemName: "crown.fill")
                 .font(.system(size: 30))
@@ -69,8 +92,8 @@ private extension PaywallView {
 
 // MARK: - Features
 
-private extension PaywallView {
-    var featuresSection: some View {
+extension PaywallView {
+    fileprivate var featuresSection: some View {
         VStack(alignment: .leading, spacing: 16) {
             FeatureRow(title: "Unlimited invoice tracking")
 
@@ -84,12 +107,12 @@ private extension PaywallView {
 
 // MARK: - Plans
 
-private extension PaywallView {
-    var planSection: some View {
+extension PaywallView {
+    fileprivate var planSection: some View {
         VStack(spacing: 16) {
             PlanCard(
                 title: "YEARLY",
-                price: "$59.99/year",
+                price: "\(yearlyProduct?.displayPrice ?? "$59.99")/year",
                 badge: "SAVE 50%",
                 isSelected: selectedPlan == .yearly
             ) {
@@ -98,7 +121,7 @@ private extension PaywallView {
 
             PlanCard(
                 title: "MONTHLY",
-                price: "$9.99/month",
+                price: "\(monthlyProduct?.displayPrice ?? "$9.99")/month",
                 badge: nil,
                 isSelected: selectedPlan == .monthly
             ) {
@@ -110,16 +133,36 @@ private extension PaywallView {
 
 // MARK: - Actions
 
-private extension PaywallView {
-    var actionSection: some View {
+extension PaywallView {
+    fileprivate var actionSection: some View {
         VStack(spacing: 16) {
-            Button {} label: {
+            Button {
+                Task {
+
+                    guard let product = selectedProduct else {
+                        return
+                    }
+
+                    do {
+                        try await subscriptionManager.purchase(product)
+
+                        dismiss()
+
+                    } catch {
+                        print(error)
+                    }
+                }
+            } label: {
                 Text("Start Premium")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
 
-            Button("Restore Purchases") {}
+            Button("Restore Purchases") {
+                Task {
+                    await subscriptionManager.restorePurchases()
+                }
+            }
 
             Button("Continue with Free Plan") {
                 dismiss()
@@ -131,13 +174,15 @@ private extension PaywallView {
 
 // MARK: - Legal
 
-private extension PaywallView {
-    var legalSection: some View {
+extension PaywallView {
+    fileprivate var legalSection: some View {
         VStack(spacing: 8) {
-            Text("By subscribing you agree to our Terms & Conditions and Privacy Policy.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
+            Text(
+                "By subscribing you agree to our Terms & Conditions and Privacy Policy."
+            )
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
         }
         .padding(.top, 12)
     }
