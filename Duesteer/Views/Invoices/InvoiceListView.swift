@@ -93,27 +93,25 @@ struct InvoiceListView: View {
                 AddInvoiceView()
             }
             .sheet(isPresented: $showSettings) {
-                SettingsSheetView(onUpgradeTapped:{
-                    print("onpgrade tapped")
+                SettingsSheetView(onUpgradeTapped: {
                     showSettings = false
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                                   showPayWall = true
-                               }
-                })
-//                    .presentationDetents([.large])
-                    .presentationDragIndicator(.visible)
-                    .task {
-                        do {
-                            try await Task { @MainActor in
-                                try await userViewModel.refreshSubscriptionStatus()
-                            }.value
-                        } catch {
-                            // Optionally log the error
-                             print("Failed to refresh subscription status: \(error)")
-                        }
+                        showPayWall = true
                     }
+                })
+                .presentationDragIndicator(.visible)
+                .task {
+                    do {
+                        try await Task { @MainActor in
+                            try await userViewModel.refreshSubscriptionStatus()
+                        }.value
+                    } catch {
+                        // Optionally log the error
+                        print("Failed to refresh subscription status: \(error)")
+                    }
+                }
             }
-           
+
         }
         .fullScreenCover(isPresented: $showPayWall) {
             PaywallView()
@@ -213,4 +211,3 @@ struct InvoiceListView: View {
         try? context.save()
     }
 }
-

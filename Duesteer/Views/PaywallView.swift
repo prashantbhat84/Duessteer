@@ -248,8 +248,4 @@ struct PlanCard: View {
     }
 }
 
-// #Preview {
-//    NavigationStack {
-//        PaywallView(path: NavigationPath)
-//    }
-// }
+

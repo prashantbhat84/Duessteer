@@ -39,7 +39,7 @@ struct SettingsSheetView: View {
     private var subscriptionManager
 
     @State private var showDeleteConfirmation = false
-    //    @State private var showPayWall = false
+   
 
     var body: some View {
         NavigationStack {
@@ -64,9 +64,6 @@ struct SettingsSheetView: View {
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.large)
-            //            .fullScreenCover(isPresented: $showPayWall) {
-            //                PaywallView()
-            //            }
             .alert(
                 "Delete Account & Data",
                 isPresented: $showDeleteConfirmation

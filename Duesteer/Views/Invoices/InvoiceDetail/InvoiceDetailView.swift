@@ -10,6 +10,8 @@ struct InvoiceDetailView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
+    @Environment(SubscriptionManager.self)
+    private var subscriptionManager
 
     @State private var viewModel: EscalationViewModel? = nil
     @State private var draft: EmailDraft?
@@ -23,6 +25,7 @@ struct InvoiceDetailView: View {
     @State private var showEscalationSuccessToast = false
     @State private var draftExists = false
     @State private var showResolveModal = false
+    @State private var showPaywall = false
     // for debugging not to be committed
     @State private var pendingNotificationLines: [String] = []
     @State private var showNotificationOverlay = false
@@ -144,6 +147,9 @@ struct InvoiceDetailView: View {
         .onReceive(timer) { _ in viewModel?.refreshState() }
         .sheet(isPresented: $showResolveModal) {
             ResolveDisputeModal(onComplete: onModalComplete)
+        }
+        .fullScreenCover(isPresented: $showPaywall) {
+            PaywallView()
         }
         .sheet(item: $draft) { draftItem in
             EmailPreviewView(
@@ -391,7 +397,12 @@ struct InvoiceDetailView: View {
             if state.currentStage != .awaitingPayment {
                 withAnimation(.spring()) { showCustomerReplyModal = true }
             } else {
-                path.append(AppRoute.escalationLadder(invoice))
+                if subscriptionManager.hasActiveSubscription {
+                    path.append(AppRoute.escalationLadder(invoice))
+                }else{
+                    showPaywall = true
+                }
+                
             }
         } label: {
             HStack {
@@ -590,18 +601,29 @@ struct InvoiceDetailView: View {
         invoice.lastEmailActionResult = .idle
         draftExists = false
         invoice.markAsPaid()
-        try? context.save()
-        viewModel?.refreshState()
-        dismiss()
+        do{
+            try context.save()
+            viewModel?.refreshState()
+            dismiss()
+        }
+        catch{
+            print(error.localizedDescription)
+        }
+        
     }
 
     func deleteInvoice(reason: ArchiveCategory, note: String?) {
         invoice.lastEmailActionResult = .idle
         draftExists = false
         invoice.softDelete(reason: reason, note: note)
-        try? context.save()
-        viewModel?.refreshState()
-        dismiss()
+        do {
+            try context.save()
+            viewModel?.refreshState()
+            dismiss()
+        } catch{
+            print(error.localizedDescription)
+        }
+      
     }
 }
 
