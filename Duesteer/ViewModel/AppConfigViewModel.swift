@@ -21,13 +21,9 @@ final class AppConfigViewModel {
 
     var monthlyProductId: String = ""
     var yearlyProductId: String = ""
+    var freeInvoiceLimit: Int = 1
 
-//    func load(_ privacyURL: String, _ terms: String, _ supportEmail: String) {
-//        self.privacyPolicyURL = privacyURL
-//        self.termsURL = terms
-//        self.supportEmail = supportEmail
-//        
-//    }
+
     func load(config: AppConfig) {
         privacyPolicyURL = config.privacyPolicyURL
         termsURL = config.termsURL
@@ -40,5 +36,6 @@ final class AppConfigViewModel {
 
         monthlyProductId = config.monthlyProductId
         yearlyProductId = config.yearlyProductId
+        freeInvoiceLimit =  Int(config.freeInvoiceLimit) ?? 1
     }
 }

@@ -123,6 +123,7 @@ struct SetupView: View {
                     {
                         return
                     }
+                    print(configs.freeInvoiceLimit)
                     let appConfig = AppConfig(
                         privacyPolicyURL: configs.privacyPolicyURL,
                         termsURL: configs.termsURL,
@@ -132,7 +133,8 @@ struct SetupView: View {
                         recommendedPlan: (configs.recommendedPlan),
                         yearlyBadgeText: (configs.yearlyBadgeText),
                         monthlyProductId: (configs.monthlyProductId),
-                        yearlyProductId: (configs.yearlyProductId)
+                        yearlyProductId: (configs.yearlyProductId),
+                        freeInvoiceLimit: configs.freeInvoiceLimit
                     )
                     appConfigViewModel.load(config: appConfig)
                     // Use configs if needed

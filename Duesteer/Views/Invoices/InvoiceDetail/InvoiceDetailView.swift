@@ -12,6 +12,10 @@ struct InvoiceDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(SubscriptionManager.self)
     private var subscriptionManager
+    @Environment(AppConfigViewModel.self)
+    private var appConfig
+    @Environment(UserViewModel.self)
+    private var userViewModel
 
     @State private var viewModel: EscalationViewModel? = nil
     @State private var draft: EmailDraft?
@@ -102,7 +106,9 @@ struct InvoiceDetailView: View {
 
                     var triggerText = "Unknown"
 
-                    if let trigger = request.trigger as? UNCalendarNotificationTrigger {
+                    if let trigger = request.trigger
+                        as? UNCalendarNotificationTrigger
+                    {
                         if let nextTriggerDate = trigger.nextTriggerDate() {
                             triggerText = nextTriggerDate.formatted(
                                 date: .abbreviated,
@@ -112,10 +118,10 @@ struct InvoiceDetailView: View {
                     }
 
                     return """
-                    \(request.identifier)
-                    \(request.content.title)
-                    \(triggerText)
-                    """
+                        \(request.identifier)
+                        \(request.content.title)
+                        \(triggerText)
+                        """
                 }
 
                 DispatchQueue.main.async {
@@ -126,7 +132,7 @@ struct InvoiceDetailView: View {
 
                     DispatchQueue.main.asyncAfter(
                         deadline: .now() + 5
-                        
+
                     ) {
                         showNotificationOverlay = false
                     }
@@ -149,7 +155,10 @@ struct InvoiceDetailView: View {
             ResolveDisputeModal(onComplete: onModalComplete)
         }
         .fullScreenCover(isPresented: $showPaywall) {
-            PaywallView()
+            PaywallView {
+                invoice.escalationUnlocked = true
+                try? context.save()
+            }
         }
         .sheet(item: $draft) { draftItem in
             EmailPreviewView(
@@ -244,7 +253,7 @@ struct InvoiceDetailView: View {
                                 EmailComposerService.createDraft(
                                     invoice: invoice,
                                     recoveryState: recoveryState,
-                                    
+
                                 )
                         else {
                             return
@@ -397,12 +406,16 @@ struct InvoiceDetailView: View {
             if state.currentStage != .awaitingPayment {
                 withAnimation(.spring()) { showCustomerReplyModal = true }
             } else {
-                if subscriptionManager.hasActiveSubscription {
+                if invoice.escalationUnlocked {
                     path.append(AppRoute.escalationLadder(invoice))
-                }else{
+                } else if subscriptionManager.hasActiveSubscription {
+                    invoice.escalationUnlocked = true
+                    try? context.save()
+                    path.append(AppRoute.escalationLadder(invoice))
+                } else {
                     showPaywall = true
                 }
-                
+
             }
         } label: {
             HStack {
@@ -553,7 +566,7 @@ struct InvoiceDetailView: View {
     // MARK: - Logic Helpers
 
     private func onAppearLogic() {
-       
+
         if viewModel == nil {
             viewModel = EscalationViewModel(invoice: invoice)
         }
@@ -601,15 +614,14 @@ struct InvoiceDetailView: View {
         invoice.lastEmailActionResult = .idle
         draftExists = false
         invoice.markAsPaid()
-        do{
+        do {
             try context.save()
             viewModel?.refreshState()
             dismiss()
-        }
-        catch{
+        } catch {
             print(error.localizedDescription)
         }
-        
+
     }
 
     func deleteInvoice(reason: ArchiveCategory, note: String?) {
@@ -620,10 +632,9 @@ struct InvoiceDetailView: View {
             try context.save()
             viewModel?.refreshState()
             dismiss()
-        } catch{
+        } catch {
             print(error.localizedDescription)
         }
-      
+
     }
 }
-

@@ -26,7 +26,6 @@ class SubscriptionManager {
     private var transactionListener: Task<Void, Error>?
 
     init() {
-        print("subscriotion mgr inti")
         transactionListener = listenForTransactions()
         Task {
             await fetchProducts()
@@ -43,7 +42,6 @@ class SubscriptionManager {
     }
 
     func fetchProducts() async {
-        print("fetch products called")
         isLoading = true
         do {
             products = try await Product.products(for: productIDs)

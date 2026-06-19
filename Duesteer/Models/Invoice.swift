@@ -59,6 +59,7 @@ final class Invoice {
     var disputeConsumedAtStageRaw: Int?
     var promisedPaymentDate: Date?
     
+    
     var disputeConsumedAtStage: EscalationStage? {
         get {
             guard let raw = disputeConsumedAtStageRaw else { return nil }
@@ -74,6 +75,8 @@ final class Invoice {
         return Date() > promisedPaymentDate
             && paidAt == nil
     }
+    var escalationUnlocked: Bool = false
+    
     
 
    
@@ -137,7 +140,6 @@ final class Invoice {
 
     // Call this for Option 1 in your Pause View
     func pauseForPromisedPayment(until date: Date) {
-        print("pause for promise payment")
         self.isPaused = true
         self.pauseReason = .clientRequestedExtension
         self.pauseUntil = date
@@ -178,7 +180,6 @@ final class Invoice {
         until date: Date,
         source: PauseReason
     ) {
-        print("pause method")
         self.isPaused = true
         self.pauseReason = source
         self.pauseUntil = date
@@ -402,6 +403,7 @@ final class Invoice {
     }
 
     func addCreatedEvent() {
+        
         let event = EscalationEvent(
             type: .created,
             sentAt: createdAt,

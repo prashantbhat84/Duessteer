@@ -10,15 +10,20 @@ import SwiftUI
 
 struct PaywallView: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var selectedPlan: PlanType = .yearly
     @Environment(AppConfigViewModel.self)
     private var appConfigViewModel
     @Environment(SubscriptionManager.self)
     private var subscriptionManager
+    let onPurchaseSuccess: (() -> Void)?
+    @State private var selectedPlan: PlanType = .yearly
+    @State private var isPurchasing = false
 
     enum PlanType {
         case monthly
         case yearly
+    }
+    init(onPurchaseSuccess: (() -> Void)? = nil) {
+        self.onPurchaseSuccess = onPurchaseSuccess
     }
 
     private var selectedProduct: Product? {
@@ -142,27 +147,49 @@ extension PaywallView {
                     guard let product = selectedProduct else {
                         return
                     }
+                    isPurchasing = true
 
                     do {
-                        try await subscriptionManager.purchase(product)
-
-                        dismiss()
+                        let transaction =
+                            try await subscriptionManager.purchase(product)
+                        if transaction != nil {
+                            onPurchaseSuccess?()
+                            dismiss()
+                        } else {
+                            isPurchasing = false
+                        }
 
                     } catch {
+                        isPurchasing = false
                         print(error)
                     }
                 }
             } label: {
-                Text("Start Premium")
-                    .frame(maxWidth: .infinity)
+                if isPurchasing {
+                    ProgressView("Activating Premium ...")
+                        .frame(maxWidth: .infinity)
+                } else {
+                    Text("Start Premium")
+                        .frame(maxWidth: .infinity)
+                }
+
             }
             .buttonStyle(.borderedProminent)
+            .disabled(isPurchasing)
 
             Button("Restore Purchases") {
                 Task {
+                    isPurchasing = true
                     await subscriptionManager.restorePurchases()
+                    if subscriptionManager.hasActiveSubscription {
+                        onPurchaseSuccess?()
+                        dismiss()
+                    } else {
+                        isPurchasing = false
+                    }
                 }
             }
+            .disabled(isPurchasing)
 
             Button("Continue with Free Plan") {
                 dismiss()
@@ -247,5 +274,3 @@ struct PlanCard: View {
         )
     }
 }
-
-

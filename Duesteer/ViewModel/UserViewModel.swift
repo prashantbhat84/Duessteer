@@ -14,12 +14,14 @@ final class UserViewModel {
     var senderName: String
     var email: String
     var isPremium: Bool
+    var usedWorkflowCount: Int
 
     init() {
         self.senderName =
             UserDefaults.standard.string(forKey: "senderName") ?? ""
         self.email = UserDefaults.standard.string(forKey: "email") ?? ""
         self.isPremium = UserDefaults.standard.bool(forKey: "isPremium")
+        self.usedWorkflowCount = UserDefaults.standard.integer(forKey: "usedWorkflowCount")
 
     }
 
@@ -41,5 +43,9 @@ final class UserViewModel {
         
          let status = try await SupabaseManager.shared.refreshSubscriptionStatus(email: self.email)
          self.updatePremium(status)
+    }
+    func increaseUsedWorkflowCount(){
+        usedWorkflowCount += 1
+        UserDefaults.standard.set(usedWorkflowCount, forKey: "usedWorkflowCount")
     }
 }

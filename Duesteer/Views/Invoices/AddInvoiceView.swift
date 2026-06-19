@@ -4,6 +4,12 @@ import SwiftUI
 struct AddInvoiceView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @Environment(AppConfigViewModel.self)
+    private var appConfig
+    @Environment(UserViewModel.self)
+    private var userViewModel
+    @Environment(SubscriptionManager.self)
+    private var subscriptionManager
 
     @State private var clientName = ""
     @State private var clientEmail = ""
@@ -265,13 +271,22 @@ struct AddInvoiceView: View {
 
         )
         modelContext.insert(invoice)
+        if subscriptionManager.hasActiveSubscription {
+            invoice.escalationUnlocked = true
+        } else if userViewModel.usedWorkflowCount < appConfig.freeInvoiceLimit {
+            invoice.escalationUnlocked = true
+            userViewModel.increaseUsedWorkflowCount()
+        } else {
+            invoice.escalationUnlocked = false
+        }
+
         invoice.addCreatedEvent()
         Task {
             enum AppInfo {
                 static let appName =
-                Bundle.main.object(
-                    forInfoDictionaryKey: "CFBundleDisplayName"
-                ) as? String ?? "PayChaser2"
+                    Bundle.main.object(
+                        forInfoDictionaryKey: "CFBundleDisplayName"
+                    ) as? String ?? "PayChaser2"
             }
             let nextDay = Calendar.current.date(
                 byAdding: .day,

@@ -10,9 +10,10 @@ import SwiftUI
 struct RootView: View {
     @EnvironmentObject var appState: AppState
 //    @Environment(\.modelContext) private var context
-    @Environment(UserViewModel.self)
+    @Environment(UserViewModel.self) private var userViewModel
+    @Environment(AppConfigViewModel.self) private var appConfigViewModel
     
-    private var userViewModel
+    
 
     private func evaluateInitialRoute() {
        
@@ -43,6 +44,14 @@ struct RootView: View {
         }
         .task {
             evaluateInitialRoute()
+        }
+        .task {
+            do {
+                let config = try await SupabaseManager.shared.getConfig()
+                appConfigViewModel.load(config: config)
+            } catch {
+                print("Failed to load app config:", error)
+            }
         }
     }
 }

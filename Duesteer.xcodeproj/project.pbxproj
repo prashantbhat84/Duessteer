@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		E7788D812FE57915004AE541 /* PostHog in Frameworks */ = {isa = PBXBuildFile; productRef = E7788D802FE57915004AE541 /* PostHog */; };
 		E7874B6C2FD9AA7500DC57FE /* PostgREST in Frameworks */ = {isa = PBXBuildFile; productRef = E7874B6B2FD9AA7500DC57FE /* PostgREST */; };
 		E7874C0C2FDAA24500DC57FE /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = E7874C0B2FDAA24500DC57FE /* Supabase */; };
 		E7A7CCEC2FD5A42C00F9462E /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = E7A7CCEB2FD5A42C00F9462E /* LaunchScreen.storyboard */; };
@@ -43,6 +44,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E7788D812FE57915004AE541 /* PostHog in Frameworks */,
 				E7874C0C2FDAA24500DC57FE /* Supabase in Frameworks */,
 				E7874B6C2FD9AA7500DC57FE /* PostgREST in Frameworks */,
 			);
@@ -98,6 +100,7 @@
 			packageProductDependencies = (
 				E7874B6B2FD9AA7500DC57FE /* PostgREST */,
 				E7874C0B2FDAA24500DC57FE /* Supabase */,
+				E7788D802FE57915004AE541 /* PostHog */,
 			);
 			productName = PayChaser;
 			productReference = E7E33F6C2F3842E500CF692B /* Duesteer.app */;
@@ -129,6 +132,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				E7874B6A2FD9AA7500DC57FE /* XCRemoteSwiftPackageReference "supabase-swift" */,
+				E7788D7F2FE57915004AE541 /* XCRemoteSwiftPackageReference "posthog-ios" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = E7E33F6D2F3842E500CF692B /* Products */;
@@ -290,7 +294,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 19;
 				DEVELOPMENT_TEAM = 5TQ9ZD6Q64;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -332,7 +336,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 19;
 				DEVELOPMENT_TEAM = 5TQ9ZD6Q64;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -391,6 +395,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		E7788D7F2FE57915004AE541 /* XCRemoteSwiftPackageReference "posthog-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/PostHog/posthog-ios.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.61.0;
+			};
+		};
 		E7874B6A2FD9AA7500DC57FE /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/supabase-community/supabase-swift";
@@ -402,6 +414,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		E7788D802FE57915004AE541 /* PostHog */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E7788D7F2FE57915004AE541 /* XCRemoteSwiftPackageReference "posthog-ios" */;
+			productName = PostHog;
+		};
 		E7874B6B2FD9AA7500DC57FE /* PostgREST */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = E7874B6A2FD9AA7500DC57FE /* XCRemoteSwiftPackageReference "supabase-swift" */;

@@ -20,6 +20,7 @@ final class UserSettings {
 
     var createdAt: Date
     var updatedAt: Date
+    
 
     init(
         id: String = "primary",
@@ -33,6 +34,7 @@ final class UserSettings {
         self.isPremium = isPremium
         self.createdAt = Date()
         self.updatedAt = Date()
+       
     }
 }
 
@@ -103,5 +105,6 @@ final class UserSettingsStore {
         try context.save()
        
     }
+
 }
 

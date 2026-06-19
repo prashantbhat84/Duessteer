@@ -42,6 +42,7 @@ struct AppConfig: Decodable {
 
     let monthlyProductId: String
     let yearlyProductId: String
+    let freeInvoiceLimit: String
 }
 
 //struct AppSettingsRow: Decodable {
@@ -124,11 +125,6 @@ final class SupabaseManager {
             uniqueKeysWithValues: rows.map { ($0.key, $0.value) }
         )
 
-//        return AppConfig(
-//            privacyPolicyURL: configMap["privacy_policy_url"] ?? "",
-//            termsURL: configMap["terms_url"] ?? "",
-//            supportEmail: configMap["support_email"] ?? ""
-//        )
         return AppConfig(
             privacyPolicyURL: configMap["privacy_policy_url"] ?? "",
             termsURL: configMap["terms_url"] ?? "",
@@ -140,7 +136,8 @@ final class SupabaseManager {
             yearlyBadgeText: configMap["yearly_badge_text"] ?? "",
 
             monthlyProductId: configMap["monthly_product_id"] ?? "",
-            yearlyProductId: configMap["yearly_product_id"] ?? ""
+            yearlyProductId: configMap["yearly_product_id"] ?? "",
+            freeInvoiceLimit: configMap["free_invoice_limit"] ?? "2"
         )
     }
 
