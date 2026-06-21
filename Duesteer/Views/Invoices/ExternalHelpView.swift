@@ -52,6 +52,9 @@ struct ExternalHelpView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
+            AnalyticsManager.shared.capture(.externalActionViewed,screen: .externalAction,properties: [
+                "email":UserDefaults.standard.string(forKey: "email")!
+            ])
             invoice.softDelete(reason: .externalHelpRequired, note: "")
         }
     }

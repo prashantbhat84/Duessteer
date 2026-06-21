@@ -10,12 +10,10 @@ import SwiftUI
 
 struct SetupView: View {
     @EnvironmentObject var appState: AppState
-    //    @Environment(\.modelContext) private var context
     @State private var isLoading: Bool = false
-
     @State private var senderName: String = ""
     @State private var email: String = ""
-    //    @State private var userViewModel = UserViewModel()
+  
     @Environment(UserViewModel.self)
     private var userViewModel
     @Environment(AppConfigViewModel.self)
@@ -123,7 +121,6 @@ struct SetupView: View {
                     {
                         return
                     }
-                    print(configs.freeInvoiceLimit)
                     let appConfig = AppConfig(
                         privacyPolicyURL: configs.privacyPolicyURL,
                         termsURL: configs.termsURL,
@@ -134,12 +131,19 @@ struct SetupView: View {
                         yearlyBadgeText: (configs.yearlyBadgeText),
                         monthlyProductId: (configs.monthlyProductId),
                         yearlyProductId: (configs.yearlyProductId),
-                        freeInvoiceLimit: configs.freeInvoiceLimit
+                        freeInvoiceLimit: configs.freeInvoiceLimit,
+                        monthlyPriceDisplay: configs.monthlyPriceDisplay,
+                        monthlyPriceAmount: configs.monthlyPriceAmount,
+                        yearlyPriceDisplay: configs.yearlyPriceDisplay,                        
+                        yearlyPriceAmount: configs.yearlyPriceAmount,
+                        yearlyMonthlyEquivalent: configs.yearlyMonthlyEquivalent
                     )
                     appConfigViewModel.load(config: appConfig)
                     // Use configs if needed
                 } catch {
-                    print("Failed to fetch configs:", error)
+                    AnalyticsManager.shared.logError("Failed to fetch configs: \(error.localizedDescription)", attributes: [
+                        StaticContent.InvoiceList.emailLabel : userViewModel.email
+                    ])
                 }
             }
         }
@@ -151,7 +155,13 @@ struct SetupView: View {
             isLoading = false
         }
         do {
-
+            let attributes: [String: String] = [
+                "message": "set up completed successfully",
+                StaticContent.InvoiceList.emailLabel : email,
+                "name": senderName,
+                "screen": "setup_view",
+                "$screen_name": "Set Up View"
+            ]
             // Supabase sync
             let user = try await SupabaseManager.shared
                 .createOrUpdateUser(
@@ -161,13 +171,20 @@ struct SetupView: View {
             userViewModel.updateName(user.name)
             userViewModel.updateEmail(user.email)
             userViewModel.updatePremium(user.isPremium)
+            AnalyticsManager.shared.identifyUser(email: user.email)
+            AnalyticsManager.shared.capture(.setupCompleted, screen: .setup, properties: attributes)
 
             appState.route = .invoices
 
         } catch {
-            print("error")
-            print(error)
-            print("Failed saving user:")
+            let attributes: [String: String] = [
+                "error": String(describing: error),
+                "localizedDescription": error.localizedDescription,
+                StaticContent.InvoiceList.emailLabel: email,
+                "name": senderName
+            ]
+            AnalyticsManager.shared.logError("User creation failed", attributes: attributes)
         }
     }
 }
+

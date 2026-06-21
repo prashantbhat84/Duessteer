@@ -8,6 +8,7 @@
 import SwiftData
 import SwiftUI
 import UserNotifications
+import PostHog
 
 @main
 struct DueSteerApp: App {
@@ -16,6 +17,7 @@ struct DueSteerApp: App {
     @State private var appConfigViewModel = AppConfigViewModel()
     @State private var subscriptionManager = SubscriptionManager()
     init() {
+        AnalyticsManager.shared.configure()
         UNUserNotificationCenter.current().delegate =
             NotificationDelegate.shared
     }

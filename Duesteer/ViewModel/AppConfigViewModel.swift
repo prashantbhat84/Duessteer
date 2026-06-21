@@ -22,6 +22,11 @@ final class AppConfigViewModel {
     var monthlyProductId: String = ""
     var yearlyProductId: String = ""
     var freeInvoiceLimit: Int = 1
+    var monthlyPriceDisplay: String = "$9.99/month"
+    var monthlyPriceAmount: String = "9.99"
+    var yearlyPriceDisplay: String = "$59.99/year"
+    var yearlyPriceAmount: String = "59.99"
+    var yearlyMonthlyEquivalent: String = "About $5/month, billed yearly"
 
 
     func load(config: AppConfig) {
@@ -37,5 +42,11 @@ final class AppConfigViewModel {
         monthlyProductId = config.monthlyProductId
         yearlyProductId = config.yearlyProductId
         freeInvoiceLimit =  Int(config.freeInvoiceLimit) ?? 1
+        monthlyPriceDisplay = config.monthlyPriceDisplay
+        monthlyPriceAmount = config.monthlyPriceAmount
+        yearlyPriceDisplay = config.yearlyPriceDisplay
+        yearlyPriceAmount = config.yearlyPriceAmount
+        yearlyMonthlyEquivalent = config.yearlyMonthlyEquivalent
+        
     }
 }

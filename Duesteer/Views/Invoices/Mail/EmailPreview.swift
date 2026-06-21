@@ -70,11 +70,6 @@ struct EmailPreviewView: View {
                         Text(invoice.formattedAmount)
                         Text("•")
                     }
-                    //                    HStack {
-                    //                        Text(daysOverdueText)
-                    //                        Text("•")
-                    //                        Text(typeText)
-                    //                    }
                 }
                 .font(.system(size: 14))
                 .foregroundColor(.secondary)
@@ -97,7 +92,6 @@ struct EmailPreviewView: View {
 
                         Divider()
 
-                        //                        Text(emailBody)
                         Text(draft.body)
                             .font(.system(size: 17))
                             .lineSpacing(4)

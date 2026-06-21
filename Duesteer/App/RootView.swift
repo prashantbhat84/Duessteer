@@ -9,7 +9,6 @@ import SwiftUI
 
 struct RootView: View {
     @EnvironmentObject var appState: AppState
-//    @Environment(\.modelContext) private var context
     @Environment(UserViewModel.self) private var userViewModel
     @Environment(AppConfigViewModel.self) private var appConfigViewModel
     
@@ -50,7 +49,11 @@ struct RootView: View {
                 let config = try await SupabaseManager.shared.getConfig()
                 appConfigViewModel.load(config: config)
             } catch {
-                print("Failed to load app config:", error)
+                let attributes: [String: String] = [
+                    "error": String(describing: error),
+                    "localizedDescription": error.localizedDescription,
+                ]
+                AnalyticsManager.shared.logError("unable to load configs",attributes: attributes)
             }
         }
     }

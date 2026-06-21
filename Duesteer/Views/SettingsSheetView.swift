@@ -13,12 +13,12 @@ enum AppInfo {
     static var versionString: String {
 
         let version =
-            Bundle.main.infoDictionary?["CFBundleShortVersionString"]
-            as? String ?? "Unknown"
+            Bundle.main.infoDictionary?[StaticContent.settings.version]
+            as? String ?? StaticContent.unknown
 
         let build =
-            Bundle.main.infoDictionary?["CFBundleVersion"]
-            as? String ?? "Unknown"
+            Bundle.main.infoDictionary?[StaticContent.settings.build]
+            as? String ?? StaticContent.unknown
 
         return "\(version) (\(build))"
     }
@@ -39,8 +39,45 @@ struct SettingsSheetView: View {
     private var subscriptionManager
 
     @State private var showDeleteConfirmation = false
-   
+    @State private var selectedEmailDraft: EmailDraft?
+    @State private var showEmailComposer = false
+    @State private var showEmailCopiedAlert = false
+    private func openSupportEmail(_ type: SupportEmailType) {
+        let supportEmail = appConfigViewModel.supportEmail
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        print(supportEmail)
+        guard !supportEmail.isEmpty else {
+            return
+        }
 
+        let draft = EmailDraft(
+            recipient: supportEmail,
+            subject: type.subject,
+            body: type.body(
+                userEmail: userViewModel.email,
+                appVersion: AppInfo.versionString
+            )
+        )
+
+        print(draft)
+        AnalyticsManager.shared.capture(
+            .supportTapped,
+            screen: .settings,
+            properties: [
+                StaticContent.InvoiceList.emailLabel: userViewModel.email,
+                StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceList
+                    .screenLabelValue,
+            ]
+        )
+
+        if EmailSender.canSendMail() {
+            selectedEmailDraft = draft
+            showEmailComposer = true
+        } else {
+            EmailClipboardService.copy(draft)
+            showEmailCopiedAlert = true
+        }
+    }
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -62,32 +99,49 @@ struct SettingsSheetView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 40)
             }
-            .navigationTitle("Settings")
+            .navigationTitle(StaticContent.settings.screenTitle)
             .navigationBarTitleDisplayMode(.large)
             .alert(
-                "Delete Account & Data",
+                StaticContent.settings.deleteAccount,
                 isPresented: $showDeleteConfirmation
             ) {
 
-                Button("Cancel", role: .cancel) {}
+                Button(StaticContent.AddInvoice.cancelButton, role: .cancel) {}
 
-                Button("Delete", role: .destructive) {
+                Button(StaticContent.settings.deleteButton, role: .destructive)
+                {
                     // TODO: Delete account
                 }
 
             } message: {
                 Text(
-                    """
-                    This will permanently remove all invoices, payment tracking history, reminders and PayChaser data.
-
-                    This action cannot be undone.
-                    """
+                    StaticContent.settings.deleteMessage
                 )
             }
 
         }
+        .alert("Email copied", isPresented: $showEmailCopiedAlert) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(
+                "Your email app is not available. We copied the message to your clipboard so you can send it manually."
+            )
+        }
+        .sheet(isPresented: $showEmailComposer) {
+            if let draft = selectedEmailDraft {
+                MailView(
+                    subject: draft.subject,
+                    body: draft.body,
+                    to: draft.recipient,
+                    isShowing: $showEmailComposer
+                ) { _ in
+                    selectedEmailDraft = nil
+                }
+            }
 
+        }
     }
+
 }
 
 // MARK: - Sections
@@ -95,11 +149,11 @@ struct SettingsSheetView: View {
 extension SettingsSheetView {
 
     fileprivate var accountSection: some View {
-        section("ACCOUNT") {
+        section(StaticContent.settings.account) {
 
             HStack(spacing: 12) {
 
-                Image(systemName: "envelope.fill")
+                Image(systemName: StaticContent.settings.emailIconImage)
                     .font(.title3)
                     .foregroundStyle(.white)
                     .frame(width: 42, height: 42)
@@ -107,14 +161,14 @@ extension SettingsSheetView {
                     .clipShape(RoundedRectangle(cornerRadius: 10))
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Email Address")
+                    Text(StaticContent.settings.emailAddress)
                         .font(.headline)
                     Text(userViewModel.email)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.trailing)
 
-                    Text("Email cannot be changed")
+                    Text(StaticContent.settings.emailAddressInfo)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -125,17 +179,18 @@ extension SettingsSheetView {
     }
 
     fileprivate var subscriptionSection: some View {
-        section("SUBSCRIPTION") {
+        section(StaticContent.settings.subscriptionTitle) {
 
             VStack(spacing: 0) {
 
                 HStack {
-                    Text("Current Plan")
+                    Text(StaticContent.settings.currentPlan)
                     Spacer()
 
                     Text(
                         subscriptionManager.hasActiveSubscription
-                            ? "Premium" : "Free"
+                            ? StaticContent.settings.premium
+                            : StaticContent.settings.free
                     )
                     .font(.caption)
                     .fontWeight(.semibold)
@@ -166,20 +221,56 @@ extension SettingsSheetView {
     }
 
     fileprivate var supportSection: some View {
-        section("SUPPORT") {
+        section(StaticContent.settings.supportTitle) {
 
-            settingsRow(
-                icon: "message.fill",
-                color: .cyan,
-                title: "Contact Support",
-                subtitle: appConfigViewModel.supportEmail
-            )
+            VStack(spacing: 0) {
+
+                Button {
+                    openSupportEmail(.support)
+                } label: {
+                    settingsRow(
+                        icon: StaticContent.settings.supportIconImage,
+                        color: .cyan,
+                        title: StaticContent.settings.contactSupport,
+                        subtitle: appConfigViewModel.supportEmail
+                    )
+                }
+                .buttonStyle(.plain)
+
+                Divider()
+
+                Button {
+                    openSupportEmail(.featureRequest)
+                } label: {
+                    settingsRow(
+                        icon: "sparkles",
+                        color: .purple,
+                        title: "Request a Feature",
+                        subtitle: "Tell us what would make DueSteer better"
+                    )
+                }
+                .buttonStyle(.plain)
+
+                Divider()
+
+                Button {
+                    openSupportEmail(.bugReport)
+                } label: {
+                    settingsRow(
+                        icon: "ladybug.fill",
+                        color: .red,
+                        title: "Report a Bug",
+                        subtitle: "Something not working as expected?"
+                    )
+                }
+                .buttonStyle(.plain)
+            }
         }
     }
 
     fileprivate var legalSection: some View {
 
-        section("LEGAL") {
+        section(StaticContent.settings.legal) {
 
             VStack(spacing: 0) {
 
@@ -192,9 +283,9 @@ extension SettingsSheetView {
                     }
                 } label: {
                     settingsRow(
-                        icon: "shield.fill",
+                        icon: StaticContent.settings.legalImage,
                         color: .blue,
-                        title: "Privacy Policy"
+                        title: StaticContent.settings.privacyPolicy
                     )
                 }
                 .buttonStyle(.plain)
@@ -207,9 +298,10 @@ extension SettingsSheetView {
                     }
                 } label: {
                     settingsRow(
-                        icon: "doc.text.fill",
+                        icon: StaticContent.settings.termsImage,
                         color: .orange,
-                        title: "Terms of Service"
+                        title: StaticContent.settings.termsOfService
+
                     )
                 }
                 .buttonStyle(.plain)
@@ -218,18 +310,21 @@ extension SettingsSheetView {
     }
 
     fileprivate var aboutSection: some View {
-        section("ABOUT") {
+        section(StaticContent.settings.aboutTitle) {
 
             HStack {
 
-                Image(systemName: "info.circle.fill")
-                    .font(.title3)
-                    .foregroundStyle(.white)
-                    .frame(width: 42, height: 42)
-                    .background(.gray)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                Image(
+                    systemName: StaticContent.ResolveDisputeModal
+                        .infoCircleImage
+                )
+                .font(.title3)
+                .foregroundStyle(.white)
+                .frame(width: 42, height: 42)
+                .background(.gray)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
 
-                Text("App Version")
+                Text(StaticContent.settings.appVersion)
                     .font(.headline)
 
                 Spacer()
@@ -242,13 +337,13 @@ extension SettingsSheetView {
     }
 
     fileprivate var dangerZoneSection: some View {
-        section("DANGER ZONE") {
+        section(StaticContent.settings.dangerZoneTitle) {
 
             Button {
                 showDeleteConfirmation = true
             } label: {
 
-                Text("Delete Account & Data")
+                Text(StaticContent.settings.deleteAccount)
                     .fontWeight(.medium)
                     .foregroundStyle(.red)
                     .frame(maxWidth: .infinity)
@@ -272,7 +367,7 @@ extension SettingsSheetView {
 
             HStack(alignment: .top, spacing: 12) {
 
-                Image(systemName: "crown.fill")
+                Image(systemName: StaticContent.paywall.paywallCrownImage)
                     .foregroundStyle(.white)
                     .frame(width: 46, height: 46)
                     .background(.purple)
@@ -280,22 +375,22 @@ extension SettingsSheetView {
 
                 VStack(alignment: .leading, spacing: 8) {
 
-                    Text("Upgrade to Premium")
+                    Text(StaticContent.settings.premiumUpgradeText)
                         .font(.title3)
                         .fontWeight(.bold)
                         .foregroundStyle(.purple)
 
                     Label(
-                        "Recover unlimited invoices",
-                        systemImage: "checkmark.circle.fill"
+                        StaticContent.settings.recoverUnlimitedInvoicesText,
+                        systemImage: StaticContent.settings.premiumContentImage
                     )
 
                     Label(
-                        "Advanced payment recovery tools",
-                        systemImage: "checkmark.circle.fill"
+                        StaticContent.settings.advancedPaymentRecoveryText,
+                        systemImage: StaticContent.settings.premiumContentImage
                     )
 
-                    Text("View Plans →")
+                    Text(StaticContent.settings.viewPlansText)
                         .font(.subheadline)
                         .fontWeight(.semibold)
                         .foregroundStyle(.purple)
@@ -313,10 +408,10 @@ extension SettingsSheetView {
 
         HStack {
 
-            Image(systemName: "checkmark.seal.fill")
+            Image(systemName: StaticContent.settings.premiumContentImage)
                 .foregroundStyle(.green)
 
-            Text("Premium Active")
+            Text(StaticContent.settings.activePremiumText)
 
             Spacer()
         }
@@ -374,7 +469,7 @@ extension SettingsSheetView {
 
             Spacer()
 
-            Image(systemName: "chevron.right")
+            Image(systemName: StaticContent.settings.settingsRowImage)
                 .font(.caption)
                 .foregroundStyle(.tertiary)
         }

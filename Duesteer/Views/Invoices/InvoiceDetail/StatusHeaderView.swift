@@ -13,20 +13,26 @@ struct StatusHeaderView: View {
             ).day ?? 0
 
         if state.daysOverdue > 0 {
-            return ("\(state.daysOverdue) days overdue", .red)
+            return ("\(state.daysOverdue) \(StaticContent.EscalationLadder.daysOverdue)", .red)
         }
 
         switch daysUntilDue {
         case 0:
-            return ("Payment due today", .orange)
+            return (StaticContent.EscalationLadder.paymentDueToday, .orange)
         case 1:
-            return ("Payment due tomorrow", .blue)
+            return (StaticContent.EscalationLadder.paymentDueTomm, .blue)
         case 2...7:
-            return ("Payment due in \(daysUntilDue) days", .blue)
+//            return ("Payment due in \(daysUntilDue) days", .blue)
+            return (StaticContent.EscalationLadder.dueMessage(indicator: true, value: String(daysUntilDue)), .blue)
         default:
             return (
-                "Payment due on \(invoice.dueDate.formatted(date: .abbreviated, time: .omitted))",
-                .blue
+                StaticContent.EscalationLadder.dueMessage(
+                    indicator: false,
+                    value: String(
+                        invoice.dueDate.formatted(date: .abbreviated, time: .omitted)
+                    )
+                ),
+                Color.blue
             )
         }
     }
@@ -42,18 +48,18 @@ struct StatusHeaderView: View {
             ).day ?? 0
 
         if state.daysOverdue > 0 {
-            return "\(state.daysOverdue) days overdue"
+            return "\(state.daysOverdue) \(StaticContent.EscalationLadder.daysOverdue)"
         }
 
         switch daysUntilDue {
         case 0:
-            return "Payment due today"
+            return StaticContent.EscalationLadder.paymentDueToday
         case 1:
-            return "Payment due tomorrow"
+            return StaticContent.EscalationLadder.paymentDueTomm
         case 2...7:
-            return "Payment due in \(daysUntilDue) days"
+            return StaticContent.EscalationLadder.dueMessage(indicator: true, value: String(daysUntilDue))
         default:
-            return "Invoice is not yet due"
+            return  StaticContent.EscalationLadder.notDueInvoice
         }
     }
 
@@ -69,7 +75,7 @@ struct StatusHeaderView: View {
                 && invoice.paidAt == nil
             {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Escalation Paused")
+                    Text(StaticContent.EscalationEvent.invoiceEscalationPaused)
                         .font(.headline)
                         .foregroundColor(.primary)
 
@@ -157,3 +163,4 @@ struct StatusHeaderView: View {
         }
     }
 }
+

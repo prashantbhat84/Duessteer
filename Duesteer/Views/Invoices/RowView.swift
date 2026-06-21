@@ -47,16 +47,6 @@ struct InvoiceRowView: View {
             }
 
             if invoice.paidAt != nil {
-                //                Text("\(StaticContent.RowView.next) \(StaticContent.InvoiceList.invoiceMarkedComplete)")
-                //                    .font(.footnote)
-                //                    .foregroundColor(.blue)
-                //                Text("\( StaticContent.InvoiceList.invoiceMarkedComplete)")
-                //                    .font(.caption)
-                //                    .padding(.horizontal, 8)
-                //                    .padding(.vertical,4)
-                //                    .background(Color.green.opacity(0.15))
-                //                    .foregroundColor(.green)
-                //                    .cornerRadius(6)
                 StatusBadge(
                     title: StaticContent.InvoiceList.invoiceMarkedComplete,
                     color: .green

@@ -284,7 +284,7 @@ struct InfoBox: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "info.circle.fill")
+            Image(systemName: StaticContent.ResolveDisputeModal.infoCircleImage)
             Text(text)
                 .font(.caption)
         }

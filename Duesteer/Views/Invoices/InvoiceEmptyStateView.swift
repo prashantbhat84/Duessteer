@@ -11,7 +11,7 @@ struct InvoiceEmptyStateView: View {
 
     var body: some View {
         VStack(spacing: 22) {
-            Image(systemName: "doc.text")
+            Image(systemName: StaticContent.NoInvoices.noInvoiceImage)
                 .font(.system(size: 50))
                 .foregroundStyle(.secondary)
 

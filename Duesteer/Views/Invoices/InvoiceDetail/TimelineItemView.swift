@@ -54,48 +54,48 @@ struct TimelineItemView: View {
         case .escalation:
             return event.stage?.displayName ?? ""
         case .paid:
-            return "Marked as Paid"
+            return StaticContent.EscalationEvent.invoiceMarkedAsPaid
         case .archived:
-            return "Archived"
+            return StaticContent.InvoiceList.invoiceArchived
         case .created:
-            return "Invoice Created"
+            return StaticContent.EscalationEvent.invoiceCreated
         case .edited:
-            return "Invoice Edited"
+            return StaticContent.EscalationEvent.invoiceEdited
         case .paused:
-            return "Escalation Paused due to dispute"
+            return StaticContent.InvoiceDetail.pausedBannerTitle
         case .resumed:
-            return "Escalation Resumed"
+            return StaticContent.EscalationEvent.invoiceEscalationResumed
         case .promiseMade:
-            return "Promise to Pay Made"
+            return StaticContent.EscalationEvent.promiseToPayMade
         case .disputeRaised:
-            return "Dispute Raised"
+            return StaticContent.EscalationEvent.disputeRaised
         case .disputeResolved:
-            return "Dispute Resolved"
+            return StaticContent.EscalationEvent.disputeResolved
         }
     }
 
     func statusText(for event: EscalationEvent) -> String {
         switch event.type {
         case .escalation:
-            return "Sent"
+            return StaticContent.EscalationEvent.sent
         case .paid:
-            return "Completed"
+            return StaticContent.EscalationEvent.completed
         case .archived:
-            return "Archived"
+            return StaticContent.RowView.archived
         case .created:
-            return "Created"
+            return StaticContent.EscalationEvent.created
         case .edited:
-            return "Edited"
+            return StaticContent.EscalationEvent.edited
         case .paused:
-            return "Paused"
+            return StaticContent.EscalationEvent.paused
         case .resumed:
-            return "Resumed"
+            return StaticContent.EscalationEvent.resumed
         case .promiseMade:
-            return "Promise Made"
+            return StaticContent.EscalationEvent.promiseToPay
         case .disputeRaised:
-            return "Dispute Raised"
+            return StaticContent.EscalationEvent.disputeRaised
         case .disputeResolved:
-            return "Dispute Resolved"
+            return StaticContent.EscalationEvent.disputeResolved
         }
     }
 }

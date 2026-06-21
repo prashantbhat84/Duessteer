@@ -1,3 +1,11 @@
+//
+//  SupportEmailType.swift
+//  Duesteer
+//
+//  Created by Prashant Bhat on 21/06/26.
+//
+
+
 import Foundation
 import UIKit
 

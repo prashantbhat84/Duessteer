@@ -74,7 +74,7 @@ struct EscalationHistoryView: View {
                         VStack(spacing: 12) {
                             ProgressView()
                             
-                            Text("Preparing share options...")
+                            Text(StaticContent.EscalationHistory.preparingShareText)
                                 .font(.caption)
                         }
                         .padding(20)
@@ -90,7 +90,7 @@ struct EscalationHistoryView: View {
                 if canExportReport {
                     
                     Button(action: { exportPDF() }) {
-                        Text("Export Escalation Report")
+                        Text(StaticContent.EscalationHistory.exportEscalationReportTitle)
                             .fontWeight(.semibold)
                             .frame(maxWidth: .infinity)
                             .padding()
@@ -106,13 +106,13 @@ struct EscalationHistoryView: View {
                     
                     VStack(alignment: .leading, spacing: 8) {
                         Label(
-                            "No recovery activity yet",
-                            systemImage: "info.circle"
+                            StaticContent.EscalationHistory.noRecoveryActivityTitle,
+                            systemImage: StaticContent.EscalationHistory.noEscaltionActivityImage
                         )
                         .font(.headline)
                         
                         Text(
-                            "Reports become available after the first recovery action."
+                            StaticContent.EscalationHistory.noEscaltionActivityText
                         )
                         .font(.caption)
                     }
@@ -129,22 +129,25 @@ struct EscalationHistoryView: View {
     
     private var headerView: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Invoice \(invoice.invoiceNumber)")
+//            Text(StaticContent.EscalationHistory.getInvoiceNumber(invoiceNumber: invoice.invoiceNumber))
+            Text (StaticContent.EscalationHistory.getDetails(key: 1, value: invoice.invoiceNumber))
                 .font(.headline)
             
-            Text("Client \(invoice.clientName)")
+//            Text("Client \(invoice.clientName)")
+            Text(StaticContent.EscalationHistory.getDetails(key: 2, value: invoice.clientName))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             
-            Text("Escalation History")
+            Text(StaticContent.InvoiceDetail.escalationHistory)
                 .font(.title2)
                 .bold()
                 .padding(.top, 8)
             
             if let last = invoice.lastEscalationSentAt {
-                Text(
-                    "Last activity: \(last.formatted(date: .abbreviated, time: .shortened))"
-                )
+//                Text(
+//                    "Last activity: \(last.formatted(date: .abbreviated, time: .shortened))"
+//                )
+                Text (StaticContent.EscalationHistory.getDetails(key: 3, value: (last.formatted(date: .abbreviated, time: .shortened))))
                 .font(.caption)
                 .foregroundStyle(.secondary)
             }
@@ -152,9 +155,10 @@ struct EscalationHistoryView: View {
             // 🔥 NEW: Status / Next Step (placeholder logic)
             if let latest = sortedEvents.first {
                 if latest.type == .paid {
-                    Text("Status: Paid")
+                    Text(StaticContent.EscalationHistory.paidStatus)
                 } else {
-                    Text("Current Stage: \(latest.stage?.displayName ?? "Not yet due")")
+//                    Text("Current Stage: \(latest.stage?.displayName ?? "Not yet due")")
+                    Text(StaticContent.EscalationHistory.notYetDue(displayName: latest.stage?.displayName))
                 }
             }
         }

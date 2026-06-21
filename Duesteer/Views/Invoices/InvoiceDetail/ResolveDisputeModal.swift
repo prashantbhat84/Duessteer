@@ -18,17 +18,17 @@ struct ResolveDisputeModal: View {
 
         var title: String {
             switch self {
-            case .paid: return "Client paid"
-            case .promised: return "Client promised payment"
-            case .declined: return "Client declined"
+            case .paid: return StaticContent.ResolveDisputeModal.clientPaid
+            case .promised: return StaticContent.ResolveDisputeModal.clientPromisedPayment
+            case .declined: return StaticContent.ResolveDisputeModal.clientDeclined
             }
         }
 
         var subtitle: String {
             switch self {
-            case .paid: return "Payment has been received"
-            case .promised: return "They will pay on a specific date"
-            case .declined: return "Client refused to pay"
+            case .paid: return StaticContent.ResolveDisputeModal.clientPaidSubtitle
+            case .promised: return StaticContent.ResolveDisputeModal.clientPromisedPaymentSubtitle
+            case .declined: return StaticContent.ResolveDisputeModal.clientDeclinedSubtitle
             }
         }
     }
@@ -42,7 +42,7 @@ struct ResolveDisputeModal: View {
                 .foregroundColor(Color(.systemGray4))
                 .padding(.top, 12)
 
-            Text("What was the outcome of the dispute?")
+            Text(StaticContent.ResolveDisputeModal.disputeResolutionQuestion)
                 .font(.system(size: 20, weight: .bold, design: .rounded))
 
             // OPTIONS LIST
@@ -62,8 +62,8 @@ struct ResolveDisputeModal: View {
                 HStack {
                     Label(
                         selectedOption == .paid
-                            ? "Date Received" : "Expected Date",
-                        systemImage: "calendar"
+                        ? StaticContent.ResolveDisputeModal.receivedDate : StaticContent.ResolveDisputeModal.expectedDate,
+                        systemImage: StaticContent.ResolveDisputeModal.selectedOptionImage
                     )
                     .font(.subheadline)
                     .foregroundColor(.secondary)
@@ -104,7 +104,7 @@ struct ResolveDisputeModal: View {
 
     private var infoBox: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "info.circle.fill")
+            Image(systemName: StaticContent.ResolveDisputeModal.infoCircleImage)
                 .foregroundColor(.orange)
 
             Text(infoText)
@@ -123,22 +123,19 @@ struct ResolveDisputeModal: View {
     var infoText: String {
         switch selectedOption {
         case .paid:
-            return
-                "Reminders and escalation will stop permanently. The invoice will be marked as settled."
+            return    StaticContent.ResolveDisputeModal.infoTextPaid
         case .promised:
-            return
-                "Reminders will pause until the selected date. Escalation resumes if still unpaid."
+            return StaticContent.ResolveDisputeModal.infoTextPaused
         case .declined:
-            return
-                "Invoice will be archived and recovery will stop. This cannot be undone."
+            return StaticContent.ResolveDisputeModal.infoTextDeclined
         }
     }
 
     var buttonTitle: String {
         switch selectedOption {
-        case .paid: return "Mark as Paid"
-        case .promised: return "Set Follow-up Date"
-        case .declined: return "Archive Invoice"
+        case .paid: return StaticContent.InvoiceList.markAsPaidButton
+        case .promised: return StaticContent.ResolveDisputeModal.setFollowUp
+        case .declined: return StaticContent.InvoiceList.archiveInvoiceButton
         }
     }
 
@@ -165,12 +162,12 @@ struct ResolveDisputeModal: View {
 
         case .promised:
             if selectedDate < today {
-                return "Follow-up date must be today or in the future."
+                return StaticContent.ResolveDisputeModal.selectedDateLessText
             }
 
         case .paid:
             if selectedDate > Date() {
-                return "Payment date cannot be in the future."
+                return StaticContent.ResolveDisputeModal.selectedDateMoreText
             }
 
         case .declined:
@@ -192,7 +189,7 @@ struct ResolveDisputeModal: View {
                 HStack(spacing: 16) {
                     Image(
                         systemName: isSelected
-                            ? "checkmark.circle.fill" : "circle"
+                        ? StaticContent.ResolveDisputeModal.isSelectedTrue : StaticContent.ResolveDisputeModal.isSelectedFalse
                     )
                     .font(.title3)
                     .foregroundColor(isSelected ? .blue : .gray)

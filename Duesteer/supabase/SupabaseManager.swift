@@ -34,17 +34,22 @@ struct AppConfig: Decodable {
     let privacyPolicyURL: String
     let termsURL: String
     let supportEmail: String
-
+    
     let paywallHeadline: String
     let paywallSubheadline: String
     let recommendedPlan: String
     let yearlyBadgeText: String
-
+    
     let monthlyProductId: String
     let yearlyProductId: String
     let freeInvoiceLimit: String
+    
+    let monthlyPriceDisplay: String
+    let monthlyPriceAmount: String
+    let yearlyPriceDisplay: String
+    let yearlyPriceAmount: String
+    let yearlyMonthlyEquivalent: String
 }
-
 //struct AppSettingsRow: Decodable {
 //    let privacy_policy_url: String
 //    let terms_url: String
@@ -100,14 +105,18 @@ final class SupabaseManager {
     }
     func refreshSubscriptionStatus(email: String) async throws -> Bool {
         // Fetch the user row matching the email and return premium status
-        let response = try await client
+        let response =
+            try await client
             .from("users")
             .select()
             .eq("email", value: email)
             .single()
             .execute()
 
-        let user = try JSONDecoder().decode(UserResponse.self, from: response.data)
+        let user = try JSONDecoder().decode(
+            UserResponse.self,
+            from: response.data
+        )
         return user.isPremium
     }
     func getConfig() async throws -> AppConfig {
@@ -137,7 +146,16 @@ final class SupabaseManager {
 
             monthlyProductId: configMap["monthly_product_id"] ?? "",
             yearlyProductId: configMap["yearly_product_id"] ?? "",
-            freeInvoiceLimit: configMap["free_invoice_limit"] ?? "2"
+            freeInvoiceLimit: configMap["free_invoice_limit"] ?? "2",
+
+            monthlyPriceDisplay: configMap["monthly_price_display"]
+                ?? "$9.99/month",
+            monthlyPriceAmount: configMap["monthly_price_amount"] ?? "9.99",
+            yearlyPriceDisplay: configMap["yearly_price_display"]
+                ?? "$59.99/year",
+            yearlyPriceAmount: configMap["yearly_price_amount"] ?? "59.99",
+            yearlyMonthlyEquivalent: configMap["yearly_monthly_equivalent"] ?? "About $5/month, billed yearly"
+
         )
     }
 

@@ -30,27 +30,41 @@ struct PaywallView: View {
         switch selectedPlan {
         case .monthly:
             return subscriptionManager.products.first {
-                $0.id == "premium_monthly"
+                $0.id == StaticContent.paywall.monthlyPremium
             }
 
         case .yearly:
             return subscriptionManager.products.first {
-                $0.id == "premium_yearly"
+                $0.id == StaticContent.paywall.yearlyPremium
             }
         }
     }
     private var monthlyProduct: Product? {
         subscriptionManager.products.first {
-            $0.id == "premium_monthly"
+            $0.id == StaticContent.paywall.monthlyPremium
         }
     }
 
     private var yearlyProduct: Product? {
         subscriptionManager.products.first {
-            $0.id == "premium_yearly"
+            $0.id == StaticContent.paywall.yearlyPremium
         }
     }
+    private var yearlyPriceText: String {
+        if let yearlyProduct {
+            return "\(yearlyProduct.displayPrice)\(StaticContent.paywall.perYear)"
+        }
 
+        return appConfigViewModel.yearlyPriceDisplay
+    }
+
+    private var monthlyPriceText: String {
+        if let monthlyProduct {
+            return "\(monthlyProduct.displayPrice)\(StaticContent.paywall.perMonth)"
+        }
+
+        return appConfigViewModel.monthlyPriceDisplay
+    }
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
@@ -79,15 +93,15 @@ struct PaywallView: View {
 extension PaywallView {
     fileprivate var heroSection: some View {
         VStack(spacing: 12) {
-            Image(systemName: "crown.fill")
+            Image(systemName: StaticContent.paywall.paywallCrownImage)
                 .font(.system(size: 30))
                 .foregroundStyle(.yellow)
 
-            Text("Recover one invoice and the yearly plan pays for itself.")
+            Text(StaticContent.paywall.mainText)
                 .font(.system(size: 32, weight: .bold))
                 .multilineTextAlignment(.center)
 
-            Text("Unlock unlimited invoice tracking and recovery workflows")
+            Text(StaticContent.paywall.secondaryText)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -100,11 +114,11 @@ extension PaywallView {
 extension PaywallView {
     fileprivate var featuresSection: some View {
         VStack(alignment: .leading, spacing: 16) {
-            FeatureRow(title: "Unlimited invoice tracking")
+            FeatureRow(title: StaticContent.paywall.unlimitedInvoiceText)
 
-            FeatureRow(title: "Unlimited recovery workflows")
+            FeatureRow(title: StaticContent.paywall.unlimitedWorkFlows)
 
-            FeatureRow(title: "Professional escalation emails")
+            FeatureRow(title: StaticContent.paywall.professionalEmails)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -116,17 +130,19 @@ extension PaywallView {
     fileprivate var planSection: some View {
         VStack(spacing: 16) {
             PlanCard(
-                title: "YEARLY",
-                price: "\(yearlyProduct?.displayPrice ?? "$59.99")/year",
-                badge: "SAVE 50%",
+                title: StaticContent.paywall.yearly,
+                price: yearlyPriceText,
+                subtitle: appConfigViewModel.yearlyMonthlyEquivalent,
+                badge: appConfigViewModel.yearlyBadgeText,
                 isSelected: selectedPlan == .yearly
             ) {
                 selectedPlan = .yearly
             }
 
             PlanCard(
-                title: "MONTHLY",
-                price: "\(monthlyProduct?.displayPrice ?? "$9.99")/month",
+                title: StaticContent.paywall.monthly,
+                price: monthlyPriceText,
+                subtitle: nil,
                 badge: nil,
                 isSelected: selectedPlan == .monthly
             ) {
@@ -166,10 +182,10 @@ extension PaywallView {
                 }
             } label: {
                 if isPurchasing {
-                    ProgressView("Activating Premium ...")
+                    ProgressView(StaticContent.paywall.activatePremiumText)
                         .frame(maxWidth: .infinity)
                 } else {
-                    Text("Start Premium")
+                    Text(selectedPlan == .monthly ? StaticContent.paywall.startMonthlyPremium : StaticContent.paywall.startPremium)
                         .frame(maxWidth: .infinity)
                 }
 
@@ -177,7 +193,7 @@ extension PaywallView {
             .buttonStyle(.borderedProminent)
             .disabled(isPurchasing)
 
-            Button("Restore Purchases") {
+            Button(StaticContent.paywall.restorePurchase) {
                 Task {
                     isPurchasing = true
                     await subscriptionManager.restorePurchases()
@@ -189,12 +205,13 @@ extension PaywallView {
                     }
                 }
             }
-            .disabled(isPurchasing)
+            .disabled(isPurchasing || selectedProduct == nil)
 
-            Button("Continue with Free Plan") {
+            Button(StaticContent.paywall.freePlanText) {
                 dismiss()
             }
-            .foregroundStyle(.secondary).underline()
+            .font(.footnote)
+            .foregroundStyle(.secondary)
         }
     }
 }
@@ -205,7 +222,7 @@ extension PaywallView {
     fileprivate var legalSection: some View {
         VStack(spacing: 8) {
             Text(
-                "By subscribing you agree to our Terms & Conditions and Privacy Policy."
+                StaticContent.paywall.terms
             )
             .font(.caption)
             .foregroundStyle(.secondary)
@@ -222,7 +239,7 @@ struct FeatureRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: "checkmark.circle.fill")
+            Image(systemName: StaticContent.paywall.featureImage)
                 .foregroundStyle(.green)
 
             Text(title)
@@ -235,6 +252,7 @@ struct FeatureRow: View {
 struct PlanCard: View {
     let title: String
     let price: String
+    let subtitle: String?
     let badge: String?
     let isSelected: Bool
     let action: () -> Void
@@ -260,6 +278,11 @@ struct PlanCard: View {
 
                 Text(price)
                     .font(.title3.bold())
+                if let subtitleText = subtitle {
+                    Text(subtitleText)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
             }
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -274,3 +297,4 @@ struct PlanCard: View {
         )
     }
 }
+

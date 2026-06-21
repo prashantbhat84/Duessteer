@@ -13,7 +13,7 @@ struct InvoiceInfoBanner: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "info.bubble.fill")
+            Image(systemName: StaticContent.InvoiceDetail.invoiceInfoBannerImage)
                 .font(.largeTitle)
                 .foregroundColor(.orange)
 

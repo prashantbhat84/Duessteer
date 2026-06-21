@@ -79,13 +79,13 @@ struct InvoiceListView: View {
                     Button {
                         showSettings = true
                     } label: {
-                        Image(systemName: "gearshape")
+                        Image(systemName: StaticContent.InvoiceList.settingsImage)
                     }
 
                     Button {
                         showingAddInvoice = true
                     } label: {
-                        Image(systemName: "plus.circle.fill")
+                        Image(systemName: StaticContent.InvoiceList.addInvoiceImage)
                     }
                 }
             }
@@ -107,7 +107,7 @@ struct InvoiceListView: View {
                         }.value
                     } catch {
                         // Optionally log the error
-                        print("Failed to refresh subscription status: \(error)")
+                        AnalyticsManager.shared.logError("\(StaticContent.InvoiceList.subscriptionStatusErrorMessage) \(error.localizedDescription)")
                     }
                 }
             }
@@ -115,6 +115,14 @@ struct InvoiceListView: View {
         }
         .fullScreenCover(isPresented: $showPayWall) {
             PaywallView()
+        }
+        .onAppear(){
+            AnalyticsManager.shared.capture(.invoiceListLoaded, screen: .invoiceList, properties: [
+                StaticContent.InvoiceList.emailLabel : userViewModel.email,
+                StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceList.screenLabelValue,
+                StaticContent.postHogScreenLabel: StaticContent.InvoiceList.postHogLabelValue
+            ]
+            )
         }
     }
 
@@ -136,7 +144,7 @@ struct InvoiceListView: View {
                 }
 
                 Picker(
-                    "Filter",
+                    StaticContent.filter,
                     selection: $selectedFilter.animation(.spring())
                 ) {
                     ForEach(InvoiceFilter.allCases) { filter in
@@ -202,12 +210,45 @@ struct InvoiceListView: View {
     // MARK: - Actions
 
     private func delete(_ invoice: Invoice) {
-        invoice.softDelete(reason: .manual, note: "Deleted from list view")
-        try? context.save()
+        do{
+            invoice.softDelete(reason: .manual, note: StaticContent.InvoiceList.deletedMessage)
+            try context.save()
+            AnalyticsManager.shared.capture(
+                .invoiceArchived,
+                screen: .invoiceList,
+                properties: [
+                    StaticContent.InvoiceList.emailLabel: userViewModel.email,
+                    StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceList.screenLabelValue
+                ]
+            )
+        }catch {
+            AnalyticsManager.shared.logError(
+                StaticContent.InvoiceList.errorDeletingMessage,
+                screen: .invoiceList,
+                attributes: [
+                    StaticContent.InvoiceList.emailLabel: userViewModel.email,
+                    StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceList.screenLabelValue
+                ]
+            )
+        }
+      
+        
+        
     }
 
     private func markAsPaid(_ invoice: Invoice) {
-        invoice.markAsPaid()
-        try? context.save()
+        do{
+            try context.save()
+            invoice.markAsPaid()
+            AnalyticsManager.shared.capture(.invoiceMarkedPaid,screen: .invoiceList,properties: [
+                StaticContent.InvoiceList.emailLabel: userViewModel.email
+            ])
+            
+        }catch{
+            AnalyticsManager.shared.logError(StaticContent.InvoiceList.errorMarkingAsPaidMessage,screen: .invoiceList,attributes: [
+                StaticContent.InvoiceList.emailLabel: userViewModel.email
+            ])
+        }
     }
 }
+

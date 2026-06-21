@@ -47,14 +47,14 @@ struct InvoiceDetailView: View {
     }
 
     private var escalationButtonTitle: String {
-        guard let recoveryState else { return "View Escalation" }
+        guard let recoveryState else { return StaticContent.InvoiceDetail.viewEscalation }
         if recoveryState.currentStage == .awaitingPayment {
-            return "Start Escalation"
+            return StaticContent.InvoiceDetail.startEscalationTitle
         }
         if let next = recoveryState.nextRecommendedStage {
-            return "Continue \(next.displayName)"
+            return "\(StaticContent.InvoiceDetail.continueEscalation) \(next.displayName)"
         }
-        return "View Escalation"
+        return StaticContent.InvoiceDetail.viewEscalation
     }
 
     // MARK: - View Logic Properties (Fixes Compiler Timeout)
@@ -104,7 +104,7 @@ struct InvoiceDetailView: View {
 
                 let lines = invoiceRequests.map { request in
 
-                    var triggerText = "Unknown"
+                    var triggerText = StaticContent.unknown
 
                     if let trigger = request.trigger
                         as? UNCalendarNotificationTrigger
@@ -148,7 +148,7 @@ struct InvoiceDetailView: View {
             if overlayIsVisible { dimmedOverlay }
             modalsLayer
         }
-        .navigationTitle("Invoice #\(invoice.invoiceNumber)")
+        .navigationTitle("\(StaticContent.invoiceNumber) \(invoice.invoiceNumber)")
         .onAppear(perform: onAppearLogic)
         .onReceive(timer) { _ in viewModel?.refreshState() }
         .sheet(isPresented: $showResolveModal) {
@@ -330,15 +330,15 @@ struct InvoiceDetailView: View {
             if showPausedBanner {
                 Section {
                     InvoiceInfoBanner(
-                        title: "Escalation paused due to dispute",
-                        subtitle: "No reminders will be sent until you resume."
+                        title: StaticContent.InvoiceDetail.pausedBannerTitle,
+                        subtitle: StaticContent.InvoiceDetail.pausedBannerSubTitle
                     )
                 }
             } else if showEscalationDelayBanner {
                 Section {
                     InvoiceInfoBanner(
                         title:
-                            "Next escalation due \((recoveryState?.nextAvailableDate ?? Date()).formatted(.relative(presentation: .named)))",
+                            "\(StaticContent.InvoiceDetail.nextEscalationDue) \((recoveryState?.nextAvailableDate ?? Date()).formatted(.relative(presentation: .named)))",
                         subtitle: ""
                     )
                 }
@@ -346,7 +346,7 @@ struct InvoiceDetailView: View {
                 Section {
                     InvoiceInfoBanner(
                         title:
-                            "\(state.nextRecommendedStage?.displayName ?? "Next stage") is ready to send",
+                            StaticContent.InvoiceDetail.invoiceInfoBannerTitle(nextStageDisplayName: state.nextRecommendedStage?.displayName ?? ""),
                         subtitle: ""
                     )
                 }
@@ -365,8 +365,8 @@ struct InvoiceDetailView: View {
                         handleExternalAction()
                     } label: {
                         Label(
-                            "Proceed to External Action",
-                            systemImage: "arrow.right.circle.fill"
+                            StaticContent.InvoiceDetail.externalActionTitle,
+                            systemImage: StaticContent.InvoiceDetail.externalActionImage
                         )
                         .foregroundColor(.orange)
                     }
@@ -376,8 +376,8 @@ struct InvoiceDetailView: View {
                 EscalationHistoryView(invoice: invoice)
             } label: {
                 Label(
-                    "Escalation History",
-                    systemImage: "clock.arrow.circlepath"
+                    StaticContent.InvoiceDetail.escalationHistoryTitle,
+                    systemImage: StaticContent.InvoiceDetail.escalationHistoryImage
                 )
             }
         }
@@ -391,7 +391,7 @@ struct InvoiceDetailView: View {
             invoice.resolveDisputeWithPromise(date: date)
         case .declined:
             invoice.resolveDisputeAndResumeEscalation()
-            deleteInvoice(reason: .wontPay, note: "Client declined to pay")
+            deleteInvoice(reason: .wontPay, note: StaticContent.InvoiceDetail.clientDeclined)
         case .paid:
             invoice.resolveDisputeAndResumeEscalation()
             invoice.markAsPaid()
@@ -419,11 +419,11 @@ struct InvoiceDetailView: View {
             }
         } label: {
             HStack {
-                Label(escalationButtonTitle, systemImage: "paperplane.fill")
+                Label(escalationButtonTitle, systemImage: StaticContent.InvoiceDetail.esclateButtonPaperFillImage)
                 Spacer()
                 if !state.canEscalate && state.currentStage != .awaitingPayment
                 {
-                    Image(systemName: "clock")
+                    Image(systemName: StaticContent.InvoiceDetail.invoiceNotYetDueImage)
                         .foregroundColor(.secondary)
                         .font(.caption)
                 }
@@ -442,7 +442,7 @@ struct InvoiceDetailView: View {
                 Button {
                     withAnimation(.spring()) { showPauseConfirm = true }
                 } label: {
-                    Label("Pause Escalation", systemImage: "pause.circle.fill")
+                    Label(StaticContent.InvoiceDetail.pauseEscalationButtonTitle, systemImage: StaticContent.InvoiceDetail.pauseEscalationButtonImage)
                         .foregroundColor(
                             invoice.isPaused
                                 || viewModel?.recoveryState?.currentStage
@@ -465,8 +465,8 @@ struct InvoiceDetailView: View {
                             showResolveModal = true
                         } label: {
                             HStack(spacing: 4) {
-                                Image(systemName: "play.fill")
-                                Text("Resolve Dispute")
+                                Image(systemName: StaticContent.InvoiceDetail.manualResumeImage)
+                                Text(StaticContent.InvoiceDetail.manualResumeTitle)
                             }
                             .font(.subheadline.bold())
                             .foregroundColor(.white)
@@ -485,8 +485,8 @@ struct InvoiceDetailView: View {
     private var standardActionsSection: some View {
         Section {
             if isActiveInvoice && invoice.pauseReason != .dispute {
-                Button("Mark as Paid") { markAsPaid() }
-                Button("Archive Invoice", role: .destructive) {
+                Button(StaticContent.InvoiceList.markAsPaidButton) { markAsPaid() }
+                Button(StaticContent.InvoiceList.archiveInvoiceButton, role: .destructive) {
                     withAnimation(.spring()) { showDeleteConfirm = true }
                 }
             }
@@ -498,16 +498,16 @@ struct InvoiceDetailView: View {
     private var customerReplyDialog: some View {
         VStack(spacing: 0) {
             VStack(spacing: 12) {
-                Image(systemName: "questionmark.bubble.fill")
+                Image(systemName: StaticContent.InvoiceDetail.customerReplyDialogImage)
                     .font(.system(size: 40))
                     .foregroundColor(.blue)
                     .padding(.top, 10)
 
-                Text("Check Client Response")
+                Text(StaticContent.InvoiceDetail.checkClientResponseTitle)
                     .font(.system(size: 20, weight: .bold, design: .rounded))
 
                 Text(
-                    "Has the client replied? If so, you should pause to review their response."
+                    StaticContent.InvoiceDetail.clientResponseQuestion
                 )
                 .font(.subheadline)
                 .foregroundColor(.secondary)
@@ -521,7 +521,7 @@ struct InvoiceDetailView: View {
                     showCustomerReplyModal = false
                     path.append(AppRoute.escalationLadder(invoice))
                 } label: {
-                    Text("No reply, continue escalation")
+                    Text(StaticContent.InvoiceDetail.clientResponseNotReceived)
                         .font(.headline)
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
@@ -536,7 +536,7 @@ struct InvoiceDetailView: View {
                         withAnimation(.spring()) { showPauseConfirm = true }
                     }
                 } label: {
-                    Text("Yes, review response")
+                    Text(StaticContent.InvoiceDetail.clientResponseReceived)
                         .font(.headline)
                         .foregroundColor(.blue)
                         .frame(maxWidth: .infinity)
@@ -548,7 +548,7 @@ struct InvoiceDetailView: View {
                 Button {
                     withAnimation { showCustomerReplyModal = false }
                 } label: {
-                    Text("Not now")
+                    Text(StaticContent.InvoiceDetail.notNow)
                         .font(.subheadline)
                         .foregroundColor(.gray)
                         .padding(.vertical, 8)
@@ -614,12 +614,17 @@ struct InvoiceDetailView: View {
         invoice.lastEmailActionResult = .idle
         draftExists = false
         invoice.markAsPaid()
+        AnalyticsManager.shared.capture(.invoiceMarkedPaid,screen: .invoiceDetail,properties: [
+            StaticContent.InvoiceList.emailLabel: userViewModel.email
+        ])
         do {
             try context.save()
             viewModel?.refreshState()
             dismiss()
         } catch {
-            print(error.localizedDescription)
+            AnalyticsManager.shared.logError(error.localizedDescription,screen: .invoiceList,attributes: [
+                StaticContent.InvoiceList.emailLabel: userViewModel.email
+            ])
         }
 
     }
@@ -628,12 +633,27 @@ struct InvoiceDetailView: View {
         invoice.lastEmailActionResult = .idle
         draftExists = false
         invoice.softDelete(reason: reason, note: note)
+        AnalyticsManager.shared.capture(
+            .invoiceArchived,
+            screen: .invoiceDetail,
+            properties: [
+                StaticContent.InvoiceList.emailLabel: userViewModel.email,
+                StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceList.screenLabelValue
+            ]
+        )
         do {
             try context.save()
             viewModel?.refreshState()
             dismiss()
         } catch {
-            print(error.localizedDescription)
+            AnalyticsManager.shared.logError(
+                StaticContent.InvoiceList.errorDeletingMessage,
+                screen: .invoiceDetail,
+                attributes: [
+                    StaticContent.InvoiceList.emailLabel: userViewModel.email,
+                    StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceList.screenLabelValue
+                ]
+            )
         }
 
     }

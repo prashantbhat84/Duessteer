@@ -33,6 +33,7 @@ final class UserViewModel {
     func updateEmail(_ email: String) {
         self.email = email
         UserDefaults.standard.set(email, forKey: "email")
+        AnalyticsManager.shared.identifyUser(email: email)
     }
 
     func updatePremium(_ premium: Bool) {
