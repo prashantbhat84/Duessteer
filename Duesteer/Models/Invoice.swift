@@ -10,7 +10,6 @@ enum EmailActionResult: String, Codable {
 }
 enum ArchiveCategory: String, CaseIterable, Codable {
     case wontPay
-    case paidOutside
     case notWorthIt
     case manual
     case externalHelpRequired
@@ -18,11 +17,19 @@ enum ArchiveCategory: String, CaseIterable, Codable {
     var displayName: String {
         switch self {
         case .wontPay: return "Client won’t pay"
-        case .paidOutside: return "Paid outside app"
         case .notWorthIt: return "Not worth pursuing"
         case .manual: return "Closed manually"
         case .externalHelpRequired: return "Recovery Journey Completed"
         }
+    }
+}
+extension ArchiveCategory {
+    static var lossReasons: [ArchiveCategory] {
+        [
+            .wontPay,
+            .notWorthIt,
+            .manual
+        ]
     }
 }
 
