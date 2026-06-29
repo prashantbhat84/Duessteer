@@ -307,13 +307,18 @@ struct AddInvoiceView: View {
                 )
             }
         }
-        AnalyticsManager.shared.capture(.invoiceCreated,screen: .addInvoice, properties: [
-            "email": userViewModel.email,
-            "amount": "\(invoice.amount)",
-             "currency": invoice.currency.description,
-            "invoice_number": invoice.invoiceNumber,
-            "free_invoice_count": "\(userViewModel.usedWorkflowCount)"
-        ])
+       
+        AnalyticsManager.shared.capture(.invoiceCreated, screen: .addInvoice, properties: [
+            StaticContent.InvoiceList.emailLabel : userViewModel.email,
+            StaticContent.InvoiceList.screenLabel: StaticContent.AddInvoice.screenLabelValue,
+            StaticContent.postHogScreenLabel: StaticContent.AddInvoice.postHogLabelValue,
+            StaticContent.AddInvoice.amount: "\(invoice.amount)",
+            StaticContent.currency: invoice.currency.description,
+            StaticContent.postHogInvoiceNumber: invoice.invoiceNumber,
+            StaticContent.freeInvoiceCount: "\(userViewModel.usedWorkflowCount)"
+        ]
+        )
+        
         dismiss()
     }
 }

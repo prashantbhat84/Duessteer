@@ -90,11 +90,17 @@ class SubscriptionManager {
 
     func updatePurchasedProducts() async {
         for await result in Transaction.currentEntitlements {
-            guard let transaction = try? checkVerified(result) else { continue }
-            if transaction.revocationDate == nil {
-                purchasedProductIDs.insert(transaction.productID)
-            } else {
-                purchasedProductIDs.remove(transaction.productID)
+            do {
+                let transaction = try checkVerified(result)
+                if transaction.revocationDate == nil {
+                    purchasedProductIDs.insert(transaction.productID)
+                } else {
+                    purchasedProductIDs.remove(transaction.productID)
+                }
+            } catch {
+                // Verification failed; optionally record the error and continue
+                errorMessage = error.localizedDescription
+                continue
             }
         }
     }
@@ -126,3 +132,4 @@ class SubscriptionManager {
 enum StoreError: Error {
     case failedVerification
 }
+

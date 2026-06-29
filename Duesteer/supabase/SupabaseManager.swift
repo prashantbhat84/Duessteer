@@ -76,6 +76,20 @@ final class SupabaseManager {
             supabaseKey: "sb_publishable_5HpQYAZlfaX7WACiqv18ag_9GXc5xo0"
         )
     }
+    func deleteUserAccount (email: String) async throws -> Bool{
+        do {
+            let response = try await client
+                .from("users")
+                .delete()
+                .eq("email", value: email)
+                .execute()
+
+            return true
+        } catch {
+            // If any error occurs during delete, return false
+            return false
+        }
+    }
     func createOrUpdateUser(
         email: String,
         name: String

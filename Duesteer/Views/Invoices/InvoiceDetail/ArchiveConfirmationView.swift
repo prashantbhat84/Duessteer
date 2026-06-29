@@ -7,6 +7,18 @@ struct ArchiveConfirmationView: View {
     var recoveryState: RecoveryState
     @State private var selectedReason: ArchiveCategory? = .manual
     @State private var note: String = ""
+    
+    private var overdueText: String {
+        let days = recoveryState.daysOverdue
+
+        if days <= 0 {
+            return "Payment of \(invoice.formattedAmount) is due today."
+        } else if days == 1 {
+            return "Payment of \(invoice.formattedAmount) is overdue by 1 day."
+        } else {
+            return "Payment of \(invoice.formattedAmount) is overdue by \(days) days."
+        }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -21,22 +33,26 @@ struct ArchiveConfirmationView: View {
 
                 VStack(alignment: .leading, spacing: 12) {
                     Text(
-                        "\(invoice.amount.formatted()) is overdue by \(recoveryState.daysOverdue) days."
+                        "\(overdueText)"
                     )
                     .font(.subheadline)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 20)
 
-                    ForEach(ArchiveCategory.allCases, id: \.self) { reason in
+
+                    ForEach(ArchiveCategory.lossReasons, id: \.self) { reason in
                         Button {
                             selectedReason = reason
                         } label: {
                             HStack {
                                 Text(reason.displayName)
+
                                 Spacer()
+
                                 if selectedReason == reason {
                                     Image(systemName: "checkmark")
+                                        .font(.headline)
                                 }
                             }
                             .padding()
@@ -90,3 +106,4 @@ struct ArchiveConfirmationView: View {
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 }
+

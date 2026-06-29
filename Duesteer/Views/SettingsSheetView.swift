@@ -7,6 +7,15 @@
 
 import Foundation
 import SwiftUI
+import SwiftData
+import UserNotifications
+
+// Local error to represent delete account failures specific to this view
+private enum DeleteAccountError: Error {
+    case missingEmail
+    case remoteDeleteFailed
+}
+
 
 enum AppInfo {
 
@@ -25,6 +34,8 @@ enum AppInfo {
 }
 
 struct SettingsSheetView: View {
+    @Environment(\.modelContext) private var modelContext
+
     @Environment(\.openURL) private var openURL
 
     let onUpgradeTapped: () -> Void
@@ -38,6 +49,8 @@ struct SettingsSheetView: View {
     @Environment(SubscriptionManager.self)
     private var subscriptionManager
 
+    @Environment(\.dismiss) private var dismiss
+
     @State private var showDeleteConfirmation = false
     @State private var selectedEmailDraft: EmailDraft?
     @State private var showEmailComposer = false
@@ -45,7 +58,6 @@ struct SettingsSheetView: View {
     private func openSupportEmail(_ type: SupportEmailType) {
         let supportEmail = appConfigViewModel.supportEmail
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        print(supportEmail)
         guard !supportEmail.isEmpty else {
             return
         }
@@ -59,14 +71,23 @@ struct SettingsSheetView: View {
             )
         )
 
-        print(draft)
+        // Determine analytics event based on support email type
+        let eventType: AnalyticsEvent
+        switch type {
+        case .support:
+            eventType = .supportTapped
+        case .featureRequest:
+            eventType = .featureRequest
+        case .bugReport:
+            eventType = .bugReport
+        }
+
         AnalyticsManager.shared.capture(
-            .supportTapped,
+            eventType,
             screen: .settings,
             properties: [
                 StaticContent.InvoiceList.emailLabel: userViewModel.email,
-                StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceList
-                    .screenLabelValue,
+                StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceList.screenLabelValue,
             ]
         )
 
@@ -77,6 +98,20 @@ struct SettingsSheetView: View {
             EmailClipboardService.copy(draft)
             showEmailCopiedAlert = true
         }
+    }
+    @MainActor
+    private func deleteAllLocalAppData() throws {
+        let events = try modelContext.fetch(FetchDescriptor<EscalationEvent>())
+        for event in events {
+            modelContext.delete(event)
+        }
+
+        let invoices = try modelContext.fetch(FetchDescriptor<Invoice>())
+        for invoice in invoices {
+            modelContext.delete(invoice)
+        }
+
+        try modelContext.save()
     }
     var body: some View {
         NavigationStack {
@@ -108,9 +143,38 @@ struct SettingsSheetView: View {
 
                 Button(StaticContent.AddInvoice.cancelButton, role: .cancel) {}
 
-                Button(StaticContent.settings.deleteButton, role: .destructive)
-                {
-                    // TODO: Delete account
+                Button(StaticContent.settings.deleteButton, role: .destructive) {
+                    // Perform async work from a synchronous button action
+                    Task {
+                        do {
+                            let email = userViewModel.email.trimmingCharacters(in: .whitespacesAndNewlines)
+                            guard !email.isEmpty else {
+                                throw DeleteAccountError.missingEmail
+                            }
+                            let deletedUserResponse = try await SupabaseManager.shared.deleteUserAccount(email: userViewModel.email)
+                            guard deletedUserResponse else {
+                                throw DeleteAccountError.remoteDeleteFailed
+                            }
+                            userViewModel.clearLocalUser()
+                            do {
+                              try deleteAllLocalAppData()
+                            } catch{
+                                print(error.localizedDescription)
+                            }
+                            UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+                            UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+                            showDeleteConfirmation = false
+                            dismiss()
+                            
+                        } catch {
+                            // Handle error appropriately (log/capture or show an alert)
+                            AnalyticsManager.shared.capture(.supabaseApiError, screen: .settings, properties: [
+                                "context": "delete_user_account",
+                                "message": String(describing: error.localizedDescription),
+                                "email": userViewModel.email
+                            ])
+                        }
+                    }
                 }
 
             } message: {
@@ -476,3 +540,4 @@ extension SettingsSheetView {
         .padding()
     }
 }
+

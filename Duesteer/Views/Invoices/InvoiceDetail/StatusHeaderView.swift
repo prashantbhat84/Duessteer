@@ -22,7 +22,6 @@ struct StatusHeaderView: View {
         case 1:
             return (StaticContent.EscalationLadder.paymentDueTomm, .blue)
         case 2...7:
-//            return ("Payment due in \(daysUntilDue) days", .blue)
             return (StaticContent.EscalationLadder.dueMessage(indicator: true, value: String(daysUntilDue)), .blue)
         default:
             return (
@@ -62,15 +61,54 @@ struct StatusHeaderView: View {
             return  StaticContent.EscalationLadder.notDueInvoice
         }
     }
+    private var nextAvailableText: String? {
+        guard invoice.paidAt == nil,
+              invoice.deletedAt == nil,
+              state.status == .waiting,
+              let nextDate = state.nextAvailableDate
+        else {
+            return nil
+        }
 
+        if invoice.isPaused {
+            return "Resumes after \(nextDate.formatted(date: .abbreviated, time: .shortened))"
+        }
+
+        if state.currentStage == .formalDemandLetter {
+            return "Deadline: \(nextDate.formatted(date: .abbreviated, time: .shortened))"
+        }
+
+        if state.daysOverdue > 0 {
+            return "Next follow-up after \(nextDate.formatted(date: .abbreviated, time: .shortened))"
+        }
+
+        return nil
+    }
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(invoice.clientName)
-                .font(.headline)
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(invoice.clientName)
+                        .font(.headline)
 
-            Text(invoice.invoiceNumber)
-                .font(.largeTitle)
-                .bold()
+                    Text(invoice.formattedAmount)
+                        .font(.largeTitle)
+                        .bold()
+
+                    HStack(spacing: 8) {
+                        Text("\(StaticContent.invoiceNumber) \(invoice.invoiceNumber)")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+
+                        StatusBadge(
+                            title: invoice.clientType.rawValue,
+                            color: .blue
+                        )
+                    }
+                }
+
+                Spacer()
+            }
             if invoice.isPaused && invoice.deletedAt == nil
                 && invoice.paidAt == nil
             {
@@ -114,12 +152,20 @@ struct StatusHeaderView: View {
             } else if invoice.paidAt == nil && state.daysOverdue > 0
                 && invoice.deletedAt == nil
             {
+                
                 Text(
-                    "\(state.daysOverdue) \(StaticContent.RowView.daysOverDue)"
+//                    "\(state.daysOverdue) \(StaticContent.rowView.daysOverdue())"
+                    StaticContent.RowView.daysOverdue(noOfDays: Int(state.daysOverdue))
                 )
                 .font(.title3)
                 .bold()
                 .foregroundStyle(urgencyColor)
+                if let nextAvailableText {
+                    Text(nextAvailableText)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                
             } else if invoice.deletedAt != nil {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {

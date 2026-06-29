@@ -5,17 +5,19 @@
 //  Created by Prashant Bhat on 20/06/26.
 //
 
-
 import Foundation
 import PostHog
 
 enum AnalyticsEvent: String {
-    case setupCompleted = "setup_completed"
-    case invoiceListLoaded = "invoice_list_loaded"
+    case setupCompleted = "user_onboarded"
+
+    case invoiceListLoaded = "invoice_list_viewed"
+    case invoiceDetailsLoaded = "invoice_details_viewed"
 
     case invoiceCreated = "invoice_created"
     case invoiceMarkedPaid = "invoice_marked_paid"
     case invoiceArchived = "invoice_archived"
+    case invoicePaused = "invoice_paused"
 
     case escalationPreviewed = "escalation_previewed"
     case escalationSent = "escalation_sent"
@@ -34,8 +36,13 @@ enum AnalyticsEvent: String {
     case restorePurchasesTapped = "restore_purchases_tapped"
 
     case supportTapped = "support_tapped"
+    case featureRequest = "feature_request_submitted"
+    case bugReport = "bug_report_submitted"
     case pdfExported = "pdf_exported"
     case externalActionViewed = "external_action_viewed"
+
+    case supabaseApiError = "supabase_api_error"
+
 }
 enum AnalyticsScreen: String {
     case setup = "setup"
@@ -93,7 +100,8 @@ final class AnalyticsManager {
                 "message_preview",
                 "messagePreview",
                 "pdf_content",
-                "pdfContent"
+                "pdfContent",
+
             ]
 
             for key in blockedKeys {
@@ -107,7 +115,8 @@ final class AnalyticsManager {
     }
 
     func identifyUser(email: String) {
-        let normalizedEmail = email
+        let normalizedEmail =
+            email
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .lowercased()
 
@@ -120,7 +129,10 @@ final class AnalyticsManager {
             ],
             userPropertiesSetOnce: [
                 "first_seen_platform": "ios",
-                "first_identified_at": ISO8601DateFormatter().string(from: Date())
+
+                "first_identified_at": ISO8601DateFormatter().string(
+                    from: Date()
+                ),
             ]
         )
     }
@@ -140,7 +152,11 @@ final class AnalyticsManager {
         PostHogSDK.shared.capture(event.rawValue, properties: mergedProperties)
     }
 
-    func logInfo(_ message: String,screen:AnalyticsScreen? = nil, attributes: [String: Any] = [:]) {
+    func logInfo(
+        _ message: String,
+        screen: AnalyticsScreen? = nil,
+        attributes: [String: Any] = [:]
+    ) {
         PostHogSDK.shared.captureLog(
             message,
             level: .info,
@@ -148,7 +164,11 @@ final class AnalyticsManager {
         )
     }
 
-    func logError(_ message: String,screen:AnalyticsScreen?=nil, attributes: [String: Any] = [:]) {
+    func logError(
+        _ message: String,
+        screen: AnalyticsScreen? = nil,
+        attributes: [String: Any] = [:]
+    ) {
         PostHogSDK.shared.captureLog(
             message,
             level: .error,

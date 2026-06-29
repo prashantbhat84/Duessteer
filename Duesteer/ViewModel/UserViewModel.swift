@@ -24,6 +24,18 @@ final class UserViewModel {
         self.usedWorkflowCount = UserDefaults.standard.integer(forKey: "usedWorkflowCount")
 
     }
+    @MainActor
+    func clearLocalUser() {
+        senderName = ""
+        email = ""
+        isPremium = false
+        usedWorkflowCount = 0
+
+        UserDefaults.standard.removeObject(forKey: "senderName")
+        UserDefaults.standard.removeObject(forKey: "email")
+        UserDefaults.standard.removeObject(forKey: "isPremium")
+        UserDefaults.standard.removeObject(forKey: "usedWorkflowCount")
+    }
 
     func updateName(_ name: String) {
         senderName = name

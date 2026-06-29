@@ -89,13 +89,10 @@ final class NotificationManager: NSObject, ObservableObject {
         content.body = body
         content.sound = .default
 
-        var components = Calendar.current.dateComponents(
+        let components = Calendar.current.dateComponents(
             [.year, .month, .day, .hour, .minute],
             from: fireDate
         )
-        components.hour = 9
-        components.minute = 0
-        components.second = 0
 
         let trigger = UNCalendarNotificationTrigger(
             dateMatching: components,
@@ -157,5 +154,4 @@ final class NotificationManager: NSObject, ObservableObject {
                 )
             }
     }
-
 }

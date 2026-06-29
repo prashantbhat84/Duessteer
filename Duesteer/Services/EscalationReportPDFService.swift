@@ -11,7 +11,7 @@ import SwiftData
 
 final class EscalationReportPDFService {
     
-    
+  
     
     
     enum AppInfo {

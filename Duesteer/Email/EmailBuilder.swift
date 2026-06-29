@@ -13,23 +13,30 @@ func buildEmail(
     invoice: Invoice,
     senderName: String
 ) -> EmailContent? {
-    // 1. Guard: only build when action is required
     guard state.status == .actionRequired else { return nil }
     guard let stage = state.nextRecommendedStage else { return nil }
 
-    // 2. 🔥 Base template (NOW PASSES URGENCY)
-    let base = getBaseTemplate(stage: stage, urgency: state.urgency)
+    let effectiveUrgency = boostUrgency(
+        base: state.urgency,
+        invoice: invoice
+    )
 
-    // 3. Apply modifiers (ordered pipeline)
+    let base = getBaseTemplate(
+        stage: stage,
+        urgency: effectiveUrgency
+    )
+
     let behavior = applyClientBehavior(
         base,
         clientType: invoice.clientType,
-        stage: stage
+        stage: stage,
+        urgency: effectiveUrgency
     )
 
     let dispute = applyDisputeReentry(
         behavior,
-        invoice: invoice
+        invoice: invoice,
+        stage: stage
     )
 
     let promise = applyPromisePressure(
@@ -38,15 +45,12 @@ func buildEmail(
         stage: stage
     )
 
-    let effectiveUrgency = boostUrgency(
-        base: state.urgency,
-        invoice: invoice
-    )
-
     let urgencyApplied = applyUrgency(
         promise,
         urgency: effectiveUrgency,
-        daysOverdue: state.daysOverdue
+        daysOverdue: state.daysOverdue,
+        stage: stage,
+        clientType: invoice.clientType
     )
 
     let finalTemplate = enhanceCTA(
@@ -54,10 +58,9 @@ func buildEmail(
         stage: stage
     )
 
-    // 4. Subject selection
     let subjectList = subjectVariants(
         stage: stage,
-        urgency: state.urgency,
+        urgency: effectiveUrgency,
         daysOverdue: state.daysOverdue,
         invoice: invoice
     )
@@ -67,11 +70,9 @@ func buildEmail(
         invoiceId: invoice.id.uuidString
     )
 
-    // 5. Inject subject into template
     var templateWithSubject = finalTemplate
     templateWithSubject.subject = subject
 
-    // 6. Render final email
     return templateWithSubject.render(
         invoice: invoice,
         state: state,

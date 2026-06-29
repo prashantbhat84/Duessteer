@@ -1,5 +1,8 @@
 import Foundation
 import SwiftData
+import SwiftUI
+
+
 
 enum EmailActionResult: String, Codable {
     case idle
@@ -78,7 +81,9 @@ final class Invoice {
     }
     var hasBrokenPromise: Bool {
         guard let promisedPaymentDate else { return false }
-
+        AnalyticsManager.shared.capture(.promiseBroken, screen: .invoiceDetail,properties: [
+            "email":UserDefaults.standard.string(forKey: "userEmail") ?? ""
+        ])
         return Date() > promisedPaymentDate
             && paidAt == nil
     }
@@ -114,9 +119,9 @@ final class Invoice {
 
     enum ClientType: String, CaseIterable, Identifiable {
         case newClient = "New client"
-        case paysOnTime = "Usually pays on time"
-        case paysLate = "Often pays late"
-        case hardToReach = "Hard to get a response"
+        case paysOnTime = "Pays on time"
+        case paysLate = "Pays late"
+        case hardToReach = "Hard to reach"
 
         var id: String { rawValue }
 
@@ -244,6 +249,15 @@ final class Invoice {
             messagePreview: "Dispute raised"
         )
         escalationEvents.append(event)
+        AnalyticsManager.shared.capture(
+            .disputeCreated,
+            screen: .invoiceDetail,
+            properties: [
+                StaticContent.InvoiceList.emailLabel : UserDefaults.standard.string(forKey: "userEmail") ?? "",
+                StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
+                StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
+            ]
+        )
         NotificationManager.shared.cancelAllNotifications(for: self.id)
         
     }

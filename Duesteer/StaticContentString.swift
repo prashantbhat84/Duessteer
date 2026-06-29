@@ -30,6 +30,10 @@ enum StaticContent {
     static let filter = "Filter"
     static let unknown = "Unknown"
     static let invoiceNumber = "Invoice #"
+    static let currency = "currency"
+   static let postHogInvoiceNumber = "invoice_number"
+    static let freeInvoiceCount = "free_invoice_count"
+
     /// No Invoice Screen
     enum NoInvoices {
         static let noInvoiceTitle = "No Invoices Found"
@@ -37,6 +41,12 @@ enum StaticContent {
             "Add your first invoice to stat tracking payments."
         static let noInvoiceActionButton = "Add Invoice"
         static let noInvoiceImage = "doc.text"
+    }
+    // external action screen
+    enum ExternalAction{
+        static let postHogLabelValue = "External Action View"
+        static let screenLabelValue = "external_action"
+        
     }
 
     /// Add Invoice Screen
@@ -58,6 +68,8 @@ enum StaticContent {
         static let successTitle = "Success"
         static let errorTitle = "Error"
         static let defaultCurrency = "USD"
+        static let postHogLabelValue = "Add Invoice View"
+        static let screenLabelValue = "add_invoice"
         static let amount = "Amount"
         static let amountPlaceHolderText = "0.00"
         static let archivedInvoiceMessage = "Invoice Archived"
@@ -102,6 +114,13 @@ enum StaticContent {
     enum RowView {
         static let archived = "Archived"
         static let daysOverDue = "days overdue"
+        static let dayOverDue = "day overdue"
+        static func daysOverdue(noOfDays: Int)-> String{
+            if noOfDays == 1 {
+                return "\(noOfDays) day overdue"
+            }
+            return "\(noOfDays) days overdue"
+        }
         static let next = "Next: "
         static let stageCompleted = "Stage: Completed"
         static let stage = "Stage: "
@@ -158,7 +177,7 @@ enum StaticContent {
         static let pausedBannerTitle = "Escalation paused due to dispute"
         static let pausedBannerSubTitle =
             "No reminders will be sent until you resume."
-        static let nextEscalationDue = "Next escalation due"
+        static let nextEscalationDue = "Next follow-up due"
         static func invoiceInfoBannerTitle(nextStageDisplayName: String)
             -> String
         {
@@ -186,6 +205,8 @@ enum StaticContent {
         static let clientResponseReceived = "Yes, review response"
         static let notNow = "Not now"
         static let invoiceInfoBannerImage = "info.bubble.fill"
+        static let screenLabelValue = "invoice_detail"
+        static let postHogLabelValue = "Invoice Detail view"
     }
     enum ResolveDisputeModal {
         static let clientPaid = "Client paid"

@@ -9,6 +9,8 @@ import SwiftUI
 
 struct ExternalHelpView: View {
     let invoice: Invoice
+    @Environment(UserViewModel.self)
+    private var userViewModel
 
     var body: some View {
         ScrollView {
@@ -52,9 +54,12 @@ struct ExternalHelpView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
-            AnalyticsManager.shared.capture(.externalActionViewed,screen: .externalAction,properties: [
-                "email":UserDefaults.standard.string(forKey: "email")!
-            ])
+            AnalyticsManager.shared.capture(.externalActionViewed, screen: .externalAction, properties: [
+                StaticContent.InvoiceList.emailLabel : userViewModel.email,
+                StaticContent.InvoiceList.screenLabel: StaticContent.ExternalAction.screenLabelValue,
+                StaticContent.postHogScreenLabel: StaticContent.ExternalAction.postHogLabelValue,
+            ]
+            )
             invoice.softDelete(reason: .externalHelpRequired, note: "")
         }
     }

@@ -64,22 +64,34 @@ struct RecoveryEngine {
         var nextRecommendedStage: EscalationStage? = nil
         var canEscalate = false
 
+//        if cooldownExpired {
+//
+//            let nextRaw = currentStage.rawValue + 1
+//
+//            if let nextStage = EscalationStage(rawValue: nextRaw),
+//               isEscalationStage(nextStage) {
+//
+//                // Prevent overshooting target
+//                let allowedRaw = min(nextStage.rawValue, targetStage.rawValue)
+//
+//                if let finalStage = EscalationStage(rawValue: allowedRaw),
+//                   finalStage.rawValue > currentStage.rawValue {
+//
+//                    nextRecommendedStage = finalStage
+//                    canEscalate = true
+//                }
+//            }
+//        }
         if cooldownExpired {
 
             let nextRaw = currentStage.rawValue + 1
 
             if let nextStage = EscalationStage(rawValue: nextRaw),
-               isEscalationStage(nextStage) {
+               isEscalationStage(nextStage),
+               nextStage.rawValue > currentStage.rawValue {
 
-                // Prevent overshooting target
-                let allowedRaw = min(nextStage.rawValue, targetStage.rawValue)
-
-                if let finalStage = EscalationStage(rawValue: allowedRaw),
-                   finalStage.rawValue > currentStage.rawValue {
-
-                    nextRecommendedStage = finalStage
-                    canEscalate = true
-                }
+                nextRecommendedStage = nextStage
+                canEscalate = true
             }
         }
 
@@ -152,7 +164,7 @@ struct RecoveryEngine {
         } else if isPromiseExpired {
             reason = "Promise date reached. Ready to resume."
         } else {
-            reason = "Paused until \(invoice.pauseUntil?.formatted(date: .abbreviated, time: .omitted) ?? "manual resume")."
+            reason = "Paused until \(invoice.pauseUntil?.formatted(date: .abbreviated, time: .shortened) ?? "manual resume")."
         }
 
         return RecoveryState(
@@ -240,6 +252,23 @@ struct RecoveryEngine {
         return Calendar.current.date(byAdding: .day, value: interval, to: lastSent) ?? Date()
         
     }
+//    private func computeUrgency(
+//        daysOverdue: Int,
+//        clientType: Invoice.ClientType
+//    ) -> RecoveryState.UrgencyLevel {
+//
+//        let base: RecoveryState.UrgencyLevel
+//
+//        if daysOverdue > 45 { base = .high }
+//        else if daysOverdue > 14 { base = .medium }
+//        else { base = .low }
+//
+//        if clientType == .paysOnTime && base == .high {
+//            return .medium
+//        }
+//
+//        return base
+//    }
     private func computeUrgency(
         daysOverdue: Int,
         clientType: Invoice.ClientType
@@ -247,12 +276,18 @@ struct RecoveryEngine {
 
         let base: RecoveryState.UrgencyLevel
 
-        if daysOverdue > 45 { base = .high }
-        else if daysOverdue > 14 { base = .medium }
-        else { base = .low }
+        switch daysOverdue {
+        case Int.min...0:
+            base = .none
 
-        if clientType == .paysOnTime && base == .high {
-            return .medium
+        case 1...14:
+            base = .low
+
+        case 15...29:
+            base = .medium
+
+        default:
+            base = .high
         }
 
         return base

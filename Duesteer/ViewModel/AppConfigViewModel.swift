@@ -6,6 +6,7 @@
 //
 
 import Observation
+import Foundation
 
 @MainActor
 @Observable
@@ -27,6 +28,7 @@ final class AppConfigViewModel {
     var yearlyPriceDisplay: String = "$59.99/year"
     var yearlyPriceAmount: String = "59.99"
     var yearlyMonthlyEquivalent: String = "About $5/month, billed yearly"
+    var appName : String = ""
 
 
     func load(config: AppConfig) {
@@ -47,6 +49,14 @@ final class AppConfigViewModel {
         yearlyPriceDisplay = config.yearlyPriceDisplay
         yearlyPriceAmount = config.yearlyPriceAmount
         yearlyMonthlyEquivalent = config.yearlyMonthlyEquivalent
+        
+    }
+    func setAppName() {
+        let appName =
+        Bundle.main.object(
+            forInfoDictionaryKey: "CFBundleDisplayName"
+        ) as? String ?? "PayChaser2"
+        self.appName = appName
         
     }
 }

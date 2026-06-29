@@ -46,6 +46,18 @@ final class EmailComposerService {
             nextAvailableDate: recoveryState.nextAvailableDate,
             status: recoveryState.status
         )
+        print(effectiveState)
+        print("===== EMAIL STATE DEBUG =====")
+        print("invoiceNumber:", invoice.invoiceNumber)
+        print("clientType:", invoice.clientType.rawValue)
+        print("dueDate:", invoice.dueDate)
+        print("gracePeriod:", invoice.gracePeriod)
+        print("currentStage:", effectiveState.currentStage)
+        print("nextRecommendedStage:", effectiveState.nextRecommendedStage as Any)
+        print("daysOverdue:",effectiveState.daysOverdue)
+        print("urgency:", effectiveState.urgency)
+        print("status:", effectiveState.status)
+        print("=============================")
 
         guard let email = Duesteer.buildEmail(
             state: effectiveState,

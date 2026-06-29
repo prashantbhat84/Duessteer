@@ -221,9 +221,9 @@ private func friendlyReminderBase(
             body: """
             Following up on invoice #{invoiceId} for {amount}, which is now {daysOverdue} days overdue.
 
-            Just wanted to check where things stand and when I should expect payment.
+            I wanted to check whether anything is blocking payment from being processed.
             """,
-            cta: "Can you confirm the expected payment date?"
+            cta: "If payment has already been initiated, please share the payment reference or expected credit date. Otherwise, please confirm the expected payment timeline."
         )
 
     case .high:
@@ -231,12 +231,11 @@ private func friendlyReminderBase(
             subject: "",
             opener: "Hi {clientName},",
             body: """
-            Following up again on invoice #{invoiceId} for {amount}.
+            Following up on invoice #{invoiceId} for {amount}, which is now {daysOverdue} days overdue.
 
-            It's now {daysOverdue} days overdue, so I wanted to follow up directly on the payment status.           
-            
+            This invoice is now significantly overdue, so I need to understand the current payment status.
             """,
-            cta: " Please let me know where things currently stand"
+            cta: "If payment has already been initiated, please share the payment reference or expected credit date. Otherwise, please confirm when payment will be completed."
         )
 
     case .none:

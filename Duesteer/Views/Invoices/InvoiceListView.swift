@@ -162,6 +162,7 @@ struct InvoiceListView: View {
             } else {
                 // Using the computed property directly here ensures
                 // the tab change reflects the data immediately.
+                
                 ForEach(filteredInvoices) { invoice in
                     row(invoice)
                 }

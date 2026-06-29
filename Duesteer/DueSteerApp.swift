@@ -20,10 +20,12 @@ struct DueSteerApp: App {
         AnalyticsManager.shared.configure()
         UNUserNotificationCenter.current().delegate =
             NotificationDelegate.shared
+
     }
     var body: some Scene {
         WindowGroup {
             RootView()
+                .preferredColorScheme(.light)
                 .environmentObject(appState)
                 .environment(userViewModel)
                 .environment(appConfigViewModel)
