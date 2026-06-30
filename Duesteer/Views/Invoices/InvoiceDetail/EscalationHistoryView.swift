@@ -13,6 +13,8 @@ struct EscalationHistoryView: View {
     @State private var exportURL: URL?
     @State private var showShareSheet = false
     @State private var isPreparingShare = false
+    @Environment(UserViewModel.self)
+    private var userViewModel
     
     // MARK: - Derived Data
     
@@ -144,9 +146,6 @@ struct EscalationHistoryView: View {
                 .padding(.top, 8)
             
             if let last = invoice.lastEscalationSentAt {
-//                Text(
-//                    "Last activity: \(last.formatted(date: .abbreviated, time: .shortened))"
-//                )
                 Text (StaticContent.EscalationHistory.getDetails(key: 3, value: (last.formatted(date: .abbreviated, time: .shortened))))
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -157,7 +156,6 @@ struct EscalationHistoryView: View {
                 if latest.type == .paid {
                     Text(StaticContent.EscalationHistory.paidStatus)
                 } else {
-//                    Text("Current Stage: \(latest.stage?.displayName ?? "Not yet due")")
                     Text(StaticContent.EscalationHistory.notYetDue(displayName: latest.stage?.displayName))
                 }
             }
@@ -166,6 +164,11 @@ struct EscalationHistoryView: View {
     
     // MARK: - Actions
     private func exportPDF() {
+        AnalyticsManager.shared.capture(.pdfExported,screen: .escalationHistory, properties: [
+            StaticContent.InvoiceList.emailLabel : userViewModel.email,
+            StaticContent.InvoiceList.screenLabel: StaticContent.EscalationHistory.screenLabelValue,
+            StaticContent.postHogScreenLabel: StaticContent.EscalationHistory.postHogLabelValue,
+        ])
         isPreparingShare = true
         
         let report = EscalationReport.from(invoice: invoice)

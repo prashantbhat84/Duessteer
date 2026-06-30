@@ -324,6 +324,8 @@ enum StaticContent {
         static func notYetDue(displayName: String?) -> String {
             return "Current Stage: \(displayName ?? "Not yet due")"
         }
+        static let postHogLabelValue = "Escalation History View"
+        static let screenLabelValue = "escalation_history"
     }
     enum paywall {
         static let monthlyPremium = "premium_monthly"
@@ -348,6 +350,8 @@ enum StaticContent {
         static let terms =
             "By subscribing you agree to our Terms & Conditions and Privacy Policy."
         static let featureImage = "checkmark.circle.fill"
+        static let postHogLabelValue = "PayWall View"
+        static let screenLabelValue = "paywall_viewed"
     }
     enum settings {
         static let infoDictionary = "CFBundleShortVersionString"

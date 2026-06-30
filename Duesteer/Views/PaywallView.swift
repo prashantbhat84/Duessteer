@@ -14,6 +14,8 @@ struct PaywallView: View {
     private var appConfigViewModel
     @Environment(SubscriptionManager.self)
     private var subscriptionManager
+    @Environment(UserViewModel.self)
+    private var userViewModel
     let onPurchaseSuccess: (() -> Void)?
     @State private var selectedPlan: PlanType = .yearly
     @State private var isPurchasing = false
@@ -84,8 +86,17 @@ struct PaywallView: View {
         .navigationBarBackButtonHidden(true)
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear(){
+            AnalyticsManager.shared.capture(.paywallViewed,screen: .paywall, properties: [
+                StaticContent.InvoiceList.emailLabel : userViewModel.email,
+                StaticContent.InvoiceList.screenLabel: StaticContent.paywall.screenLabelValue,
+                StaticContent.postHogScreenLabel: StaticContent.paywall.postHogLabelValue,
+            ])
+        }
 
     }
+    
+        
 }
 
 // MARK: - Hero
@@ -163,12 +174,22 @@ extension PaywallView {
                     guard let product = selectedProduct else {
                         return
                     }
+                    AnalyticsManager.shared.capture(.purchaseStarted,screen: .paywall, properties: [
+                        StaticContent.InvoiceList.emailLabel : userViewModel.email,
+                        StaticContent.InvoiceList.screenLabel: StaticContent.paywall.screenLabelValue,
+                        StaticContent.postHogScreenLabel: StaticContent.paywall.postHogLabelValue,
+                    ])
                     isPurchasing = true
 
                     do {
                         let transaction =
                             try await subscriptionManager.purchase(product)
                         if transaction != nil {
+                            AnalyticsManager.shared.capture(.purchaseCompleted,screen: .paywall, properties: [
+                                StaticContent.InvoiceList.emailLabel : userViewModel.email,
+                                StaticContent.InvoiceList.screenLabel: StaticContent.paywall.screenLabelValue,
+                                StaticContent.postHogScreenLabel: StaticContent.paywall.postHogLabelValue
+                            ])
                             onPurchaseSuccess?()
                             dismiss()
                         } else {
@@ -177,7 +198,12 @@ extension PaywallView {
 
                     } catch {
                         isPurchasing = false
-                        print(error)
+                        AnalyticsManager.shared.capture(.purchaseFailed,screen: .paywall, properties: [
+                            StaticContent.InvoiceList.emailLabel : userViewModel.email,
+                            StaticContent.InvoiceList.screenLabel: StaticContent.paywall.screenLabelValue,
+                            StaticContent.postHogScreenLabel: StaticContent.paywall.postHogLabelValue,
+                            StaticContent.AddInvoice.errorTitle: error.localizedDescription
+                        ])
                     }
                 }
             } label: {
@@ -194,6 +220,12 @@ extension PaywallView {
             .disabled(isPurchasing)
 
             Button(StaticContent.paywall.restorePurchase) {
+                AnalyticsManager.shared.capture(.restorePurchasesTapped,screen: .paywall, properties: [
+                    StaticContent.InvoiceList.emailLabel : userViewModel.email,
+                    StaticContent.InvoiceList.screenLabel: StaticContent.paywall.screenLabelValue,
+                    StaticContent.postHogScreenLabel: StaticContent.paywall.postHogLabelValue,
+                    
+                ])
                 Task {
                     isPurchasing = true
                     await subscriptionManager.restorePurchases()

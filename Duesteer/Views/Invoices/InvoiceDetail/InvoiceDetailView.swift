@@ -421,7 +421,7 @@ struct InvoiceDetailView: View {
             if state.currentStage != .awaitingPayment {
                 withAnimation(.spring()) { showCustomerReplyModal = true }
             } else {
-//                                path.append(AppRoute.escalationLadder(invoice))
+                                path.append(AppRoute.escalationLadder(invoice))
                 //uncomment and remove post testing
                 if invoice.escalationUnlocked {
                     path.append(AppRoute.escalationLadder(invoice))

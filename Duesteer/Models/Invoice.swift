@@ -266,6 +266,15 @@ final class Invoice {
         self.disputeConsumedAtStage = escalationStage
 
         self.resolveDisputeAndResumeEscalation()
+        AnalyticsManager.shared.capture(
+            .disputeResolved,
+            screen: .invoiceDetail,
+            properties: [
+                StaticContent.InvoiceList.emailLabel : UserDefaults.standard.string(forKey: "userEmail") ?? "",
+                StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
+                StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
+            ]
+        )
 
         self.pauseWithPromise(
             until: date,
@@ -284,6 +293,15 @@ final class Invoice {
             sentAt: Date(),
             messagePreview: "Dispute resolved"
             
+        )
+        AnalyticsManager.shared.capture(
+            .disputeResolved,
+            screen: .invoiceDetail,
+            properties: [
+                StaticContent.InvoiceList.emailLabel : UserDefaults.standard.string(forKey: "userEmail") ?? "",
+                StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
+                StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
+            ]
         )
         escalationEvents.append(event)
     }
