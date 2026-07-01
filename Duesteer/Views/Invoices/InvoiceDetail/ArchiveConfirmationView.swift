@@ -12,22 +12,22 @@ struct ArchiveConfirmationView: View {
         let days = recoveryState.daysOverdue
 
         if days <= 0 {
-            return "Payment of \(invoice.formattedAmount) is due today."
+            return StaticContent.ArchiveConfirmation.dueTodayMessage(formattedAmount: invoice.formattedAmount)
         } else if days == 1 {
-            return "Payment of \(invoice.formattedAmount) is overdue by 1 day."
+            return StaticContent.ArchiveConfirmation.overdueByOneDayMessage(formattedAmount: invoice.formattedAmount)
         } else {
-            return "Payment of \(invoice.formattedAmount) is overdue by \(days) days."
+            return StaticContent.ArchiveConfirmation.overdueByDaysMessage(formattedAmount: invoice.formattedAmount, days: days)
         }
     }
 
     var body: some View {
         VStack(spacing: 0) {
             VStack(spacing: 12) {
-                Image(systemName: "archivebox.fill")
+                Image(systemName: StaticContent.ArchiveConfirmation.icon)
                     .font(.system(size: 40))
                     .foregroundColor(.red)
                     .padding(.top, 10)
-                Text("Archive & Stop Recovery").font(
+                Text(StaticContent.ArchiveConfirmation.archiveAndStopRecovery).font(
                     .system(size: 20, weight: .bold, design: .rounded)
                 )
 
@@ -62,7 +62,7 @@ struct ArchiveConfirmationView: View {
                         .buttonStyle(.plain)
                     }
 
-                    TextField("Add a note (optional)", text: $note)
+                    TextField(StaticContent.ArchiveConfirmation.notePlaceholder, text: $note)
                         .textFieldStyle(.roundedBorder)
                 }
                 .padding(.horizontal)
@@ -78,7 +78,7 @@ struct ArchiveConfirmationView: View {
                     )
                     withAnimation { isPresented = false }
                 } label: {
-                    Text("Archive & Stop Recovery")
+                    Text(StaticContent.ArchiveConfirmation.archiveAndStopRecovery)
                         .font(.headline)
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
@@ -91,7 +91,7 @@ struct ArchiveConfirmationView: View {
                 Button {
                     withAnimation { isPresented = false }
                 } label: {
-                    Text("Cancel")
+                    Text(StaticContent.ArchiveConfirmation.cancelButton)
                         .font(.subheadline)
                         .foregroundColor(.gray)
                         .padding(.vertical, 8)

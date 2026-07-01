@@ -32,7 +32,7 @@ struct InvoiceRowView: View {
                 && invoice.deletedAt == nil
             {
                 Text(
-                    "\(state.daysOverdue) day\(state.daysOverdue == 1 ? "" : "s") overdue"
+                    StaticContent.RowView.daysOverdue(noOfDays: state.daysOverdue)
                 )
                 .font(.subheadline)
                 .fontWeight(.semibold)
@@ -61,16 +61,16 @@ struct InvoiceRowView: View {
                     if let reason = invoice.pauseReason {
                         return reason.shortLabel
                     } else {
-                        return "Unknown reason"
+                        return StaticContent.RowView.unknownReason
                     }
                 }()
                 HStack(spacing: 4) {
-                    Image(systemName: "pause.circle.fill")
+                    Image(systemName: StaticContent.RowView.pauseIcon)
                         .foregroundColor(.orange)
-                    Text("Paused")
+                    Text(StaticContent.RowView.paused)
                         .foregroundColor(.orange)
-                    Text("after \(state.currentStage.displayName)")
-                    Text("(\(pauseReasonText.capitalized))")
+                    Text(StaticContent.RowView.afterStage(displayName: state.currentStage.displayName))
+                    Text(StaticContent.RowView.pauseReasonParenthetical(text: pauseReasonText.capitalized))
                         .foregroundColor(.gray)
                 }
                 .font(.footnote)
@@ -82,7 +82,7 @@ struct InvoiceRowView: View {
 
     private var currentStageText: String {
         if(state.daysOverdue<=0){
-            return "Awaiting due date"
+            return StaticContent.RowView.awaitingDueDate
         }
         if invoice.paidAt != nil {
             return StaticContent.InvoiceList.invoiceMarkedComplete
@@ -114,15 +114,15 @@ struct InvoiceRowView: View {
     private func stageStatus() -> String {
         // Ready to escalate when overdue, not paid, not deleted, and can escalate
         if invoice.paidAt == nil && invoice.deletedAt == nil && state.canEscalate && state.daysOverdue > 0 {
-            return "(Ready to follow up)"
+            return StaticContent.RowView.readyToFollowUp
         }
         // Waiting when overdue but cannot escalate yet
         if invoice.paidAt == nil && invoice.deletedAt == nil && !state.canEscalate && state.daysOverdue > 0 {
-            return "(Waiting for reply)"
+            return StaticContent.RowView.waitingForReply
         }
         // Not yet due when daysOverdue is zero or negative
         if invoice.paidAt == nil && invoice.deletedAt == nil && state.daysOverdue <= 0 {
-            return "(Invoice not yet due)"
+            return StaticContent.RowView.notYetDueParenthetical
         }
         // Default fallback for any other state
         return ""

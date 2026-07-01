@@ -65,7 +65,7 @@ struct SetupView: View {
             VStack(spacing: 16) {
                 TextField(StaticContent.placeHolderContent, text: $senderName)
                     .textFieldStyle(.roundedBorder)
-                TextField("Email Address", text: $email)
+                TextField(StaticContent.Setup.emailAddressPlaceholder, text: $email)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -79,7 +79,7 @@ struct SetupView: View {
                     if isLoading {
                         HStack {
                             ProgressView()
-                            Text("Please wait...")
+                            Text(StaticContent.Setup.pleaseWaitMessage)
                         }
                     } else {
                         Text(StaticContent.continueButton)
@@ -89,7 +89,7 @@ struct SetupView: View {
                 .disabled(!isValid || isLoading)
             }
             VStack(spacing: 2) {
-                Text("By continuing, you agree to our")
+                Text(StaticContent.Setup.agreementPrefix)
                     .foregroundStyle(.secondary)
                 HStack(spacing: 4) {
                     if let termsURL = URL(string: appConfigViewModel.termsURL),
@@ -97,10 +97,10 @@ struct SetupView: View {
                             string: appConfigViewModel.privacyPolicyURL
                         )
                     {
-                        Link("Terms of Service", destination: termsURL)
-                        Text("and")
+                        Link(StaticContent.Setup.termsOfService, destination: termsURL)
+                        Text(StaticContent.Setup.agreementConjunction)
                             .foregroundStyle(.secondary)
-                        Link("Privacy Policy", destination: privacyURL)
+                        Link(StaticContent.Setup.privacyPolicy, destination: privacyURL)
                     }
                 }
             }

@@ -17,11 +17,11 @@ enum SupportEmailType {
     var subject: String {
         switch self {
         case .support:
-            return "DueSteer Support Request"
+            return StaticContent.SupportEmail.supportRequestSubject
         case .featureRequest:
-            return "DueSteer Feature Request"
+            return StaticContent.SupportEmail.featureRequestSubject
         case .bugReport:
-            return "DueSteer Bug Report"
+            return StaticContent.SupportEmail.bugReportSubject
         }
     }
 
@@ -31,68 +31,28 @@ enum SupportEmailType {
 
         switch self {
         case .support:
-            return """
-            Hi DueSteer team,
-
-            I need help with:
-
-            
-
-            ---
-            User email: \(userEmail ?? "Not available")
-            App version: \(appVersion)
-            Device: \(device)
-            iOS version: \(iosVersion)
-            """
+            return StaticContent.SupportEmail.supportRequestBody(
+                userEmail: userEmail,
+                appVersion: appVersion,
+                device: device,
+                iosVersion: iosVersion
+            )
 
         case .featureRequest:
-            return """
-            Hi DueSteer team,
-
-            I would like to request this feature:
-
-            
-
-            Why this would help me:
-
-            
-
-            ---
-            User email: \(userEmail ?? "Not available")
-            App version: \(appVersion)
-            Device: \(device)
-            iOS version: \(iosVersion)
-            """
+            return StaticContent.SupportEmail.featureRequestBody(
+                userEmail: userEmail,
+                appVersion: appVersion,
+                device: device,
+                iosVersion: iosVersion
+            )
 
         case .bugReport:
-            return """
-            Hi DueSteer team,
-
-            I found a bug.
-
-            What happened:
-
-            
-
-            Steps to reproduce:
-            1.
-            2.
-            3.
-
-            Expected result:
-
-            
-
-            Actual result:
-
-            
-
-            ---
-            User email: \(userEmail ?? "Not available")
-            App version: \(appVersion)
-            Device: \(device)
-            iOS version: \(iosVersion)
-            """
+            return StaticContent.SupportEmail.bugReportBody(
+                userEmail: userEmail,
+                appVersion: appVersion,
+                device: device,
+                iosVersion: iosVersion
+            )
         }
     }
 }
@@ -103,7 +63,7 @@ final class SupportEmailComposerService {
         supportEmail: String,
         userEmail: String?
     ) -> EmailDraft {
-        let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown"
+        let appVersion = Bundle.main.infoDictionary?[StaticContent.settings.version] as? String ?? StaticContent.unknown
 
         return EmailDraft(
             recipient: supportEmail,

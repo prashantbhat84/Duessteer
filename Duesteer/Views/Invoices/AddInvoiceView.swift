@@ -60,7 +60,7 @@ struct AddInvoiceView: View {
                             .multilineTextAlignment(.trailing)
                         }
                         if !isClientNameValid && !clientName.isEmpty {
-                            Text("Enter a valid  name (at least 2 characters)")
+                            Text(StaticContent.AddInvoice.invalidClientNameMessage)
                                 .font(.caption)
                                 .foregroundColor(.red)
                         }
@@ -140,7 +140,7 @@ struct AddInvoiceView: View {
                         }
                         if !isInvoiceNumberValid && !invoiceNumber.isEmpty {
                             Text(
-                                "Enter a valid invoice number (at least 3 characters)"
+                                StaticContent.AddInvoice.invalidInvoiceNumberMessage
                             )
                             .font(.caption)
                             .foregroundColor(.red)
@@ -167,7 +167,7 @@ struct AddInvoiceView: View {
                         }
                         if !isAmountValid && amount != nil {
                             Text(
-                                "Enter a valid amount greater than 0 and less than 1,000,000"
+                                StaticContent.AddInvoice.invalidAmountMessage
                             )
                             .font(.caption)
                             .foregroundColor(.red)
@@ -254,7 +254,7 @@ struct AddInvoiceView: View {
             return
         }
 
-        emailError = isEmailValid(email) ? nil : "Enter a valid email"
+        emailError = isEmailValid(email) ? nil : StaticContent.AddInvoice.invalidEmailMessage
     }
 
     private func saveInvoice() {
@@ -286,7 +286,7 @@ struct AddInvoiceView: View {
                 static let appName =
                     Bundle.main.object(
                         forInfoDictionaryKey: "CFBundleDisplayName"
-                    ) as? String ?? "PayChaser2"
+                    ) as? String ?? StaticContent.AddInvoice.fallbackAppName
             }
             let nextDay = Calendar.current.date(
                 byAdding: .day,
@@ -298,11 +298,12 @@ struct AddInvoiceView: View {
             if allowed, nextDay > Date() {
                 NotificationManager.shared.schedule(
                     identifier: "\(invoice.id)_add",
-                    title: "Invoice overdue",
-                    body: """
-                        Invoice \(invoice.invoiceNumber) for \(invoice.formattedAmount) is overdue.
-                        Open \(AppInfo.appName) to start recovery.
-                        """,
+                    title: StaticContent.AddInvoice.invoiceOverdueNotificationTitle,
+                    body: StaticContent.AddInvoice.invoiceOverdueNotificationBody(
+                        invoiceNumber: invoice.invoiceNumber,
+                        formattedAmount: invoice.formattedAmount,
+                        appName: AppInfo.appName
+                    ),
                     fireDate: nextDay
                 )
             }

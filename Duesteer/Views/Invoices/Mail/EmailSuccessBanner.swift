@@ -10,11 +10,11 @@ import SwiftUI
 struct EmailSuccessBanner: View {
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: "checkmark.circle.fill")
+            Image(systemName: StaticContent.EmailSuccessBanner.icon)
                 .foregroundColor(.green)
                 .font(.system(size: 18))
 
-            Text("Reminder sent. Escalation  moved forward.")
+            Text(StaticContent.EmailSuccessBanner.message)
                 .font(.system(size: 14, weight: .medium))
                 .foregroundColor(.primary)
 

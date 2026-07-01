@@ -27,25 +27,25 @@ struct MarkAsPaidConfirmationView: View {
                     .font(.system(size: 42))
                     .foregroundStyle(.green)
 
-                Text("Mark invoice as paid?")
+                Text(StaticContent.MarkAsPaidConfirmation.title)
                     .font(.title3)
                     .fontWeight(.semibold)
 
-                Text("This stops future reminders for this invoice" )
+                Text(StaticContent.MarkAsPaidConfirmation.subtitle)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal)
             }
 
             VStack(spacing: 12) {
-                confirmationRow(title: "Client", value: invoice.clientName)
+                confirmationRow(title: StaticContent.MarkAsPaidConfirmation.clientLabel, value: invoice.clientName)
 
                 confirmationRow(
-                    title: "Invoice",
-                    value: invoice.invoiceNumber.isEmpty ? "Not provided" : invoice.invoiceNumber
+                    title: StaticContent.MarkAsPaidConfirmation.invoiceLabel,
+                    value: invoice.invoiceNumber.isEmpty ? StaticContent.MarkAsPaidConfirmation.notProvided : invoice.invoiceNumber
                 )
 
-                confirmationRow(title: "Amount", value: invoice.formattedAmount)
+                confirmationRow(title: StaticContent.MarkAsPaidConfirmation.amountLabel, value: invoice.formattedAmount)
             }
             .padding()
             .background(Color(.secondarySystemBackground))
@@ -56,7 +56,7 @@ struct MarkAsPaidConfirmationView: View {
                     onConfirm()
                     dismiss()
                 } label: {
-                    Text("Yes, Mark as Paid")
+                    Text(StaticContent.MarkAsPaidConfirmation.confirmButton)
                         .fontWeight(.semibold)
                         .frame(maxWidth: .infinity)
                         .padding()
@@ -68,7 +68,7 @@ struct MarkAsPaidConfirmationView: View {
                 Button {
                     dismiss()
                 } label: {
-                    Text("Cancel")
+                    Text(StaticContent.MarkAsPaidConfirmation.cancelButton)
                         .fontWeight(.medium)
                         .frame(maxWidth: .infinity)
                         .padding()

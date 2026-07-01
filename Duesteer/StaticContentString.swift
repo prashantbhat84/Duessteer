@@ -84,6 +84,22 @@ enum StaticContent {
         ) -> String {
             return "Invoice created for \(clientName)"
         }
+        static let invalidClientNameMessage = "Enter a valid  name (at least 2 characters)"
+        static let invalidInvoiceNumberMessage = "Enter a valid invoice number (at least 3 characters)"
+        static let invalidAmountMessage = "Enter a valid amount greater than 0 and less than 1,000,000"
+        static let invalidEmailMessage = "Enter a valid email"
+        static let invoiceOverdueNotificationTitle = "Invoice overdue"
+        static func invoiceOverdueNotificationBody(
+            invoiceNumber: String,
+            formattedAmount: String,
+            appName: String
+        ) -> String {
+            """
+            Invoice \(invoiceNumber) for \(formattedAmount) is overdue.
+            Open \(appName) to start recovery.
+            """
+        }
+        static let fallbackAppName = "PayChaser2"
     }
 
     /// Invoice List Screen
@@ -130,6 +146,19 @@ enum StaticContent {
         static let finalNotice = "Final Notice Sent"
         static let formalDemandLetter = "Formal Demand Issued"
         static let externalAction = "External Action Suggested"
+        static let unknownReason = "Unknown reason"
+        static let paused = "Paused"
+        static let pauseIcon = "pause.circle.fill"
+        static func afterStage(displayName: String) -> String {
+            "after \(displayName)"
+        }
+        static func pauseReasonParenthetical(text: String) -> String {
+            "(\(text))"
+        }
+        static let awaitingDueDate = "Awaiting due date"
+        static let readyToFollowUp = "(Ready to follow up)"
+        static let waitingForReply = "(Waiting for reply)"
+        static let notYetDueParenthetical = "(Invoice not yet due)"
     }
 
     /// filter empty state view component
@@ -269,6 +298,10 @@ enum StaticContent {
                 return "Payment due on \(value)"
             }
         }
+        static let takeExternalActionButton = "Take External Action"
+        static let actionSentStatus = "Action Sent"
+        static let recommendationSendNow = "Recommendation: Send now"
+        static let pendingStatus = "Pending"
     }
 
     enum EscalationEvent {
@@ -392,8 +425,283 @@ enum StaticContent {
         static let settingsRowImage = "chevron.right"
         static let build = "CFBundleVersion"
         static let version = "CFBundleShortVersionString"
-        
+        static let emailCopiedAlertTitle = "Email copied"
+        static let okButton = "OK"
+        static let emailNotAvailableMessage = "Your email app is not available. We copied the message to your clipboard so you can send it manually."
+        static let requestFeatureTitle = "Request a Feature"
+        static let requestFeatureIcon = "sparkles"
+        static let requestFeatureSubtitle = "Tell us what would make DueSteer better"
+        static let reportBugTitle = "Report a Bug"
+        static let reportBugIcon = "ladybug.fill"
+        static let reportBugSubtitle = "Something not working as expected?"
 
+    }
+
+    /// Setup Screen
+    enum Setup {
+        static let emailAddressPlaceholder = "Email Address"
+        static let pleaseWaitMessage = "Please wait..."
+        static let agreementPrefix = "By continuing, you agree to our"
+        static let agreementConjunction = "and"
+        static let termsOfService = "Terms of Service"
+        static let privacyPolicy = "Privacy Policy"
+    }
+
+    /// Support email templates
+    enum SupportEmail {
+        static let notAvailable = "Not available"
+        static let supportRequestSubject = "DueSteer Support Request"
+        static let featureRequestSubject = "DueSteer Feature Request"
+        static let bugReportSubject = "DueSteer Bug Report"
+
+        static func supportRequestBody(
+            userEmail: String?,
+            appVersion: String,
+            device: String,
+            iosVersion: String
+        ) -> String {
+            """
+            Hi DueSteer team,
+
+            I need help with:
+
+
+
+            ---
+            User email: \(userEmail ?? notAvailable)
+            App version: \(appVersion)
+            Device: \(device)
+            iOS version: \(iosVersion)
+            """
+        }
+
+        static func featureRequestBody(
+            userEmail: String?,
+            appVersion: String,
+            device: String,
+            iosVersion: String
+        ) -> String {
+            """
+            Hi DueSteer team,
+
+            I would like to request this feature:
+
+
+
+            Why this would help me:
+
+
+
+            ---
+            User email: \(userEmail ?? notAvailable)
+            App version: \(appVersion)
+            Device: \(device)
+            iOS version: \(iosVersion)
+            """
+        }
+
+        static func bugReportBody(
+            userEmail: String?,
+            appVersion: String,
+            device: String,
+            iosVersion: String
+        ) -> String {
+            """
+            Hi DueSteer team,
+
+            I found a bug.
+
+            What happened:
+
+
+
+            Steps to reproduce:
+            1.
+            2.
+            3.
+
+            Expected result:
+
+
+
+            Actual result:
+
+
+
+            ---
+            User email: \(userEmail ?? notAvailable)
+            App version: \(appVersion)
+            Device: \(device)
+            iOS version: \(iosVersion)
+            """
+        }
+    }
+
+    /// External Help Screen
+    enum ExternalHelp {
+        static let title = "Next Steps"
+        static let subtitle = "Your automated recovery process is complete. If payment is still outstanding, consider the options below."
+        static let contactClientIcon = "phone.fill"
+        static let contactClientTitle = "Contact the Client Directly"
+        static let contactClientDescription = "A direct conversation may help clarify payment plans or outstanding issues."
+        static let reviewAgreementIcon = "doc.text.fill"
+        static let reviewAgreementTitle = "Review Your Agreement"
+        static let reviewAgreementDescription = "Check payment terms, due dates and any late-payment clauses."
+        static let seekAdviceIcon = "person.2.fill"
+        static let seekAdviceTitle = "Seek Professional Advice"
+        static let seekAdviceDescription = "For larger unpaid amounts, consider consulting an accountant or debt recovery professional."
+    }
+
+    /// Invoice Metrics component
+    enum InvoiceMetrics {
+        static let recovered = "Recovered"
+        static let pending = "Pending"
+        static let lost = "Lost"
+    }
+
+    /// Mail flow components
+    enum ConfirmEmailSentAction {
+        static let title = "Send the email and mark it as sent"
+        static let markAsSentButton = "Mark as Sent"
+        static let notNowButton = "Not now"
+    }
+
+    enum EmailFailureModal {
+        static let icon = "exclamationmark.circle.fill"
+        static let title = "Email Failed to Send"
+        static let message = "Something went wrong. Try again or copy the email to send manually."
+        static let tryAgainButton = "Try Again "
+        static let copyAndSendButton = "Copy Email and Send Manually"
+    }
+
+    enum EmailPreview {
+        static func invoiceIdText(invoiceNumber: String) -> String {
+            "ID: #\(invoiceNumber)"
+        }
+        static let amountFormat = "Amount: %.2f"
+        static func daysOverdueKnown(days: Int) -> String {
+            "Status: \(days) days overdue"
+        }
+        static let daysOverdueUnknown = "Status: unknown days overdue"
+        static func sendingTo(email: String) -> String {
+            " Sending To:  \(email) "
+        }
+        static let readyToSendMessage = "This email is ready to send. You can edit before sending."
+        static let sendViaEmailAppButton = "Send via Email App"
+        static let copyEmailButton = "Copy Email"
+        static let emailCopiedToast = "Email Copied.\n(Includes both subject and body)"
+        static let navigationTitle = "Email Preview"
+        static let mailNotAvailableAlertTitle = "Email not available"
+        static let mailNotAvailableMessage = "Mail is not set up on this device. You can copy the email and send it manually."
+        static let bulletSeparator = "•"
+    }
+
+    enum EmailSavedBanner {
+        static let icon = "pencil.and.outline"
+        static let title = "Reminder not sent yet."
+        static let subtitle = "Continue sending to help recover payment faster."
+        static let sendNowButton = "Send Now"
+    }
+
+    enum EmailSuccessBanner {
+        static let icon = "checkmark.circle.fill"
+        static let message = "Reminder sent. Escalation  moved forward."
+    }
+
+    enum ReminderInterventionModal {
+        static let icon = "exclamationmark.triangle.fill"
+        static let title = "Don't lose momentum"
+        static func message(invoiceAmount: String) -> String {
+            " \(invoiceAmount) is still unpaid. Most clients pay only after follow-ups."
+        }
+        static let primaryButton = "Send Remider Now"
+        static let secondaryButton = "I'll send later"
+    }
+
+    /// Archive Confirmation Screen
+    enum ArchiveConfirmation {
+        static let icon = "archivebox.fill"
+        static let archiveAndStopRecovery = "Archive & Stop Recovery"
+        static func dueTodayMessage(formattedAmount: String) -> String {
+            "Payment of \(formattedAmount) is due today."
+        }
+        static func overdueByOneDayMessage(formattedAmount: String) -> String {
+            "Payment of \(formattedAmount) is overdue by 1 day."
+        }
+        static func overdueByDaysMessage(formattedAmount: String, days: Int) -> String {
+            "Payment of \(formattedAmount) is overdue by \(days) days."
+        }
+        static let notePlaceholder = "Add a note (optional)"
+        static let cancelButton = "Cancel"
+    }
+
+    /// Mark As Paid Confirmation Screen
+    enum MarkAsPaidConfirmation {
+        static let title = "Mark invoice as paid?"
+        static let subtitle = "This stops future reminders for this invoice"
+        static let clientLabel = "Client"
+        static let invoiceLabel = "Invoice"
+        static let notProvided = "Not provided"
+        static let amountLabel = "Amount"
+        static let confirmButton = "Yes, Mark as Paid"
+        static let cancelButton = "Cancel"
+    }
+
+    /// Recommended Action component
+    enum RecommendedAction {
+        static let title = "Recommended Action"
+        static func escalateButton(nextStageDisplayName: String) -> String {
+            "Escalate to \(nextStageDisplayName)"
+        }
+        static let noActionRequired = "No action required at this time."
+    }
+
+    /// Status Header component
+    enum StatusHeader {
+        static func resumesAfter(dateText: String) -> String {
+            "Resumes after \(dateText)"
+        }
+        static func deadline(dateText: String) -> String {
+            "Deadline: \(dateText)"
+        }
+        static func nextFollowUpAfter(dateText: String) -> String {
+            "Next follow-up after \(dateText)"
+        }
+        static func untilDate(dateText: String) -> String {
+            " until \(dateText)"
+        }
+    }
+
+    /// Pause Escalation Screen
+    enum PauseEscalation {
+        static let question = "What did the client say?"
+        static let promisedPaymentIcon = "clock.fill"
+        static let promisedPaymentTitle = "Client promised payment"
+        static let promisedPaymentSubtitle = "They confirmed they will pay on a specific date"
+        static let disputedIcon = "exclamationmark.triangle.fill"
+        static let disputedTitle = "Invoice disputed"
+        static let disputedSubtitle = "Client raised a dispute (amount, scope, etc.)"
+        static let selectDateLabel = "Select Date"
+        static func remindersStopUntilMessage(dateText: String) -> String {
+            "Reminders will stop until \(dateText).\n\nEscalation will automatically resume if payment is not received."
+        }
+        static let disputeWarningMessage = "Reminders and escalation will be paused. You’ll need to resume escalation manually."
+        static func pauseUntilButton(dateText: String) -> String {
+            "Pause Until \(dateText)"
+        }
+        static let pauseEscalationButton = "Pause Escalation"
+        static let selectReasonButton = "Select a reason"
+        static let sendNextEscalationButton = "Send next escalation"
+        static let backToInvoiceDetailsButton = "Back to invoice details"
+    }
+
+    /// Followup Preview Screen
+    enum FollowupPreview {
+        static let title = "Follow-up Preview"
+        static let navigationTitle = "Follow-up"
+        static let yourName = "Your Name"
+        static let namePlaceholder = "Enter your name"
+        static let saveButton = "Save"
     }
 
 }

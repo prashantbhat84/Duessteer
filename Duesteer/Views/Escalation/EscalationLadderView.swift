@@ -216,7 +216,7 @@ struct EscalationLadderView: View {
 
                 Button(action: { handleProfessionalAssistance() }) {
 
-                    Text("Take External Action")
+                    Text(StaticContent.EscalationLadder.takeExternalActionButton)
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
@@ -287,14 +287,14 @@ struct EscalationLadderView: View {
     ) -> String {
 
         if viewModel.invoice.escalationStageRaw >= stage.rawValue {
-            return "Action Sent"
+            return StaticContent.EscalationLadder.actionSentStatus
         }
 
         if viewModel.recoveryState?.nextRecommendedStage == stage {
-            return "Recommendation: Send now"
+            return StaticContent.EscalationLadder.recommendationSendNow
         }
 
-        return "Pending"
+        return StaticContent.EscalationLadder.pendingStatus
     }
 
     // MARK: - Actions

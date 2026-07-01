@@ -15,7 +15,7 @@ struct ConfirmEmailSentActionView: View {
     var body: some View {
         VStack(spacing: 24) {
             // Title
-            Text("Send the email and mark it as sent")
+            Text(StaticContent.ConfirmEmailSentAction.title)
                 .font(.system(size: 20, weight: .bold))
                 .padding(.top, 35)
 
@@ -25,7 +25,7 @@ struct ConfirmEmailSentActionView: View {
                     onMarkAsSent()
                     dismissSheet()
                 }) {
-                    Text("Mark as Sent")
+                    Text(StaticContent.ConfirmEmailSentAction.markAsSentButton)
                         .font(.system(size: 16, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .padding()
@@ -39,7 +39,7 @@ struct ConfirmEmailSentActionView: View {
                     onCancel()
 
                 }) {
-                    Text("Not now")
+                    Text(StaticContent.ConfirmEmailSentAction.notNowButton)
                         .font(.system(size: 16, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .padding()

@@ -31,7 +31,7 @@ struct FollowUpPreviewView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text("Follow-up Preview")
+                Text(StaticContent.FollowupPreview.title)
                     .font(.title2)
                     .fontWeight(.semibold)
 
@@ -45,7 +45,7 @@ struct FollowUpPreviewView: View {
             }
             .padding()
         }
-        .navigationTitle("Follow-up")
+        .navigationTitle(StaticContent.FollowupPreview.navigationTitle)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if senderName.isEmpty {
@@ -56,14 +56,14 @@ struct FollowUpPreviewView: View {
         .sheet(isPresented: $showingNameSheet) {
             NavigationStack {
                 Form {
-                    Section("Your Name") {
-                        TextField("Enter your name", text: $tempName)
+                    Section(StaticContent.FollowupPreview.yourName) {
+                        TextField(StaticContent.FollowupPreview.namePlaceholder, text: $tempName)
                     }
                 }
-                .navigationTitle("Your Name")
+                .navigationTitle(StaticContent.FollowupPreview.yourName)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Save") {
+                        Button(StaticContent.FollowupPreview.saveButton) {
                             saveName()
                         }
                         .disabled(tempName.isEmpty)
@@ -86,7 +86,7 @@ struct FollowUpPreviewView: View {
         I would appreciate it if you could arrange the payment at your earliest convenience.
 
         Thank you,
-        \(senderName.isEmpty ? "Your Name" : senderName)
+        \(senderName.isEmpty ? StaticContent.FollowupPreview.yourName : senderName)
         """
     }
 }

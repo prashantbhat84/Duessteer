@@ -44,7 +44,7 @@ struct InvoiceMetricsView: View {
         HStack(spacing: 0) {
 
             MetricItemView(
-                title: "Recovered",
+                title: StaticContent.InvoiceMetrics.recovered,
                 amount: formatCurrency(recoveredAmount),
                 color: .green
             )
@@ -53,7 +53,7 @@ struct InvoiceMetricsView: View {
                 .frame(height: 40)
 
             MetricItemView(
-                title: "Pending",
+                title: StaticContent.InvoiceMetrics.pending,
                 amount: formatCurrency(pendingAmount),
                 color: .gray
             )
@@ -62,7 +62,7 @@ struct InvoiceMetricsView: View {
                 .frame(height: 32)
 
             MetricItemView(
-                title: "Lost",
+                title: StaticContent.InvoiceMetrics.lost,
                 amount: formatCurrency(lostAmount),
                 color: .red
             )

@@ -14,19 +14,19 @@ struct EmailFailureModal: View {
     var body: some View {
         VStack(spacing: 20) {
             // Icon
-            Image(systemName: "exclamationmark.circle.fill")
+            Image(systemName: StaticContent.EmailFailureModal.icon)
                 .font(.system(size: 50))
                 .foregroundColor(.red)
                 .padding(.top, 20)
 
             // Text Content
             VStack(spacing: 8) {
-                Text("Email Failed to Send")
+                Text(StaticContent.EmailFailureModal.title)
                     .font(.headline)
                     .multilineTextAlignment(.center)
 
                 Text(
-                    "Something went wrong. Try again or copy the email to send manually."
+                    StaticContent.EmailFailureModal.message
                 )
                 .font(.subheadline)
                 .foregroundColor(.secondary)
@@ -37,7 +37,7 @@ struct EmailFailureModal: View {
             // Action Buttons
             VStack(spacing: 12) {
                 Button(action: onRetry) {
-                    Text("Try Again ")
+                    Text(StaticContent.EmailFailureModal.tryAgainButton)
                         .font(.headline)
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
@@ -47,7 +47,7 @@ struct EmailFailureModal: View {
                 }
 
                 Button(action: onUseCopy) {
-                    Text("Copy Email and Send Manually")
+                    Text(StaticContent.EmailFailureModal.copyAndSendButton)
                         .font(.headline)
                         .foregroundColor(.primary)
                         .frame(maxWidth: .infinity)

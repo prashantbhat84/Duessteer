@@ -71,15 +71,15 @@ struct StatusHeaderView: View {
         }
 
         if invoice.isPaused {
-            return "Resumes after \(nextDate.formatted(date: .abbreviated, time: .shortened))"
+            return StaticContent.StatusHeader.resumesAfter(dateText: nextDate.formatted(date: .abbreviated, time: .shortened))
         }
 
         if state.currentStage == .formalDemandLetter {
-            return "Deadline: \(nextDate.formatted(date: .abbreviated, time: .shortened))"
+            return StaticContent.StatusHeader.deadline(dateText: nextDate.formatted(date: .abbreviated, time: .shortened))
         }
 
         if state.daysOverdue > 0 {
-            return "Next follow-up after \(nextDate.formatted(date: .abbreviated, time: .shortened))"
+            return StaticContent.StatusHeader.nextFollowUpAfter(dateText: nextDate.formatted(date: .abbreviated, time: .shortened))
         }
 
         return nil
@@ -120,11 +120,12 @@ struct StatusHeaderView: View {
                     if let reason = invoice.pauseReason {
                         let untilText =
                             invoice.pauseUntil.map { date in
-                                " until "
-                                    + date.formatted(
+                                StaticContent.StatusHeader.untilDate(
+                                    dateText: date.formatted(
                                         date: .abbreviated,
                                         time: .omitted
                                     )
+                                )
                             } ?? ""
                         Text(reason.displayText + untilText)
                             .font(.subheadline)

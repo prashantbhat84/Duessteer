@@ -20,7 +20,7 @@ struct ReminderInterventionModal: View {
                     .fill(Color.yellow.opacity(0.15))  // Softer yellow background
                     .frame(width: 56, height: 56)
 
-                Image(systemName: "exclamationmark.triangle.fill")
+                Image(systemName: StaticContent.ReminderInterventionModal.icon)
                     .foregroundColor(.orange)  // Neutral warning color
                     .font(.system(size: 28))
             }
@@ -28,12 +28,12 @@ struct ReminderInterventionModal: View {
 
             // Text Content
             VStack(spacing: 10) {
-                Text("Don't lose momentum")
+                Text(StaticContent.ReminderInterventionModal.title)
                     .font(.system(size: 20, weight: .bold))
                     .foregroundColor(.primary)
 
                 Text(
-                    " \(invoiceAmount) is still unpaid. Most clients pay only after follow-ups."
+                    StaticContent.ReminderInterventionModal.message(invoiceAmount: invoiceAmount)
                 )
                 .font(.system(size: 16))
                 .foregroundColor(.secondary)
@@ -45,7 +45,7 @@ struct ReminderInterventionModal: View {
             VStack(spacing: 12) {
                 // Primary CTA: Blue
                 Button(action: onContinue) {
-                    Text("Send Remider Now")
+                    Text(StaticContent.ReminderInterventionModal.primaryButton)
                         .font(.system(size: 16, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
@@ -56,7 +56,7 @@ struct ReminderInterventionModal: View {
 
                 // Secondary CTA: Gray/Secondary
                 Button(action: onSkip) {
-                    Text("I'll send later")
+                    Text(StaticContent.ReminderInterventionModal.secondaryButton)
                         .font(.system(size: 16, weight: .semibold))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)

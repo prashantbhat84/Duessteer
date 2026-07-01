@@ -44,18 +44,18 @@ struct EmailPreviewView: View {
     }
 
     private var invoiceIDText: String {
-        "ID: #\(viewModel.invoice.invoiceNumber)"
+        StaticContent.EmailPreview.invoiceIdText(invoiceNumber: viewModel.invoice.invoiceNumber)
     }
 
     private var amountText: String {
-        String(format: "Amount: %.2f", viewModel.invoice.amount)
+        String(format: StaticContent.EmailPreview.amountFormat, viewModel.invoice.amount)
     }
 
     private var daysOverdueText: String {
         if let days = viewModel.recoveryState?.daysOverdue {
-            return "Status: \(days) days overdue"
+            return StaticContent.EmailPreview.daysOverdueKnown(days: days)
         } else {
-            return "Status: unknown days overdue"
+            return StaticContent.EmailPreview.daysOverdueUnknown
         }
     }
 
@@ -66,9 +66,9 @@ struct EmailPreviewView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
                         Text(invoiceIDText)
-                        Text("•")
+                        Text(StaticContent.EmailPreview.bulletSeparator)
                         Text(invoice.formattedAmount)
-                        Text("•")
+                        Text(StaticContent.EmailPreview.bulletSeparator)
                     }
                 }
                 .font(.system(size: 14))
@@ -82,7 +82,7 @@ struct EmailPreviewView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(" Sending To:  \(invoice.clientEmail) ")
+                            Text(StaticContent.EmailPreview.sendingTo(email: invoice.clientEmail))
 
                             Text(draft.subject)
                                 .bold()
@@ -104,7 +104,7 @@ struct EmailPreviewView: View {
                     Divider()
 
                     Text(
-                        "This email is ready to send. You can edit before sending."
+                        StaticContent.EmailPreview.readyToSendMessage
                     )
                     .font(.system(size: 14))
                     .foregroundColor(.primary)
@@ -117,7 +117,7 @@ struct EmailPreviewView: View {
                             showMailError = true
                         }
                     }) {
-                        Text("Send via Email App")
+                        Text(StaticContent.EmailPreview.sendViaEmailAppButton)
                             .font(.headline)
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
@@ -127,7 +127,7 @@ struct EmailPreviewView: View {
                     }
 
                     Button(action: { handleCopyEmail() }) {
-                        Text("Copy Email")
+                        Text(StaticContent.EmailPreview.copyEmailButton)
                             .font(.system(size: 16, weight: .medium))
                             .foregroundColor(.secondary)
                     }
@@ -198,7 +198,7 @@ struct EmailPreviewView: View {
                 VStack {
                     Spacer()
                     HStack(spacing: 10) {
-                        Text("Email Copied.\n(Includes both subject and body)")
+                        Text(StaticContent.EmailPreview.emailCopiedToast)
                     }
                     .font(.subheadline)
                     .foregroundColor(.white)
@@ -220,17 +220,17 @@ struct EmailPreviewView: View {
                 .zIndex(1)
             }
         }
-        .navigationTitle("Email Preview")
+        .navigationTitle(StaticContent.EmailPreview.navigationTitle)
         .navigationBarTitleDisplayMode(.inline)
         // Error Alert
-        .alert("Email not available", isPresented: $showMailError) {
-            Button("Copy Email", role: .cancel) {
+        .alert(StaticContent.EmailPreview.mailNotAvailableAlertTitle, isPresented: $showMailError) {
+            Button(StaticContent.EmailPreview.copyEmailButton, role: .cancel) {
 
                 handleCopyEmail()
             }
         } message: {
             Text(
-                "Mail is not set up on this device. You can copy the email and send it manually."
+                StaticContent.EmailPreview.mailNotAvailableMessage
             )
         }
         // Native Mail Sheet

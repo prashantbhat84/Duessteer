@@ -12,17 +12,17 @@ struct EmailSavedBanner: View {
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
             // 1. Icon
-            Image(systemName: "pencil.and.outline")
+            Image(systemName: StaticContent.EmailSavedBanner.icon)
                 .foregroundColor(.orange)
                 .font(.system(size: 20))
 
             // 2. Text Container
             VStack(alignment: .leading, spacing: 2) {
-                Text("Reminder not sent yet.")
+                Text(StaticContent.EmailSavedBanner.title)
                     .font(.system(size: 14, weight: .bold))
                     .foregroundColor(.primary)
 
-                Text("Continue sending to help recover payment faster.")
+                Text(StaticContent.EmailSavedBanner.subtitle)
                     .font(.system(size: 10))
                     .foregroundColor(.secondary)
                     .lineLimit(3)  // Allow multiple lines
@@ -34,7 +34,7 @@ struct EmailSavedBanner: View {
 
             // 3. Action Button
             Button(action: onSendNow) {
-                Text("Send Now")
+                Text(StaticContent.EmailSavedBanner.sendNowButton)
                     .font(.system(size: 14, weight: .bold))
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)

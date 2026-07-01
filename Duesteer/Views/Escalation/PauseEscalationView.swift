@@ -31,17 +31,17 @@ struct PauseEscalationView: View {
                     .frame(width: 36, height: 5)
                     .frame(maxWidth: .infinity)
 
-                Text("What did the client say?")
+                Text(StaticContent.PauseEscalation.question)
                     .font(.system(size: 20, weight: .bold, design: .rounded))
                     .padding(.top, 8)
 
                 VStack(spacing: 16) {
                     // Option 1: Promised Payment
                     SelectionCard(
-                        title: "Client promised payment",
+                        title: StaticContent.PauseEscalation.promisedPaymentTitle,
                         subtitle:
-                            "They confirmed they will pay on a specific date",
-                        icon: "clock.fill",
+                            StaticContent.PauseEscalation.promisedPaymentSubtitle,
+                        icon: StaticContent.PauseEscalation.promisedPaymentIcon,
                         isSelected: selection == .promised
                     ) {
                         withAnimation(.spring()) { selection = .promised }
@@ -56,10 +56,10 @@ struct PauseEscalationView: View {
 
                     // Option 2: Disputed
                     SelectionCard(
-                        title: "Invoice disputed",
+                        title: StaticContent.PauseEscalation.disputedTitle,
                         subtitle:
-                            "Client raised a dispute (amount, scope, etc.)",
-                        icon: "exclamationmark.triangle.fill",
+                            StaticContent.PauseEscalation.disputedSubtitle,
+                        icon: StaticContent.PauseEscalation.disputedIcon,
                         isSelected: selection == .disputed
                     ) {
                         withAnimation(.spring()) { selection = .disputed }
@@ -147,7 +147,7 @@ struct PauseEscalationView: View {
             if isShowingCalendar {
                 VStack(spacing: 0) {
                     DatePicker(
-                        "Select Date",
+                        StaticContent.PauseEscalation.selectDateLabel,
                         selection: $promisedDate,
                         in: Date()...,
                         displayedComponents: .date
@@ -190,7 +190,7 @@ struct PauseEscalationView: View {
             // 3. Info Box
             InfoBox(
                 text:
-                    "Reminders will stop until \(formattedShortDate).\n\nEscalation will automatically resume if payment is not received.",
+                    StaticContent.PauseEscalation.remindersStopUntilMessage(dateText: formattedShortDate),
                 color: .orange
             )
             .zIndex(1)
@@ -201,7 +201,7 @@ struct PauseEscalationView: View {
     private var disputeWarningView: some View {
         InfoBox(
             text:
-                "Reminders and escalation will be paused. You’ll need to resume escalation manually.",
+                StaticContent.PauseEscalation.disputeWarningMessage,
             color: .red
         )
         .padding(.leading, 44)
@@ -226,15 +226,15 @@ struct PauseEscalationView: View {
     private var primaryButtonLabel: String {
         switch selection {
         case .promised:
-            return "Pause Until \(formattedShortDate)"
+            return StaticContent.PauseEscalation.pauseUntilButton(dateText: formattedShortDate)
         case .disputed:
-            return "Pause Escalation"
+            return StaticContent.PauseEscalation.pauseEscalationButton
         case .none:
-            return "Select a reason"
+            return StaticContent.PauseEscalation.selectReasonButton
         }
     }
     private var secondaryButtonLabel: String {
-        return canEscalate ? "Send next escalation" : "Back to invoice details"
+        return canEscalate ? StaticContent.PauseEscalation.sendNextEscalationButton : StaticContent.PauseEscalation.backToInvoiceDetailsButton
 
     }
 

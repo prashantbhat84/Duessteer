@@ -13,7 +13,7 @@ struct RecommendedActionView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Recommended Action")
+            Text(StaticContent.RecommendedAction.title)
                 .font(.headline)
 
             Text(state.recommendationReason)
@@ -26,13 +26,13 @@ struct RecommendedActionView: View {
                 Button {
                     onEscalateTapped(next)
                 } label: {
-                    Text("Escalate to \(next.displayName)")
+                    Text(StaticContent.RecommendedAction.escalateButton(nextStageDisplayName: next.displayName))
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
 
             } else {
-                Text("No action required at this time.")
+                Text(StaticContent.RecommendedAction.noActionRequired)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

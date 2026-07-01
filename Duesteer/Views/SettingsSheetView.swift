@@ -184,11 +184,11 @@ struct SettingsSheetView: View {
             }
 
         }
-        .alert("Email copied", isPresented: $showEmailCopiedAlert) {
-            Button("OK", role: .cancel) {}
+        .alert(StaticContent.settings.emailCopiedAlertTitle, isPresented: $showEmailCopiedAlert) {
+            Button(StaticContent.settings.okButton, role: .cancel) {}
         } message: {
             Text(
-                "Your email app is not available. We copied the message to your clipboard so you can send it manually."
+                StaticContent.settings.emailNotAvailableMessage
             )
         }
         .sheet(isPresented: $showEmailComposer) {
@@ -307,10 +307,10 @@ extension SettingsSheetView {
                     openSupportEmail(.featureRequest)
                 } label: {
                     settingsRow(
-                        icon: "sparkles",
+                        icon: StaticContent.settings.requestFeatureIcon,
                         color: .purple,
-                        title: "Request a Feature",
-                        subtitle: "Tell us what would make DueSteer better"
+                        title: StaticContent.settings.requestFeatureTitle,
+                        subtitle: StaticContent.settings.requestFeatureSubtitle
                     )
                 }
                 .buttonStyle(.plain)
@@ -321,10 +321,10 @@ extension SettingsSheetView {
                     openSupportEmail(.bugReport)
                 } label: {
                     settingsRow(
-                        icon: "ladybug.fill",
+                        icon: StaticContent.settings.reportBugIcon,
                         color: .red,
-                        title: "Report a Bug",
-                        subtitle: "Something not working as expected?"
+                        title: StaticContent.settings.reportBugTitle,
+                        subtitle: StaticContent.settings.reportBugSubtitle
                     )
                 }
                 .buttonStyle(.plain)

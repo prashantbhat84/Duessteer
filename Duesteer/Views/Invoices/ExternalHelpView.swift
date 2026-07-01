@@ -17,35 +17,35 @@ struct ExternalHelpView: View {
             VStack(alignment: .leading, spacing: 24) {
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Next Steps")
+                    Text(StaticContent.ExternalHelp.title)
                         .font(.largeTitle)
                         .fontWeight(.bold)
 
                     Text(
-                        "Your automated recovery process is complete. If payment is still outstanding, consider the options below."
+                        StaticContent.ExternalHelp.subtitle
                     )
                     .foregroundStyle(.secondary)
                 }
 
                 HelpCard(
-                    icon: "phone.fill",
-                    title: "Contact the Client Directly",
+                    icon: StaticContent.ExternalHelp.contactClientIcon,
+                    title: StaticContent.ExternalHelp.contactClientTitle,
                     description:
-                        "A direct conversation may help clarify payment plans or outstanding issues."
+                        StaticContent.ExternalHelp.contactClientDescription
                 )
 
                 HelpCard(
-                    icon: "doc.text.fill",
-                    title: "Review Your Agreement",
+                    icon: StaticContent.ExternalHelp.reviewAgreementIcon,
+                    title: StaticContent.ExternalHelp.reviewAgreementTitle,
                     description:
-                        "Check payment terms, due dates and any late-payment clauses."
+                        StaticContent.ExternalHelp.reviewAgreementDescription
                 )
 
                 HelpCard(
-                    icon: "person.2.fill",
-                    title: "Seek Professional Advice",
+                    icon: StaticContent.ExternalHelp.seekAdviceIcon,
+                    title: StaticContent.ExternalHelp.seekAdviceTitle,
                     description:
-                        "For larger unpaid amounts, consider consulting an accountant or debt recovery professional."
+                        StaticContent.ExternalHelp.seekAdviceDescription
                 )
 
             }
