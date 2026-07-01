@@ -55,7 +55,7 @@ final class AppConfigViewModel {
         let appName =
         Bundle.main.object(
             forInfoDictionaryKey: "CFBundleDisplayName"
-        ) as? String ?? "PayChaser2"
+        ) as? String ?? StaticContent.AddInvoice.fallbackAppName
         self.appName = appName
         
     }
