@@ -610,7 +610,15 @@ struct InvoiceDetailView: View {
 
     private func onAppearLogic() {
         
-
+        AnalyticsManager.shared.capture(
+            .invoiceDetailsLoaded,
+            screen: .invoiceDetail,
+            properties: [
+                StaticContent.InvoiceList.emailLabel : UserDefaults.standard.string(forKey: "userEmail") ?? "",
+                StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
+                StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
+            ]
+        )
         if viewModel == nil {
             viewModel = EscalationViewModel(invoice: invoice)
         }

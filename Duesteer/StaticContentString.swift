@@ -7,6 +7,67 @@
 
 import Foundation
 
+enum AnalyticsEvent: String {
+    case setupCompleted = "user_onboarded"
+
+    case invoiceListLoaded = "invoice_list_viewed"
+    case invoiceDetailsLoaded = "invoice_details_viewed"
+
+    case invoiceCreated = "invoice_created"
+    case invoiceMarkedPaid = "invoice_marked_paid"
+    case invoiceArchived = "invoice_archived"
+
+    case escalationPreviewed = "escalation_previewed"
+    case escalationSent = "escalation_sent"
+    case escalationCopied = "escalation_copied"
+
+    case promiseCreated = "promise_created"
+    case promiseBroken = "promise_broken"
+
+    case disputeCreated = "dispute_created"
+    case disputeResolved = "dispute_resolved"
+
+    case paywallViewed = "paywall_viewed"
+    case purchaseStarted = "purchase_started"
+    case purchaseCompleted = "purchase_completed"
+    case purchaseFailed = "purchase_failed"
+    case restorePurchasesTapped = "restore_purchases_tapped"
+
+    case supportTapped = "support_tapped"
+    case featureRequest = "feature_request_submitted"
+    case bugReport = "bug_report_submitted"
+    case pdfExported = "pdf_exported"
+    case externalActionViewed = "external_action_viewed"
+
+    case supabaseApiError = "supabase_api_error"
+
+}
+enum AnalyticsScreen: String {
+    case setup = "setup"
+    case invoiceList = "invoice_list"
+    case invoiceDetail = "invoice_detail"
+    case addInvoice = "add_invoice"
+    case emailPreview = "email_preview"
+    case paywall = "paywall"
+    case settings = "settings"
+    case externalAction = "external_action"
+    case escalationHistory = "escalation_history"
+
+    var displayName: String {
+        switch self {
+        case .setup: return "Setup"
+        case .invoiceList: return "Invoice List"
+        case .invoiceDetail: return "Invoice Detail"
+        case .addInvoice: return "Add Invoice"
+        case .emailPreview: return "Email Preview"
+        case .paywall: return "Paywall"
+        case .settings: return "Settings"
+        case .externalAction: return "External Action"
+        case .escalationHistory: return "Escalation History"
+        }
+    }
+}
+
 enum StaticContent {
     /// navigationText
     enum Navigation {
@@ -702,6 +763,32 @@ enum StaticContent {
         static let yourName = "Your Name"
         static let namePlaceholder = "Enter your name"
         static let saveButton = "Save"
+    }
+
+    /// Analytics / PostHog configuration
+    enum Analytics {
+        static let postHogProjectToken = "phc_urV7cSX7eF8yHuYJhBtLKQBtG2VifRD9SdcCwTYkzTVF"
+        static let postHogHost = "https://eu.i.posthog.com"
+        static let blockedPropertyKeys: [String] = [
+            "client_email",
+            "clientEmail",
+            "client_name",
+            "clientName",
+            "invoice_number",
+            "invoiceNumber",
+            "email_body",
+            "emailBody",
+            "message_preview",
+            "messagePreview",
+            "pdf_content",
+            "pdfContent",
+        ]
+        static let emailPropertyKey = "email"
+        static let firstSeenPlatformKey = "first_seen_platform"
+        static let firstSeenPlatformValue = "ios"
+        static let firstIdentifiedAtKey = "first_identified_at"
+        static let screenPropertyKey = "screen"
+        static let screenNamePropertyKey = "$screen_name"
     }
 
 }

@@ -206,7 +206,15 @@ final class Invoice {
             messagePreview: "Payment promised by \(date.formatted(date: .abbreviated, time: .omitted))"
         )
         
-
+        AnalyticsManager.shared.capture(
+            .promiseCreated,
+            screen: .invoiceDetail,
+            properties: [
+                StaticContent.InvoiceList.emailLabel : UserDefaults.standard.string(forKey: "userEmail") ?? "",
+                StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
+                StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
+            ]
+        )
         escalationEvents.append(event)
         let invoiceID = self.id
         let invNumber = self.invoiceNumber
