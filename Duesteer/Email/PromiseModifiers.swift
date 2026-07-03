@@ -4,102 +4,216 @@
 //
 //  Created by Prashant Bhat on 05/05/26.
 //
-//import Foundation
-//func applyPromisePressure(
-//    _ t: EmailTemplate,
-//    invoice: Invoice,
-//    stage: EscalationStage
-//) -> EmailTemplate {
-//
-//    guard invoice.hasBrokenPromise,
-//          let date = invoice.promisedPaymentDate
-//    else {
-//        return t
-//    }
-//
-//    var template = t
-//
-//    switch stage {
-//
-//    case .friendlyReminder:
-//        template.body = """
-//        Following up as the agreed date (\((date.formatted(date: .long, time: .omitted)))) has passed.
-//
-//        \(template.body)
-//        """
-//
-//    case .firmReminder:
-//        template.body = """
-//        As discussed, the payment was expected by \((date.formatted(date: .long, time: .omitted))).
-//
-//        \(template.body)
-//
-//        I still haven't received payment or an updated timeline.
-//        """
-//
-//    case .finalNotice, .formalDemandLetter:
-//        template.body = """
-//        The agreed payment date (\((date.formatted(date: .long, time: .omitted)))) has passed, and this remains unpaid.
-//
-//        \(template.body)
-//
-//        I need a clear update on how this will now be resolved.
-//        """
-//
-//    default:
-//        break
-//    }
-//
-//    return template
-//}
 
 import Foundation
 
-func applyPromisePressure(
-    _ t: EmailTemplate,
+func promiseTemplateIfNeeded(
     invoice: Invoice,
     stage: EscalationStage
-) -> EmailTemplate {
+) -> EmailTemplate? {
 
     guard invoice.hasBrokenPromise,
-          let date = invoice.promisedPaymentDate,
-          date <= Date()
+          let promisedDate = invoice.promisedPaymentDate
     else {
-        return t
+        return nil
     }
 
-    var template = t
+    let promisedDateText = promisedDate.formatted(
+        date: .long,
+        time: .omitted
+    )
+
+    let followedResolvedDispute =
+        invoice.isBrokenPromiseAfterResolvedDispute
+
+    return EmailTemplate(
+        subject: "",
+        opener: "Hi {clientName},",
+        body: brokenPromiseBody(
+            stage: stage,
+            clientType: invoice.clientType,
+            promisedDateText: promisedDateText,
+            followedResolvedDispute: followedResolvedDispute
+        ),
+        cta: brokenPromiseCTA(
+            stage: stage,
+            clientType: invoice.clientType,
+            followedResolvedDispute: followedResolvedDispute
+        )
+    )
+}
+
+// MARK: - Complete Broken-Promise Body
+
+private func brokenPromiseBody(
+    stage: EscalationStage,
+    clientType: Invoice.ClientType,
+    promisedDateText: String,
+    followedResolvedDispute: Bool
+) -> String {
+
+    let context: String
+
+    if followedResolvedDispute {
+        context = brokenPromiseAfterDisputeContext(
+            clientType: clientType,
+            promisedDateText: promisedDateText
+        )
+    } else {
+        context = ordinaryBrokenPromiseContext(
+            clientType: clientType,
+            promisedDateText: promisedDateText
+        )
+    }
+
+    let invoiceDetails = """
+    Invoice #{invoiceId} for {amount} is now {daysOverdue} days overdue and remains unpaid.
+    """
 
     switch stage {
 
     case .friendlyReminder:
-        template.body = """
-        Following up as the agreed date (\(date.formatted(date: .long, time: .omitted))) has passed.
+        return """
+        \(context)
 
-        \(template.body)
+        \(invoiceDetails)
         """
 
     case .firmReminder:
-        template.body = """
-        As discussed, the payment was expected by \(date.formatted(date: .long, time: .omitted)).
+        return """
+        \(context)
 
-        \(template.body)
-
-        I still haven't received payment or an updated timeline.
+        \(invoiceDetails)
         """
 
-    case .finalNotice, .formalDemandLetter:
-        template.body = """
-        The agreed payment date (\(date.formatted(date: .long, time: .omitted))) has passed, and this remains unpaid.
+    case .finalNotice:
+        return """
+        \(context)
 
-        \(template.body)
+        \(invoiceDetails)
 
-        I need a clear update on how this will now be resolved.
+        This is the final reminder before the matter moves to a formal demand for payment.
+        """
+
+    case .formalDemandLetter:
+        return """
+        \(context)
+
+        \(invoiceDetails)
+
+        This email serves as a formal demand for payment.
         """
 
     default:
-        break
+        return """
+        \(context)
+
+        \(invoiceDetails)
+        """
+    }
+}
+
+// MARK: - Context
+
+private func ordinaryBrokenPromiseContext(
+    clientType: Invoice.ClientType,
+    promisedDateText: String
+) -> String {
+
+    switch clientType {
+
+    case .newClient:
+        return """
+        Payment was expected by \(promisedDateText), but the agreed date has now passed.
+        """
+
+    case .paysOnTime:
+        return """
+        Payment was expected by \(promisedDateText). That date has now passed, which is unusual based on our previous payment history.
+        """
+
+    case .paysLate:
+        return """
+        Payment was expected by \(promisedDateText), but the agreed date has passed despite the additional time provided.
+        """
+
+    case .hardToReach:
+        return """
+        Payment was expected by \(promisedDateText), but the agreed date has passed and I have not received a clear update.
+        """
+    }
+}
+
+private func brokenPromiseAfterDisputeContext(
+    clientType: Invoice.ClientType,
+    promisedDateText: String
+) -> String {
+
+    switch clientType {
+
+    case .newClient:
+        return """
+        After the earlier issue was resolved, payment was agreed for \(promisedDateText). That date has now passed.
+        """
+
+    case .paysOnTime:
+        return """
+        After the earlier issue was resolved, payment was agreed for \(promisedDateText). That date has now passed, which is unusual based on our previous payment history.
+        """
+
+    case .paysLate:
+        return """
+        After the earlier issue was resolved, payment was agreed for \(promisedDateText). Despite the additional time provided, that date has now passed.
+        """
+
+    case .hardToReach:
+        return """
+        After the earlier issue was resolved, payment was agreed for \(promisedDateText). That date has passed, and I still have not received payment or a clear update.
+        """
+    }
+}
+
+// MARK: - CTA
+
+private func brokenPromiseCTA(
+    stage: EscalationStage,
+    clientType: Invoice.ClientType,
+    followedResolvedDispute: Bool
+) -> String {
+
+    if stage == .formalDemandLetter {
+        return """
+        Please arrange payment without further delay. If payment is already in process, please share the payment reference and expected credit date. If this remains unresolved, external recovery options may need to be considered.
+        """
     }
 
-    return template
+    let revisedDateText: String
+
+    if followedResolvedDispute {
+        revisedDateText = "a firm revised payment date"
+    } else {
+        switch clientType {
+        case .newClient, .paysOnTime:
+            revisedDateText = "a revised payment date"
+
+        case .paysLate, .hardToReach:
+            revisedDateText = "a firm revised payment date"
+        }
+    }
+
+    let request: String
+
+    switch clientType {
+    case .hardToReach:
+        request = """
+        Please reply with the current payment status and \(revisedDateText). If payment is already in process, please share the payment reference and expected credit date.
+        """
+
+    default:
+        request = """
+        Please confirm \(revisedDateText). If payment is already in process, please share the payment reference and expected credit date.
+        """
+    }
+
+    return request
 }

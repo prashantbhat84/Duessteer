@@ -25,9 +25,35 @@ final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
     /// Called when the user interacts with a notification (tap, action, etc.).
     func userNotificationCenter(
         _: UNUserNotificationCenter,
-        didReceive _: UNNotificationResponse,
+        didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
+        guard
+            response.actionIdentifier ==
+                UNNotificationDefaultActionIdentifier
+        else {
+            completionHandler()
+            return
+        }
+
+        let userInfo =
+            response.notification.request.content.userInfo
+
+        guard
+            let invoiceIdString =
+                userInfo[NotificationUserInfoKey.invoiceId] as? String,
+            let invoiceId = UUID(uuidString: invoiceIdString)
+        else {
+            completionHandler()
+            return
+        }
+
+        DispatchQueue.main.async {
+            NotificationNavigationRouter.shared.openInvoice(
+                invoiceId: invoiceId
+            )
+        }
+
         completionHandler()
     }
 }

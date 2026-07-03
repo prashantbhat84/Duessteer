@@ -20,6 +20,7 @@ enum EscalationEventType: String, Codable {
     case promiseMade
     case disputeRaised
     case disputeResolved
+    case paymentPromiseMissed
 }
 
 enum EscalationEventReason: String, Codable {
@@ -123,6 +124,8 @@ extension EscalationEvent {
 
         case .disputeResolved:
             return StaticContent.EscalationEvent.disputeResolved
+        case .paymentPromiseMissed:
+            return StaticContent.EscalationEvent.promiseToPayBroken
         }
     }
 }

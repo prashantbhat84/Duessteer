@@ -11,6 +11,8 @@ struct InvoiceListView: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
+    @State private var notificationRouter =
+        NotificationNavigationRouter.shared
     @Query(
         sort: [
             SortDescriptor(\Invoice.createdAt, order: .reverse)
@@ -118,6 +120,7 @@ struct InvoiceListView: View {
         }
         .onAppear {
             reconcileExpiredPromisePauses()
+            openPendingNotificationInvoice()
 
             AnalyticsManager.shared.capture(
                 .invoiceListLoaded,
@@ -131,6 +134,11 @@ struct InvoiceListView: View {
                         StaticContent.InvoiceList.postHogLabelValue
                 ]
             )
+        }
+        .onChange(
+            of: notificationRouter.pendingInvoiceId
+        ) { _, _ in
+            openPendingNotificationInvoice()
         }
         .onChange(of: scenePhase) { _, newPhase in
             guard newPhase == .active else { return }
@@ -218,6 +226,37 @@ struct InvoiceListView: View {
                 .tint(.green)
             }
         }
+    }
+    private func openPendingNotificationInvoice() {
+        guard let invoiceId =
+            notificationRouter.pendingInvoiceId
+        else {
+            return
+        }
+
+        notificationRouter.clearPendingInvoice()
+
+        guard let invoice = invoices.first(
+            where: { $0.id == invoiceId }
+        ) else {
+            return
+        }
+
+        // Do not open invoices that have already been archived/deleted.
+        guard invoice.deletedAt == nil else {
+            return
+        }
+
+        // Close anything that could cover the destination.
+        showingAddInvoice = false
+        showSettings = false
+        showPayWall = false
+
+        // Ensure the notification always lands directly on
+        // the requested invoice rather than stacking onto
+        // some previous navigation state.
+        navigationPath = NavigationPath()
+        navigationPath.append(invoice)
     }
     
     private func reconcileExpiredPromisePauses() {

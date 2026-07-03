@@ -80,14 +80,19 @@ final class NotificationManager: NSObject, ObservableObject {
         identifier: String,
         title: String,
         body: String,
-        fireDate: Date
+        fireDate: Date,
+        invoiceId: UUID
     ) {
-
         let content = UNMutableNotificationContent()
 
         content.title = title
         content.body = body
         content.sound = .default
+
+        content.userInfo = [
+            NotificationUserInfoKey.invoiceId:
+                invoiceId.uuidString
+        ]
 
         let components = Calendar.current.dateComponents(
             [.year, .month, .day, .hour, .minute],

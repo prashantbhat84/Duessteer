@@ -21,42 +21,55 @@ func buildEmail(
         invoice: invoice
     )
 
-    let base = getBaseTemplate(
-        stage: stage,
-        urgency: effectiveUrgency
-    )
+    let finalTemplate: EmailTemplate
 
-    let behavior = applyClientBehavior(
-        base,
-        clientType: invoice.clientType,
-        stage: stage,
-        urgency: effectiveUrgency
-    )
-
-    let dispute = applyDisputeReentry(
-        behavior,
+    if let promiseTemplate = promiseTemplateIfNeeded(
         invoice: invoice,
         stage: stage
-    )
+    ) {
+        // Broken promise templates are complete templates.
+        // Do not stack normal, dispute, tone, or urgency copy on them.
+        finalTemplate = promiseTemplate
 
-    let promise = applyPromisePressure(
-        dispute,
-        invoice: invoice,
-        stage: stage
-    )
+    } else {
+        let base = getBaseTemplate(
+            stage: stage,
+            urgency: state.urgency,
+            clientType: invoice.clientType
+        )
 
-    let urgencyApplied = applyUrgency(
-        promise,
-        urgency: effectiveUrgency,
-        daysOverdue: state.daysOverdue,
-        stage: stage,
-        clientType: invoice.clientType
-    )
+        let normalTemplate: EmailTemplate
 
-    let finalTemplate = enhanceCTA(
-        urgencyApplied,
-        stage: stage
-    )
+        switch stage {
+
+        case .friendlyReminder, .firmReminder:
+            let behavior = applyClientBehavior(
+                base,
+                clientType: invoice.clientType,
+                stage: stage,
+                urgency: effectiveUrgency
+            )
+
+            normalTemplate = applyUrgency(
+                behavior,
+                urgency: effectiveUrgency,
+                daysOverdue: state.daysOverdue,
+                stage: stage,
+                clientType: invoice.clientType
+            )
+
+        default:
+            // Final Notice and Formal Demand are already classified
+            // by customer type inside BaseTemplates.
+            normalTemplate = base
+        }
+
+        finalTemplate = applyDisputeReentry(
+            normalTemplate,
+            invoice: invoice,
+            stage: stage
+        )
+    }
 
     let subjectList = subjectVariants(
         stage: stage,

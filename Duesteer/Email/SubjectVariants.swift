@@ -25,30 +25,84 @@ func subjectVariants(
     daysOverdue: Int,
     invoice: Invoice
 ) -> [String] {
+    
+    if invoice.isBrokenPromiseAfterResolvedDispute {
+        switch stage {
+        case .friendlyReminder, .firmReminder:
+            return [
+                "Payment commitment not met — invoice #\(invoice.invoiceNumber)",
+                "Urgent payment update required — invoice #\(invoice.invoiceNumber)",
+                "Agreed payment date has passed — invoice #\(invoice.invoiceNumber)"
+            ]
+
+        case .finalNotice:
+            return [
+                "Final follow-up after missed payment commitment — invoice #\(invoice.invoiceNumber)",
+                "Final payment reminder — invoice #\(invoice.invoiceNumber)",
+                "Action required — invoice #\(invoice.invoiceNumber)"
+            ]
+
+        case .formalDemandLetter:
+            return [
+                "Formal demand following missed payment commitment — invoice #\(invoice.invoiceNumber)",
+                "Formal demand for payment — invoice #\(invoice.invoiceNumber)",
+                "Invoice #\(invoice.invoiceNumber) — formal payment request"
+            ]
+
+        default:
+            return [
+                "Payment commitment not met — invoice #\(invoice.invoiceNumber)"
+            ]
+        }
+    }
     // Broken promise — highest priority
     if invoice.hasBrokenPromise,
-       let promisedDate = invoice.promisedPaymentDate,
-       promisedDate <= Date()
+       invoice.promisedPaymentDate != nil
     {
-        return [
-            "Following up on agreed payment date",
-            "Checking in — payment date has passed",
-            "Update on promised payment",
-        ]
+        switch stage {
+
+        case .friendlyReminder, .firmReminder:
+            return [
+                "Agreed payment date has passed — invoice #\(invoice.invoiceNumber)",
+                "Following up on promised payment — invoice #\(invoice.invoiceNumber)",
+                "Payment update required — invoice #\(invoice.invoiceNumber)"
+            ]
+
+        case .finalNotice:
+            return [
+                "Final follow-up after agreed payment date — invoice #\(invoice.invoiceNumber)",
+                "Final payment reminder — invoice #\(invoice.invoiceNumber)",
+                "Action required after missed payment date — invoice #\(invoice.invoiceNumber)"
+            ]
+
+        case .formalDemandLetter:
+            return [
+                "Formal demand for payment — invoice #\(invoice.invoiceNumber)",
+                "Formal demand following missed payment date — invoice #\(invoice.invoiceNumber)",
+                "Invoice #\(invoice.invoiceNumber) — formal payment request"
+            ]
+
+        default:
+            return [
+                "Following up on promised payment — invoice #\(invoice.invoiceNumber)"
+            ]
+        }
     }
 
     // Dispute re-entry
-    if invoice.disputeConsumedAtStageRaw == stage.rawValue {
+    if !invoice.hasBrokenPromise,
+       invoice.hasResolvedDisputeAtCurrentStage
+    {
         return [
-            "Following up after our discussion",
-            "Picking this up again",
-            "Next steps on this invoice",
+            "Following up after our discussion — invoice #\(invoice.invoiceNumber)",
+            "Next steps on invoice #\(invoice.invoiceNumber)",
+            "Payment update after our discussion — invoice #\(invoice.invoiceNumber)"
         ]
     }
 
     // Hard-to-reach
     if invoice.clientType == .hardToReach,
-       stage.rawValue >= EscalationStage.firmReminder.rawValue
+       stage == .firmReminder
     {
         return [
             "Following up — haven’t heard back",
@@ -87,16 +141,16 @@ func subjectVariants(
 
     case .finalNotice:
         return [
-            "Overdue invoice #\(invoice.invoiceNumber) — update needed",
-            "Invoice #\(invoice.invoiceNumber) needs attention",
-            "Invoice #\(invoice.invoiceNumber) is still pending",
+            "Final payment reminder — invoice #\(invoice.invoiceNumber)",
+            "Final notice regarding invoice #\(invoice.invoiceNumber)",
+            "Action required on overdue invoice #\(invoice.invoiceNumber)"
         ]
 
     case .formalDemandLetter:
         return [
-            "Outstanding invoice — next steps",
-            "Invoice overdue \(daysOverdue) days",
-            "Action required on invoice",
+            "Formal demand for payment — invoice #\(invoice.invoiceNumber)",
+            "Payment demand — invoice #\(invoice.invoiceNumber)",
+            "Invoice #\(invoice.invoiceNumber) — formal payment request"
         ]
 
     default:

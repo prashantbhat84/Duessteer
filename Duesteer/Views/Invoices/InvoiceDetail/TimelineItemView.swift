@@ -71,6 +71,8 @@ struct TimelineItemView: View {
             return StaticContent.EscalationEvent.disputeRaised
         case .disputeResolved:
             return StaticContent.EscalationEvent.disputeResolved
+        case .paymentPromiseMissed:
+            return StaticContent.EscalationEvent.promiseToPayBroken
         }
     }
 
@@ -96,6 +98,8 @@ struct TimelineItemView: View {
             return StaticContent.EscalationEvent.disputeRaised
         case .disputeResolved:
             return StaticContent.EscalationEvent.disputeResolved
+        case .paymentPromiseMissed:
+            return StaticContent.EscalationEvent.promiseToPayBroken
         }
     }
 }

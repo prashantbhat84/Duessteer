@@ -27,22 +27,24 @@
 //    return template
 //}
 func applyDisputeReentry(
-    _ t: EmailTemplate,
+    _ template: EmailTemplate,
     invoice: Invoice,
-    stage: EscalationStage
+    stage _: EscalationStage
 ) -> EmailTemplate {
 
-    guard invoice.disputeConsumedAtStageRaw == stage.rawValue else {
-        return t
+    guard !invoice.hasBrokenPromise,
+          invoice.hasResolvedDisputeAtCurrentStage
+    else {
+        return template
     }
 
-    var template = t
+    var result = template
 
-    template.body = """
+    result.body = """
     Thanks for working through the earlier issue.
 
-    \(template.body)
+    \(result.body)
     """
 
-    return template
+    return result
 }

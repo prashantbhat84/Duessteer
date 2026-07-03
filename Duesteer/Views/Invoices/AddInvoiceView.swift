@@ -281,13 +281,14 @@ struct AddInvoiceView: View {
         }
 
         invoice.addCreatedEvent()
+        
+        // Compute app name on the main actor to avoid crossing isolation boundaries inside Task
+        let fallbackAppName = StaticContent.AddInvoice.fallbackAppName
+        let computedAppName: String = (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? fallbackAppName
+        
         Task {
-            enum AppInfo {
-                static let appName =
-                    Bundle.main.object(
-                        forInfoDictionaryKey: "CFBundleDisplayName"
-                    ) as? String ?? StaticContent.AddInvoice.fallbackAppName
-            }
+            let appName = computedAppName
+
             let nextDay = Calendar.current.date(
                 byAdding: .day,
                 value: 1,
@@ -302,9 +303,10 @@ struct AddInvoiceView: View {
                     body: StaticContent.AddInvoice.invoiceOverdueNotificationBody(
                         invoiceNumber: invoice.invoiceNumber,
                         formattedAmount: invoice.formattedAmount,
-                        appName: AppInfo.appName
+                        appName: appName
                     ),
-                    fireDate: nextDay
+                    fireDate: nextDay,
+                    invoiceId: invoice.id
                 )
             }
         }
@@ -323,3 +325,4 @@ struct AddInvoiceView: View {
         dismiss()
     }
 }
+

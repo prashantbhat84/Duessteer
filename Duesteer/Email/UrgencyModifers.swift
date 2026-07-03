@@ -3,61 +3,8 @@
 //  PayChaser
 //
 //  Created by Prashant Bhat on 05/05/26.
-//
-//import Foundation
-//func boostUrgency(
-//    base: RecoveryState.UrgencyLevel,
-//    invoice: Invoice
-//) -> RecoveryState.UrgencyLevel {
-//
-//    guard invoice.hasBrokenPromise,
-//          let _ = invoice.promisedPaymentDate
-//    else {
-//        return base
-//    }
-//
-//    switch base {
-//    case .low:
-//        return .medium
-//
-//    case .medium:
-//        return .high
-//
-//    case .high:
-//        return .high
-//
-//    case .none:
-//        return .none
-//    }
-//}
-//
-//func applyUrgency(
-//    _ t: EmailTemplate,
-//    urgency: RecoveryState.UrgencyLevel,
-//    daysOverdue: Int
-//) -> EmailTemplate {
-//
-//    var template = t
-//
-//    switch urgency {
-//
-//    case .low:
-//        template.cta =
-//        "Let me know when I should expect payment."
-//
-//    case .medium:
-//        template.cta =
-//        "Could you confirm the expected payment timeline?"
-//
-//    case .high:
-//        template.cta =
-//        "I’d appreciate an update on the payment timeline."
-//    case .none:
-//        break
-//    }
-//
-//    return template
-//}
+
+
 
 import Foundation
 
@@ -66,9 +13,12 @@ func boostUrgency(
     invoice: Invoice
 ) -> RecoveryState.UrgencyLevel {
 
+    if invoice.isBrokenPromiseAfterResolvedDispute {
+        return .high
+    }
+
     guard invoice.hasBrokenPromise,
-        let promisedDate = invoice.promisedPaymentDate,
-        promisedDate <= Date()
+          invoice.promisedPaymentDate != nil
     else {
         return base
     }
@@ -76,9 +26,7 @@ func boostUrgency(
     switch base {
     case .low:
         return .medium
-    case .medium:
-        return .high
-    case .high:
+    case .medium, .high:
         return .high
     case .none:
         return .none
@@ -94,15 +42,9 @@ func applyUrgency(
 ) -> EmailTemplate {
 
     var template = t
-
-    // Do not weaken final notice or formal demand.
-    // Those stages already have serious base copy.
     guard stage == .friendlyReminder || stage == .firmReminder else {
         return template
     }
-
-    // Preserve client-specific CTAs.
-    // ToneModifiers already sets stronger/specific CTAs for these cases.
     if hasClientSpecificCTA(template.cta, clientType: clientType, stage: stage)
     {
         return template

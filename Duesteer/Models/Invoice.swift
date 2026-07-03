@@ -100,6 +100,21 @@ final class Invoice {
     var hasBrokenPromise: Bool {
         isPromiseBroken()
     }
+    var hasResolvedDisputeAtCurrentStage: Bool {
+        guard hasUsedDisputeFlow,
+              let disputeStage = disputeConsumedAtStage
+        else {
+            return false
+        }
+
+        return disputeStage == escalationStage
+    }
+
+    var isBrokenPromiseAfterResolvedDispute: Bool {
+        hasBrokenPromise
+            && promisedPaymentDate != nil
+            && hasResolvedDisputeAtCurrentStage
+    }
 
     
     func resumeExpiredPromiseIfNeeded(now: Date = Date()) -> Bool {
@@ -109,7 +124,18 @@ final class Invoice {
         else {
             return false
         }
+        let missedAt = promiseBrokenAt ?? now
 
+        let event = EscalationEvent(
+            type: .paymentPromiseMissed,
+            stage: escalationStage,
+            sentAt: missedAt,
+            invoice: self
+        )
+
+        escalationEvents.append(event)
+
+        // Resume normal escalation flow.
         isPaused = false
         pauseReason = nil
         pauseUntil = nil
@@ -119,9 +145,10 @@ final class Invoice {
             .promiseBroken,
             screen: .invoiceDetail,
             properties: [
-                StaticContent.InvoiceList.emailLabel: UserDefaults.standard.string(
-                    forKey: StaticContent.InvoiceList.userEmailDefaultsKey
-                ) ?? ""
+                StaticContent.InvoiceList.emailLabel:
+                    UserDefaults.standard.string(
+                        forKey: StaticContent.InvoiceList.userEmailDefaultsKey
+                    ) ?? ""
             ]
         )
 
@@ -222,7 +249,8 @@ final class Invoice {
                         identifier: StaticContent.Invoice.promiseNotificationIdentifier(invoiceID: invoiceID),
                         title: StaticContent.Invoice.promiseBrokenNotificationTitle(invoiceNumber: invNumber),
                         body: StaticContent.Invoice.promiseBrokenNotificationBody(invoiceNumber: invNumber, formattedAmount: formattedAmount),
-                        fireDate: Calendar.current.date(byAdding: .day, value: 1, to: date) ?? date.addingTimeInterval(60 * 60 * 24)
+                        fireDate: Calendar.current.date(byAdding: .day, value: 1, to: date) ?? date.addingTimeInterval(60 * 60 * 24),
+                        invoiceId: invoiceID
                     )
                 }
 
@@ -278,7 +306,8 @@ final class Invoice {
                         identifier: StaticContent.Invoice.promiseNotificationIdentifier(invoiceID: invoiceID),
                         title: StaticContent.Invoice.promiseBrokenNotificationTitle(invoiceNumber: invNumber),
                         body: StaticContent.Invoice.promiseBrokenNotificationBody(invoiceNumber: invNumber, formattedAmount: formattedAmount),
-                        fireDate: Calendar.current.date(byAdding: .day, value: 1, to: date) ?? date.addingTimeInterval(60 * 60 * 24)
+                        fireDate: Calendar.current.date(byAdding: .day, value: 1, to: date) ?? date.addingTimeInterval(60 * 60 * 24),
+                        invoiceId: invoiceID
                     )
                 }
 
@@ -286,6 +315,57 @@ final class Invoice {
             }
         }
 
+    }
+    func resolveDisputeWithPromise(date: Date) {
+        resolveDisputeAndResumeEscalation()
+
+        pauseWithPromise(
+            until: date,
+            source: .clientRequestedExtension
+        )
+    }
+
+    func resolveDisputeAndResumeEscalation() {
+        guard isPaused,
+              pauseReason == .dispute
+        else {
+            return
+        }
+
+        // Preserve where the dispute was resolved so the next email
+        // can acknowledge that context.
+        hasUsedDisputeFlow = true
+        disputeConsumedAtStage = escalationStage
+
+        isPaused = false
+        pauseReason = nil
+        pauseUntil = nil
+        pausedAt = nil
+
+        let event = EscalationEvent(
+            type: .disputeResolved,
+            stage: escalationStage,
+            sentAt: Date(),
+            messagePreview: StaticContent.Invoice.disputeResolvedEventMessage,
+            invoice: self
+        )
+
+        escalationEvents.append(event)
+
+        AnalyticsManager.shared.capture(
+            .disputeResolved,
+            screen: .invoiceDetail,
+            properties: [
+                StaticContent.InvoiceList.emailLabel:
+                    UserDefaults.standard.string(
+                        forKey: StaticContent.InvoiceList.userEmailDefaultsKey
+                    ) ?? "",
+                StaticContent.InvoiceList.screenLabel:
+                    StaticContent.InvoiceDetail.screenLabelValue,
+                StaticContent.postHogScreenLabel:
+                    StaticContent.InvoiceDetail.postHogLabelValue
+            ]
+        )
     }
 
     // Call this for Option 2 in your Pause View
@@ -314,50 +394,50 @@ final class Invoice {
         NotificationManager.shared.cancelAllNotifications(for: self.id)
         
     }
-    func resolveDisputeWithPromise(date: Date) {
-        self.hasUsedDisputeFlow = true
-        self.disputeConsumedAtStage = escalationStage
+//    func resolveDisputeWithPromise(date: Date) {
+//        self.hasUsedDisputeFlow = true
+//        self.disputeConsumedAtStage = escalationStage
+//
+//        self.resolveDisputeAndResumeEscalation()
+//        AnalyticsManager.shared.capture(
+//            .disputeResolved,
+//            screen: .invoiceDetail,
+//            properties: [
+//                StaticContent.InvoiceList.emailLabel : UserDefaults.standard.string(forKey: StaticContent.InvoiceList.userEmailDefaultsKey) ?? "",
+//                StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
+//                StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
+//            ]
+//        )
+//
+//        self.pauseWithPromise(
+//            until: date,
+//            source: .clientRequestedExtension
+//        )
+//    }
 
-        self.resolveDisputeAndResumeEscalation()
-        AnalyticsManager.shared.capture(
-            .disputeResolved,
-            screen: .invoiceDetail,
-            properties: [
-                StaticContent.InvoiceList.emailLabel : UserDefaults.standard.string(forKey: StaticContent.InvoiceList.userEmailDefaultsKey) ?? "",
-                StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
-                StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
-            ]
-        )
-
-        self.pauseWithPromise(
-            until: date,
-            source: .clientRequestedExtension
-        )
-    }
-
-    func resolveDisputeAndResumeEscalation() {
-        self.isPaused = false
-        self.pauseReason = nil
-        self.pauseUntil = nil
-        self.pausedAt = nil
-        let event = EscalationEvent(
-            type: .disputeResolved,
-            stage: self.escalationStage,
-            sentAt: Date(),
-            messagePreview: StaticContent.Invoice.disputeResolvedEventMessage
-
-        )
-        AnalyticsManager.shared.capture(
-            .disputeResolved,
-            screen: .invoiceDetail,
-            properties: [
-                StaticContent.InvoiceList.emailLabel : UserDefaults.standard.string(forKey: StaticContent.InvoiceList.userEmailDefaultsKey) ?? "",
-                StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
-                StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
-            ]
-        )
-        escalationEvents.append(event)
-    }
+//    func resolveDisputeAndResumeEscalation() {
+//        self.isPaused = false
+//        self.pauseReason = nil
+//        self.pauseUntil = nil
+//        self.pausedAt = nil
+//        let event = EscalationEvent(
+//            type: .disputeResolved,
+//            stage: self.escalationStage,
+//            sentAt: Date(),
+//            messagePreview: StaticContent.Invoice.disputeResolvedEventMessage
+//
+//        )
+//        AnalyticsManager.shared.capture(
+//            .disputeResolved,
+//            screen: .invoiceDetail,
+//            properties: [
+//                StaticContent.InvoiceList.emailLabel : UserDefaults.standard.string(forKey: StaticContent.InvoiceList.userEmailDefaultsKey) ?? "",
+//                StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
+//                StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
+//            ]
+//        )
+//        escalationEvents.append(event)
+//    }
     var pauseReason: PauseReason? {
         get { pauseReasonRaw.flatMap { PauseReason(rawValue: $0) } }
         set { pauseReasonRaw = newValue?.rawValue }
@@ -467,7 +547,8 @@ final class Invoice {
                         identifier: StaticContent.Invoice.escalationNotificationIdentifier(invoiceID: invoiceID),
                         title: StaticContent.Invoice.escalationReadyNotificationTitle(invoiceNumber: invNumber),
                         body: StaticContent.Invoice.escalationReadyNotificationBody(invoiceNumber: invNumber, formattedAmount: formattedAmount),
-                        fireDate: nextDate
+                        fireDate: nextDate,
+                        invoiceId: invoiceID
                     )
                 }
 

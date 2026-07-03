@@ -384,6 +384,7 @@ enum StaticContent {
         static let disputeRaised = "Dispute Raised"
         static let disputeResolved = "Dispute Resolved"
         static let promiseToPayMade = "Promise to Pay Made"
+        static let promiseToPayBroken = "Promise to Pay Broken"
     }
 
     enum EscalationStage {
