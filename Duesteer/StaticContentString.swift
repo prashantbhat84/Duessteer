@@ -178,6 +178,7 @@ enum StaticContent {
             "Failed to refresh subscription status"
         static let emailLabel = "email"
         static let screenLabel = "screen"
+        static let userEmailDefaultsKey = "userEmail"
         static let screenLabelValue = "invoice_list"
         static let postHogLabelValue = "Invoice list view"
         static let deletedMessage = "Deleted from list view"
@@ -789,6 +790,175 @@ enum StaticContent {
         static let firstIdentifiedAtKey = "first_identified_at"
         static let screenPropertyKey = "screen"
         static let screenNamePropertyKey = "$screen_name"
+    }
+
+    /// Shared app-config default values (used as ViewModel initial state and as Supabase fetch fallbacks)
+    enum AppConfigDefaults {
+        static let recommendedPlan = "yearly"
+        static let monthlyPriceDisplay = "$9.99/month"
+        static let monthlyPriceAmount = "9.99"
+        static let yearlyPriceDisplay = "$59.99/year"
+        static let yearlyPriceAmount = "59.99"
+        static let yearlyMonthlyEquivalent = "About $5/month, billed yearly"
+    }
+
+    /// SupabaseManager — table/column names, config keys, request defaults
+    enum Supabase {
+        static let projectURLString = "https://qumeqexsmtitkfuplhtn.supabase.co"
+        static let publishableKey = "sb_publishable_5HpQYAZlfaX7WACiqv18ag_9GXc5xo0"
+        static let usersTable = "users"
+        static let appConfigTable = "app_config"
+        static let emailColumn = "email"
+        static let privacyPolicyURLKey = "privacy_policy_url"
+        static let termsURLKey = "terms_url"
+        static let supportEmailKey = "support_email"
+        static let paywallHeadlineKey = "paywall_headline"
+        static let paywallSubheadlineKey = "paywall_subheadline"
+        static let recommendedPlanKey = "recommended_plan"
+        static let yearlyBadgeTextKey = "yearly_badge_text"
+        static let monthlyProductIdKey = "monthly_product_id"
+        static let yearlyProductIdKey = "yearly_product_id"
+        static let freeInvoiceLimitKey = "free_invoice_limit"
+        static let freeInvoiceLimitDefault = "2"
+        static let monthlyPriceDisplayKey = "monthly_price_display"
+        static let monthlyPriceAmountKey = "monthly_price_amount"
+        static let yearlyPriceDisplayKey = "yearly_price_display"
+        static let yearlyPriceAmountKey = "yearly_price_amount"
+        static let yearlyMonthlyEquivalentKey = "yearly_monthly_equivalent"
+    }
+
+    /// SubscriptionManager — StoreKit product identifiers
+    enum Subscription {
+        static let monthlyProductID = "premium_monthly"
+        static let yearlyProductID = "premium_yearly"
+    }
+
+    /// NotificationManager — debug log messages
+    enum NotificationManager {
+        static func pendingNotificationsLog(count: Int) -> String {
+            "🔔 Pending Notifications: \(count)"
+        }
+        static func notificationIdentifierLog(identifier: String) -> String {
+            "ID: \(identifier)"
+        }
+        static func notificationTitleLog(title: String) -> String {
+            "Title: \(title)"
+        }
+        static func removedNotificationsLog(count: Int) -> String {
+            "Removed \(count) notifications"
+        }
+    }
+
+    /// UserViewModel — UserDefaults keys
+    enum UserViewModel {
+        static let senderNameKey = "senderName"
+        static let emailKey = "email"
+        static let isPremiumKey = "isPremium"
+        static let usedWorkflowCountKey = "usedWorkflowCount"
+    }
+
+    /// Archive Category display text (Invoice model)
+    enum ArchiveCategory {
+        static let wontPay = "Client won’t pay"
+        static let notWorthIt = "Not worth pursuing"
+        static let manual = "Closed manually"
+        static let externalHelpRequired = "Recovery Journey Completed"
+        static func archivedDisplayText(categoryDisplayName: String) -> String {
+            "Archived • \(categoryDisplayName)"
+        }
+    }
+
+    /// Invoice model — notification and escalation event text
+    enum Invoice {
+        static let notificationPermissionDeniedLog = "Notification not authorized"
+        static func promiseBrokenNotificationTitle(invoiceNumber: String) -> String {
+            "Invoice #\(invoiceNumber) promise broken by client"
+        }
+        static func promiseBrokenNotificationBody(invoiceNumber: String, formattedAmount: String) -> String {
+            "Invoice #\(invoiceNumber) has a broken payment promise and can be escalated further. Current amount is \(formattedAmount)"
+        }
+        static func escalationReadyNotificationTitle(invoiceNumber: String) -> String {
+            "Invoice #\(invoiceNumber) is ready for escalation"
+        }
+        static func escalationReadyNotificationBody(invoiceNumber: String, formattedAmount: String) -> String {
+            "Invoice #\(invoiceNumber) with amount \(formattedAmount) is ready for escalation"
+        }
+        static func escalationNotificationIdentifier(invoiceID: UUID) -> String {
+            "\(invoiceID.uuidString)_escalation"
+        }
+        static func promiseNotificationIdentifier(invoiceID: UUID) -> String {
+            "\(invoiceID.uuidString)_promise"
+        }
+        static func pausedUntilPromiseMessage(dateText: String) -> String {
+            "Invoice paused until \(dateText) due to client's promise to pay"
+        }
+        static func paymentPromisedMessage(dateText: String) -> String {
+            "Payment promised by \(dateText)"
+        }
+        static let disputeRaisedEventMessage = "Dispute raised"
+        static let disputeResolvedEventMessage = "Dispute resolved"
+        static func paidOnMessage(dateText: String) -> String {
+            "Paid on \(dateText)"
+        }
+    }
+
+    /// EscalationReportPDFService — PDF export text
+    enum EscalationReportPDF {
+        static func generatedUsing(appName: String) -> String {
+            "Generated using \(appName)"
+        }
+        static let disclaimer = """
+        This report records reminder and escalation activity
+        related to this invoice and is provided for record
+        keeping purposes only.
+
+        This report does not constitute legal advice.
+        """
+        static let escalationTimelineTitle = "Escalation timeline"
+        static let invoiceDetailsTitle = "Invoice details"
+        static let invoiceNumberLabel = "Invoice number"
+        static let amountLabel = "Amount"
+        static let clientLabel = "Client"
+        static let reportTitle = "Escalation Report"
+        static func generatedOn(dateText: String) -> String {
+            "Generated \(dateText)"
+        }
+        static func referenceNumber(invoiceNumber: String) -> String {
+            "Ref ER-\(invoiceNumber)"
+        }
+        static func fileName(invoiceNumber: String, uuid: String) -> String {
+            "EscalationReport_\(invoiceNumber)_\(uuid).pdf"
+        }
+    }
+
+    /// RecoveryEngine service — recommendation reason text
+    enum RecoveryEngine {
+        static let invoiceMarkedAsPaid = "Invoice marked as paid."
+        static let invoiceNotYetOverdue = "Invoice not yet overdue."
+        static func escalationAvailable(targetStageDisplayName: String) -> String {
+            "Escalation available. Moving toward \(targetStageDisplayName)."
+        }
+        static let waitingForCooldown = "Waiting for cooldown."
+        static let pausedDueToDispute = "Paused: Payment is currently in dispute."
+        static let paymentPromiseMissed = "Payment promise missed. Ready to resume."
+        static let manualResumeFallback = "manual resume"
+        static func pausedUntil(dateText: String) -> String {
+            "Paused until \(dateText)."
+        }
+        static let awaitingFormalDemand = "Awaiting sending of formal demand."
+        static let legalDeadlinePassed = "Legal deadline passed. Ready for external action."
+        static let waitingForLegalDeadline = "Waiting for 7-day legal deadline."
+    }
+
+    /// UserSettings model
+    enum UserSettings {
+        static let defaultID = "primary"
+        static func fetchErrorMessage(error: Error) -> String {
+            "Failed to fetch user settings: \(error.localizedDescription)"
+        }
+        static func saveErrorMessage(error: Error) -> String {
+            "Failed to save user settings: \(error.localizedDescription)"
+        }
     }
 
 }

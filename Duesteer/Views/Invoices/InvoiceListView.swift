@@ -10,7 +10,7 @@ struct InvoiceListView: View {
     @State private var showPayWall = false
 
     @Environment(\.modelContext) private var context
-
+    @Environment(\.scenePhase) private var scenePhase
     @Query(
         sort: [
             SortDescriptor(\Invoice.createdAt, order: .reverse)
@@ -116,13 +116,25 @@ struct InvoiceListView: View {
         .fullScreenCover(isPresented: $showPayWall) {
             PaywallView()
         }
-        .onAppear(){
-            AnalyticsManager.shared.capture(.invoiceListLoaded, screen: .invoiceList, properties: [
-                StaticContent.InvoiceList.emailLabel : userViewModel.email,
-                StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceList.screenLabelValue,
-                StaticContent.postHogScreenLabel: StaticContent.InvoiceList.postHogLabelValue
-            ]
+        .onAppear {
+            reconcileExpiredPromisePauses()
+
+            AnalyticsManager.shared.capture(
+                .invoiceListLoaded,
+                screen: .invoiceList,
+                properties: [
+                    StaticContent.InvoiceList.emailLabel:
+                        userViewModel.email,
+                    StaticContent.InvoiceList.screenLabel:
+                        StaticContent.InvoiceList.screenLabelValue,
+                    StaticContent.postHogScreenLabel:
+                        StaticContent.InvoiceList.postHogLabelValue
+                ]
             )
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            guard newPhase == .active else { return }
+            reconcileExpiredPromisePauses()
         }
     }
 
@@ -205,6 +217,31 @@ struct InvoiceListView: View {
                 }
                 .tint(.green)
             }
+        }
+    }
+    
+    private func reconcileExpiredPromisePauses() {
+        var didChange = false
+
+        for invoice in invoices {
+            if invoice.resumeExpiredPromiseIfNeeded() {
+                didChange = true
+            }
+        }
+
+        guard didChange else { return }
+
+        do {
+            try context.save()
+        } catch {
+            AnalyticsManager.shared.logError(
+                error.localizedDescription,
+                screen: .invoiceList,
+                attributes: [
+                    StaticContent.InvoiceList.emailLabel:
+                        userViewModel.email
+                ]
+            )
         }
     }
 

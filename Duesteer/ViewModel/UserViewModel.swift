@@ -18,10 +18,10 @@ final class UserViewModel {
 
     init() {
         self.senderName =
-            UserDefaults.standard.string(forKey: "senderName") ?? ""
-        self.email = UserDefaults.standard.string(forKey: "email") ?? ""
-        self.isPremium = UserDefaults.standard.bool(forKey: "isPremium")
-        self.usedWorkflowCount = UserDefaults.standard.integer(forKey: "usedWorkflowCount")
+            UserDefaults.standard.string(forKey: StaticContent.UserViewModel.senderNameKey) ?? ""
+        self.email = UserDefaults.standard.string(forKey: StaticContent.UserViewModel.emailKey) ?? ""
+        self.isPremium = UserDefaults.standard.bool(forKey: StaticContent.UserViewModel.isPremiumKey)
+        self.usedWorkflowCount = UserDefaults.standard.integer(forKey: StaticContent.UserViewModel.usedWorkflowCountKey)
 
     }
     @MainActor
@@ -31,34 +31,34 @@ final class UserViewModel {
         isPremium = false
         usedWorkflowCount = 0
 
-        UserDefaults.standard.removeObject(forKey: "senderName")
-        UserDefaults.standard.removeObject(forKey: "email")
-        UserDefaults.standard.removeObject(forKey: "isPremium")
-        UserDefaults.standard.removeObject(forKey: "usedWorkflowCount")
+        UserDefaults.standard.removeObject(forKey: StaticContent.UserViewModel.senderNameKey)
+        UserDefaults.standard.removeObject(forKey: StaticContent.UserViewModel.emailKey)
+        UserDefaults.standard.removeObject(forKey: StaticContent.UserViewModel.isPremiumKey)
+        UserDefaults.standard.removeObject(forKey: StaticContent.UserViewModel.usedWorkflowCountKey)
     }
 
     func updateName(_ name: String) {
         senderName = name
-        UserDefaults.standard.set(name, forKey: "senderName")
+        UserDefaults.standard.set(name, forKey: StaticContent.UserViewModel.senderNameKey)
     }
 
     func updateEmail(_ email: String) {
         self.email = email
-        UserDefaults.standard.set(email, forKey: "email")
+        UserDefaults.standard.set(email, forKey: StaticContent.UserViewModel.emailKey)
         AnalyticsManager.shared.identifyUser(email: email)
     }
 
     func updatePremium(_ premium: Bool) {
         isPremium = premium
-        UserDefaults.standard.set(premium, forKey: "isPremium")
+        UserDefaults.standard.set(premium, forKey: StaticContent.UserViewModel.isPremiumKey)
     }
     func refreshSubscriptionStatus()async throws {
-        
+
          let status = try await SupabaseManager.shared.refreshSubscriptionStatus(email: self.email)
          self.updatePremium(status)
     }
     func increaseUsedWorkflowCount(){
         usedWorkflowCount += 1
-        UserDefaults.standard.set(usedWorkflowCount, forKey: "usedWorkflowCount")
+        UserDefaults.standard.set(usedWorkflowCount, forKey: StaticContent.UserViewModel.usedWorkflowCountKey)
     }
 }

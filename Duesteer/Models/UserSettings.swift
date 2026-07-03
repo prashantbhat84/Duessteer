@@ -23,7 +23,7 @@ final class UserSettings {
     
 
     init(
-        id: String = "primary",
+        id: String = StaticContent.UserSettings.defaultID,
         senderName: String = "",
         email: String = "",
         isPremium: Bool = false
@@ -61,7 +61,15 @@ final class UserSettingsStore {
 
         } catch {
 
-            print("FETCH ERROR:", error)
+            AnalyticsManager.shared.logError(
+                StaticContent.UserSettings.fetchErrorMessage(error: error),
+                screen: .settings,
+                attributes: [
+                    StaticContent.InvoiceList.emailLabel: UserDefaults.standard.string(
+                        forKey: StaticContent.InvoiceList.userEmailDefaultsKey
+                    ) ?? ""
+                ]
+            )
             return nil
         }
     }
@@ -83,8 +91,15 @@ final class UserSettingsStore {
             try context.save()
             return settings
         } catch {
-            // log to post hog.
-            print("Error saving settings: \(error)")
+            AnalyticsManager.shared.logError(
+                StaticContent.UserSettings.saveErrorMessage(error: error),
+                screen: .settings,
+                attributes: [
+                    StaticContent.InvoiceList.emailLabel: UserDefaults.standard.string(
+                        forKey: StaticContent.InvoiceList.userEmailDefaultsKey
+                    ) ?? ""
+                ]
+            )
             return nil
         }
     }

@@ -71,17 +71,17 @@ final class SupabaseManager {
     private init() {
         client = SupabaseClient(
             supabaseURL: URL(
-                string: "https://qumeqexsmtitkfuplhtn.supabase.co"
+                string: StaticContent.Supabase.projectURLString
             )!,
-            supabaseKey: "sb_publishable_5HpQYAZlfaX7WACiqv18ag_9GXc5xo0"
+            supabaseKey: StaticContent.Supabase.publishableKey
         )
     }
     func deleteUserAccount (email: String) async throws -> Bool{
         do {
-            let response = try await client
-                .from("users")
+            try await client
+                .from(StaticContent.Supabase.usersTable)
                 .delete()
-                .eq("email", value: email)
+                .eq(StaticContent.Supabase.emailColumn, value: email)
                 .execute()
 
             return true
@@ -102,10 +102,10 @@ final class SupabaseManager {
 
         let response =
             try await client
-            .from("users")
+            .from(StaticContent.Supabase.usersTable)
             .upsert(
                 user,
-                onConflict: "email"
+                onConflict: StaticContent.Supabase.emailColumn
             )
             .select()
             .single()
@@ -121,9 +121,9 @@ final class SupabaseManager {
         // Fetch the user row matching the email and return premium status
         let response =
             try await client
-            .from("users")
+            .from(StaticContent.Supabase.usersTable)
             .select()
-            .eq("email", value: email)
+            .eq(StaticContent.Supabase.emailColumn, value: email)
             .single()
             .execute()
 
@@ -137,7 +137,7 @@ final class SupabaseManager {
 
         let response =
             try await client
-            .from("app_config")
+            .from(StaticContent.Supabase.appConfigTable)
             .select()
             .execute()
 
@@ -149,26 +149,26 @@ final class SupabaseManager {
         )
 
         return AppConfig(
-            privacyPolicyURL: configMap["privacy_policy_url"] ?? "",
-            termsURL: configMap["terms_url"] ?? "",
-            supportEmail: configMap["support_email"] ?? "",
+            privacyPolicyURL: configMap[StaticContent.Supabase.privacyPolicyURLKey] ?? "",
+            termsURL: configMap[StaticContent.Supabase.termsURLKey] ?? "",
+            supportEmail: configMap[StaticContent.Supabase.supportEmailKey] ?? "",
 
-            paywallHeadline: configMap["paywall_headline"] ?? "",
-            paywallSubheadline: configMap["paywall_subheadline"] ?? "",
-            recommendedPlan: configMap["recommended_plan"] ?? "yearly",
-            yearlyBadgeText: configMap["yearly_badge_text"] ?? "",
+            paywallHeadline: configMap[StaticContent.Supabase.paywallHeadlineKey] ?? "",
+            paywallSubheadline: configMap[StaticContent.Supabase.paywallSubheadlineKey] ?? "",
+            recommendedPlan: configMap[StaticContent.Supabase.recommendedPlanKey] ?? StaticContent.AppConfigDefaults.recommendedPlan,
+            yearlyBadgeText: configMap[StaticContent.Supabase.yearlyBadgeTextKey] ?? "",
 
-            monthlyProductId: configMap["monthly_product_id"] ?? "",
-            yearlyProductId: configMap["yearly_product_id"] ?? "",
-            freeInvoiceLimit: configMap["free_invoice_limit"] ?? "2",
+            monthlyProductId: configMap[StaticContent.Supabase.monthlyProductIdKey] ?? "",
+            yearlyProductId: configMap[StaticContent.Supabase.yearlyProductIdKey] ?? "",
+            freeInvoiceLimit: configMap[StaticContent.Supabase.freeInvoiceLimitKey] ?? StaticContent.Supabase.freeInvoiceLimitDefault,
 
-            monthlyPriceDisplay: configMap["monthly_price_display"]
-                ?? "$9.99/month",
-            monthlyPriceAmount: configMap["monthly_price_amount"] ?? "9.99",
-            yearlyPriceDisplay: configMap["yearly_price_display"]
-                ?? "$59.99/year",
-            yearlyPriceAmount: configMap["yearly_price_amount"] ?? "59.99",
-            yearlyMonthlyEquivalent: configMap["yearly_monthly_equivalent"] ?? "About $5/month, billed yearly"
+            monthlyPriceDisplay: configMap[StaticContent.Supabase.monthlyPriceDisplayKey]
+                ?? StaticContent.AppConfigDefaults.monthlyPriceDisplay,
+            monthlyPriceAmount: configMap[StaticContent.Supabase.monthlyPriceAmountKey] ?? StaticContent.AppConfigDefaults.monthlyPriceAmount,
+            yearlyPriceDisplay: configMap[StaticContent.Supabase.yearlyPriceDisplayKey]
+                ?? StaticContent.AppConfigDefaults.yearlyPriceDisplay,
+            yearlyPriceAmount: configMap[StaticContent.Supabase.yearlyPriceAmountKey] ?? StaticContent.AppConfigDefaults.yearlyPriceAmount,
+            yearlyMonthlyEquivalent: configMap[StaticContent.Supabase.yearlyMonthlyEquivalentKey] ?? StaticContent.AppConfigDefaults.yearlyMonthlyEquivalent
 
         )
     }

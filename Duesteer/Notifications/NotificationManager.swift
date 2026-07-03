@@ -121,12 +121,12 @@ final class NotificationManager: NSObject, ObservableObject {
         UNUserNotificationCenter.current()
             .getPendingNotificationRequests { requests in
 
-                print("🔔 Pending Notifications: \(requests.count)")
+                print(StaticContent.NotificationManager.pendingNotificationsLog(count: requests.count))
 
                 for request in requests {
 
-                    print("ID: \(request.identifier)")
-                    print("Title: \(request.content.title)")
+                    print(StaticContent.NotificationManager.notificationIdentifierLog(identifier: request.identifier))
+                    print(StaticContent.NotificationManager.notificationTitleLog(title: request.content.title))
                 }
             }
     }
@@ -150,7 +150,7 @@ final class NotificationManager: NSObject, ObservableObject {
                     )
 
                 print(
-                    "Removed \(identifiers.count) notifications"
+                    StaticContent.NotificationManager.removedNotificationsLog(count: identifiers.count)
                 )
             }
     }

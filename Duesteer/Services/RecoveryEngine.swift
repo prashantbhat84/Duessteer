@@ -11,7 +11,7 @@ struct RecoveryEngine {
                 invoice: invoice,
                 stage: currentStage,
                 status: .completed,
-                reason: "Invoice marked as paid."
+                reason: StaticContent.RecoveryEngine.invoiceMarkedAsPaid
             )
         }
 
@@ -29,7 +29,7 @@ struct RecoveryEngine {
                 invoice: invoice,
                 stage: .awaitingPayment,
                 status: .waiting,
-                reason: "Invoice not yet overdue."
+                reason: StaticContent.RecoveryEngine.invoiceNotYetOverdue
             )
         }
 
@@ -57,31 +57,15 @@ struct RecoveryEngine {
         let interval = invoice.clientType.escalationInterval
 
         let cooldownExpired =
-            (invoice.lastEscalationSentAt == nil) ||
-            (daysSinceLast >= interval)
+            invoice.isPromiseBroken(at: now)
+            || invoice.lastEscalationSentAt == nil
+            || daysSinceLast >= interval
 
         // 🔥 9. NEXT STAGE (Controlled progression)
         var nextRecommendedStage: EscalationStage? = nil
         var canEscalate = false
 
-//        if cooldownExpired {
-//
-//            let nextRaw = currentStage.rawValue + 1
-//
-//            if let nextStage = EscalationStage(rawValue: nextRaw),
-//               isEscalationStage(nextStage) {
-//
-//                // Prevent overshooting target
-//                let allowedRaw = min(nextStage.rawValue, targetStage.rawValue)
-//
-//                if let finalStage = EscalationStage(rawValue: allowedRaw),
-//                   finalStage.rawValue > currentStage.rawValue {
-//
-//                    nextRecommendedStage = finalStage
-//                    canEscalate = true
-//                }
-//            }
-//        }
+
         if cooldownExpired {
 
             let nextRaw = currentStage.rawValue + 1
@@ -102,8 +86,8 @@ struct RecoveryEngine {
             daysOverdue: daysOverdue,
             urgency: urgency,
             recommendationReason: canEscalate
-                ? "Escalation available. Moving toward \(targetStage.displayName)."
-                : "Waiting for cooldown.",
+                ? StaticContent.RecoveryEngine.escalationAvailable(targetStageDisplayName: targetStage.displayName)
+                : StaticContent.RecoveryEngine.waitingForCooldown,
             canEscalate: canEscalate,
             escalationExhausted: isFinalStage(currentStage),
             externalActionAvailable: false,
@@ -153,18 +137,27 @@ struct RecoveryEngine {
 
     // MARK: - Pause Logic
 
-    private func handlePauseLogic(invoice: Invoice, now: Date) -> RecoveryState {
+    private func handlePauseLogic(
+        invoice: Invoice,
+        now: Date
+    ) -> RecoveryState {
         let isPromiseExpired =
-            invoice.pauseReason == .clientRequestedExtension &&
-            (invoice.pauseUntil != nil && now > invoice.pauseUntil!)
+            invoice.pauseReason == .clientRequestedExtension
+            && invoice.isPromiseBroken(at: now)
 
         let reason: String
+
         if invoice.pauseReason == .dispute {
-            reason = "Paused: Payment is currently in dispute."
+            reason = StaticContent.RecoveryEngine.pausedDueToDispute
         } else if isPromiseExpired {
-            reason = "Promise date reached. Ready to resume."
+            reason = StaticContent.RecoveryEngine.paymentPromiseMissed
         } else {
-            reason = "Paused until \(invoice.pauseUntil?.formatted(date: .abbreviated, time: .shortened) ?? "manual resume")."
+            reason = StaticContent.RecoveryEngine.pausedUntil(
+                dateText: invoice.promiseBrokenAt?.formatted(
+                    date: .abbreviated,
+                    time: .shortened
+                ) ?? StaticContent.RecoveryEngine.manualResumeFallback
+            )
         }
 
         return RecoveryState(
@@ -179,7 +172,7 @@ struct RecoveryEngine {
             canEscalate: isPromiseExpired,
             escalationExhausted: false,
             externalActionAvailable: false,
-            nextAvailableDate: invoice.pauseUntil,
+            nextAvailableDate: invoice.promiseBrokenAt,
             status: isPromiseExpired ? .actionRequired : .waiting
         )
     }
@@ -198,7 +191,7 @@ struct RecoveryEngine {
                 invoice: invoice,
                 stage: .formalDemandLetter,
                 status: .waiting,
-                reason: "Awaiting sending of formal demand."
+                reason: StaticContent.RecoveryEngine.awaitingFormalDemand
             )
         }
 
@@ -214,8 +207,8 @@ struct RecoveryEngine {
             daysOverdue: daysOverdue,
             urgency: urgency,
             recommendationReason: deadlinePassed
-                ? "Legal deadline passed. Ready for external action."
-                : "Waiting for 7-day legal deadline.",
+                ? StaticContent.RecoveryEngine.legalDeadlinePassed
+                : StaticContent.RecoveryEngine.waitingForLegalDeadline,
             canEscalate: false,
             escalationExhausted: false,
             externalActionAvailable: deadlinePassed,

@@ -159,7 +159,9 @@ struct InvoiceDetailView: View {
             "\(StaticContent.invoiceNumber) \(invoice.invoiceNumber)"
         )
         .onAppear(perform: onAppearLogic)
-        .onReceive(timer) { _ in viewModel?.refreshState() }
+        .onReceive(timer) { _ in
+            refreshStateAndReconcilePromise()
+        }
         .sheet(isPresented: $showResolveModal) {
             ResolveDisputeModal(onComplete: onModalComplete)
         }
@@ -199,7 +201,7 @@ struct InvoiceDetailView: View {
             .presentationDetents([.height(420)])
             .presentationDragIndicator(.hidden)
         }
-        .onChange(of: invoice) { viewModel?.refreshState() }
+        .onChange(of: invoice) { refreshStateAndReconcilePromise() }
         .onChange(of: showPauseConfirm) { oldValue, newValue in
             if newValue == false { viewModel?.refreshState() }
         }
@@ -608,6 +610,13 @@ struct InvoiceDetailView: View {
 
     // MARK: - Logic Helpers
 
+    private func refreshStateAndReconcilePromise() {
+        if invoice.resumeExpiredPromiseIfNeeded() {
+            try? context.save()
+        }
+
+        viewModel?.refreshState()
+    }
     private func onAppearLogic() {
         
         AnalyticsManager.shared.capture(
@@ -635,7 +644,7 @@ struct InvoiceDetailView: View {
         if invoice.lastEmailActionResult != .saved {
             invoice.lastEmailActionResult = .idle
         }
-        viewModel?.refreshState()
+        refreshStateAndReconcilePromise()
         if let state = viewModel?.recoveryState,
             state.canEscalate,
             invoice.lastAcknowledgedStage != state.nextRecommendedStage

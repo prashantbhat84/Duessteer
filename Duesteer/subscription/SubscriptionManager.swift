@@ -19,8 +19,8 @@ class SubscriptionManager {
     let freeUsageLimit = 3
 
     private let productIDs: [String] = [
-        "premium_monthly",
-        "premium_yearly",
+        StaticContent.Subscription.monthlyProductID,
+        StaticContent.Subscription.yearlyProductID,
     ]
 
     private var transactionListener: Task<Void, Error>?
@@ -84,8 +84,8 @@ class SubscriptionManager {
     }
 
     var hasActiveSubscription: Bool {
-        purchasedProductIDs.contains("premium_monthly")
-            || purchasedProductIDs.contains("premium_yearly")
+        purchasedProductIDs.contains(StaticContent.Subscription.monthlyProductID)
+            || purchasedProductIDs.contains(StaticContent.Subscription.yearlyProductID)
     }
 
     func updatePurchasedProducts() async {

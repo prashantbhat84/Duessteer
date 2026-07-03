@@ -19,10 +19,10 @@ enum ArchiveCategory: String, CaseIterable, Codable {
 
     var displayName: String {
         switch self {
-        case .wontPay: return "Client won’t pay"
-        case .notWorthIt: return "Not worth pursuing"
-        case .manual: return "Closed manually"
-        case .externalHelpRequired: return "Recovery Journey Completed"
+        case .wontPay: return StaticContent.ArchiveCategory.wontPay
+        case .notWorthIt: return StaticContent.ArchiveCategory.notWorthIt
+        case .manual: return StaticContent.ArchiveCategory.manual
+        case .externalHelpRequired: return StaticContent.ArchiveCategory.externalHelpRequired
         }
     }
 }
@@ -79,13 +79,53 @@ final class Invoice {
             disputeConsumedAtStageRaw = newValue?.rawValue
         }
     }
-    var hasBrokenPromise: Bool {
-        guard let promisedPaymentDate else { return false }
-        AnalyticsManager.shared.capture(.promiseBroken, screen: .invoiceDetail,properties: [
-            "email":UserDefaults.standard.string(forKey: "userEmail") ?? ""
-        ])
-        return Date() > promisedPaymentDate
+    var promiseBrokenAt: Date? {
+        guard let promisedPaymentDate else { return nil }
+
+        return Calendar.current.date(
+            byAdding: .day,
+            value: 1,
+            to: promisedPaymentDate
+        )
+    }
+
+    func isPromiseBroken(at now: Date = Date()) -> Bool {
+        guard let promiseBrokenAt else { return false }
+
+        return now >= promiseBrokenAt
             && paidAt == nil
+            && deletedAt == nil
+    }
+
+    var hasBrokenPromise: Bool {
+        isPromiseBroken()
+    }
+
+    
+    func resumeExpiredPromiseIfNeeded(now: Date = Date()) -> Bool {
+        guard isPaused,
+              pauseReason == .clientRequestedExtension,
+              isPromiseBroken(at: now)
+        else {
+            return false
+        }
+
+        isPaused = false
+        pauseReason = nil
+        pauseUntil = nil
+        pausedAt = nil
+
+        AnalyticsManager.shared.capture(
+            .promiseBroken,
+            screen: .invoiceDetail,
+            properties: [
+                StaticContent.InvoiceList.emailLabel: UserDefaults.standard.string(
+                    forKey: StaticContent.InvoiceList.userEmailDefaultsKey
+                ) ?? ""
+            ]
+        )
+
+        return true
     }
     var escalationUnlocked: Bool = false
     
@@ -105,7 +145,7 @@ final class Invoice {
         }
     }
     var archiveDisplayText: String {
-        return "Archived • \(archiveCategory.displayName)"
+        return StaticContent.ArchiveCategory.archivedDisplayText(categoryDisplayName: archiveCategory.displayName)
     }
 
     // Add CaseIterable to the definition
@@ -156,10 +196,13 @@ final class Invoice {
         self.pauseReason = .clientRequestedExtension
         self.pauseUntil = date
         self.pausedAt = Date()
+        self.promisedPaymentDate = date
         let event = EscalationEvent(
             type: .paused,
             sentAt: Date(),
-            messagePreview: "Invoice paused until \(date.formatted(date: .abbreviated, time: .omitted)) due to client's promise to pay)"
+            messagePreview: StaticContent.Invoice.pausedUntilPromiseMessage(
+                dateText: date.formatted(date: .abbreviated, time: .omitted)
+            )
         )
         escalationEvents.append(event)
         let invoiceID = self.id
@@ -170,20 +213,20 @@ final class Invoice {
 
             NotificationManager.shared.hasPermission { [invoiceID, invNumber, formattedAmount, nextDateForEscalation] granted in
                 guard granted else {
-                    print("notifcation  not authorised")
+                    print(StaticContent.Invoice.notificationPermissionDeniedLog)
                     return
                 }
-                NotificationManager.shared.cancel(identifier: "\(invoiceID.uuidString)_escalation")
+                NotificationManager.shared.cancel(identifier: StaticContent.Invoice.escalationNotificationIdentifier(invoiceID: invoiceID))
                 if let _ = nextDateForEscalation {
                     NotificationManager.shared.schedule(
-                        identifier: "\(invoiceID)_promise",
-                        title: "Invoice #\(invNumber) promise broken by client",
-                        body: "Invoice #\(invNumber) has a broken payment promise and can be esclated further. Current amount is \(formattedAmount)",
+                        identifier: StaticContent.Invoice.promiseNotificationIdentifier(invoiceID: invoiceID),
+                        title: StaticContent.Invoice.promiseBrokenNotificationTitle(invoiceNumber: invNumber),
+                        body: StaticContent.Invoice.promiseBrokenNotificationBody(invoiceNumber: invNumber, formattedAmount: formattedAmount),
                         fireDate: Calendar.current.date(byAdding: .day, value: 1, to: date) ?? date.addingTimeInterval(60 * 60 * 24)
                     )
                 }
-               
-            
+
+
             }
         }
     }
@@ -203,14 +246,16 @@ final class Invoice {
             reason: source == .dispute ? .dispute : .clientRequestedExtension,
             stage: escalationStage,
             sentAt: Date(),
-            messagePreview: "Payment promised by \(date.formatted(date: .abbreviated, time: .omitted))"
+            messagePreview: StaticContent.Invoice.paymentPromisedMessage(
+                dateText: date.formatted(date: .abbreviated, time: .omitted)
+            )
         )
         
         AnalyticsManager.shared.capture(
             .promiseCreated,
             screen: .invoiceDetail,
             properties: [
-                StaticContent.InvoiceList.emailLabel : UserDefaults.standard.string(forKey: "userEmail") ?? "",
+                StaticContent.InvoiceList.emailLabel : UserDefaults.standard.string(forKey: StaticContent.InvoiceList.userEmailDefaultsKey) ?? "",
                 StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
                 StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
             ]
@@ -224,23 +269,23 @@ final class Invoice {
 
             NotificationManager.shared.hasPermission { [invoiceID, invNumber, formattedAmount, nextDateForEscalation] granted in
                 guard granted else {
-                    print("notifcation  not authorised")
+                    print(StaticContent.Invoice.notificationPermissionDeniedLog)
                     return
                 }
-                NotificationManager.shared.cancel(identifier: "\(invoiceID.uuidString)_escalation")
+                NotificationManager.shared.cancel(identifier: StaticContent.Invoice.escalationNotificationIdentifier(invoiceID: invoiceID))
                 if let _ = nextDateForEscalation {
                     NotificationManager.shared.schedule(
-                        identifier: "\(invoiceID)_promise",
-                        title: "Invoice #\(invNumber) promise broken by client",
-                        body: "Invoice #\(invNumber) has a broken payment promise and can be esclated further. Current amount is \(formattedAmount)",
+                        identifier: StaticContent.Invoice.promiseNotificationIdentifier(invoiceID: invoiceID),
+                        title: StaticContent.Invoice.promiseBrokenNotificationTitle(invoiceNumber: invNumber),
+                        body: StaticContent.Invoice.promiseBrokenNotificationBody(invoiceNumber: invNumber, formattedAmount: formattedAmount),
                         fireDate: Calendar.current.date(byAdding: .day, value: 1, to: date) ?? date.addingTimeInterval(60 * 60 * 24)
                     )
                 }
-               
-            
+
+
             }
         }
-       
+
     }
 
     // Call this for Option 2 in your Pause View
@@ -254,14 +299,14 @@ final class Invoice {
             type: .disputeRaised,
             stage: EscalationStage.paused,
             sentAt: Date(),
-            messagePreview: "Dispute raised"
+            messagePreview: StaticContent.Invoice.disputeRaisedEventMessage
         )
         escalationEvents.append(event)
         AnalyticsManager.shared.capture(
             .disputeCreated,
             screen: .invoiceDetail,
             properties: [
-                StaticContent.InvoiceList.emailLabel : UserDefaults.standard.string(forKey: "userEmail") ?? "",
+                StaticContent.InvoiceList.emailLabel : UserDefaults.standard.string(forKey: StaticContent.InvoiceList.userEmailDefaultsKey) ?? "",
                 StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
                 StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
             ]
@@ -278,7 +323,7 @@ final class Invoice {
             .disputeResolved,
             screen: .invoiceDetail,
             properties: [
-                StaticContent.InvoiceList.emailLabel : UserDefaults.standard.string(forKey: "userEmail") ?? "",
+                StaticContent.InvoiceList.emailLabel : UserDefaults.standard.string(forKey: StaticContent.InvoiceList.userEmailDefaultsKey) ?? "",
                 StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
                 StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
             ]
@@ -299,14 +344,14 @@ final class Invoice {
             type: .disputeResolved,
             stage: self.escalationStage,
             sentAt: Date(),
-            messagePreview: "Dispute resolved"
-            
+            messagePreview: StaticContent.Invoice.disputeResolvedEventMessage
+
         )
         AnalyticsManager.shared.capture(
             .disputeResolved,
             screen: .invoiceDetail,
             properties: [
-                StaticContent.InvoiceList.emailLabel : UserDefaults.standard.string(forKey: "userEmail") ?? "",
+                StaticContent.InvoiceList.emailLabel : UserDefaults.standard.string(forKey: StaticContent.InvoiceList.userEmailDefaultsKey) ?? "",
                 StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
                 StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
             ]
@@ -332,7 +377,7 @@ final class Invoice {
     }
     var paidAtDisplay: String {
         guard let paidAt = paidAt else { return "" }
-        return "Paid on \(paidAt.formatted(date: .long, time: .omitted))"
+        return StaticContent.Invoice.paidOnMessage(dateText: paidAt.formatted(date: .long, time: .omitted))
     }
 
     init(id: UUID = UUID(), clientName: String, invoiceNumber: String, amount: Double, clientEmail: String, currency: String, createdAt: Date = Date(), dueDate: Date, gracePeriod: Int = 0, clientType: ClientType = .newClient) {
@@ -370,8 +415,18 @@ final class Invoice {
         now: Date = Date()
     ) {
         guard next.rawValue == escalationStage.rawValue + 1 else { return }
-        escalationStage = next
-        lastEscalationSentAt = now
+        let isConsumingBrokenPromise = isPromiseBroken(at: now)
+
+            escalationStage = next
+            lastEscalationSentAt = now
+
+            if isConsumingBrokenPromise {
+                isPaused = false
+                pauseReason = nil
+                pauseUntil = nil
+                pausedAt = nil
+                promisedPaymentDate = nil
+            }
 
         // ✅ CREATE EVENT
         let event = EscalationEvent(
@@ -404,19 +459,19 @@ final class Invoice {
 
             NotificationManager.shared.hasPermission { [invoiceID, invNumber, formattedAmount, nextDateForEscalation] granted in
                 guard granted else {
-                    print("notifcation  not authorised")
+                    print(StaticContent.Invoice.notificationPermissionDeniedLog)
                     return
                 }
                 if let nextDate = nextDateForEscalation {
                     NotificationManager.shared.schedule(
-                        identifier: "\(invoiceID)_escalation",
-                        title: "Invoice #\(invNumber) is ready for escalation",
-                        body: "Invoice #\(invNumber) with amount \(formattedAmount) is ready for escalation",
+                        identifier: StaticContent.Invoice.escalationNotificationIdentifier(invoiceID: invoiceID),
+                        title: StaticContent.Invoice.escalationReadyNotificationTitle(invoiceNumber: invNumber),
+                        body: StaticContent.Invoice.escalationReadyNotificationBody(invoiceNumber: invNumber, formattedAmount: formattedAmount),
                         fireDate: nextDate
                     )
                 }
-               
-            
+
+
             }
         }
     }

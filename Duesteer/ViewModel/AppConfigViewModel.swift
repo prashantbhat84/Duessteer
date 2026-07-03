@@ -17,17 +17,17 @@ final class AppConfigViewModel {
     var supportEmail: String = ""
     var paywallHeadline: String = ""
     var paywallSubheadline: String = ""
-    var recommendedPlan: String = "yearly"
+    var recommendedPlan: String = StaticContent.AppConfigDefaults.recommendedPlan
     var yearlyBadgeText: String = ""
 
     var monthlyProductId: String = ""
     var yearlyProductId: String = ""
     var freeInvoiceLimit: Int = 1
-    var monthlyPriceDisplay: String = "$9.99/month"
-    var monthlyPriceAmount: String = "9.99"
-    var yearlyPriceDisplay: String = "$59.99/year"
-    var yearlyPriceAmount: String = "59.99"
-    var yearlyMonthlyEquivalent: String = "About $5/month, billed yearly"
+    var monthlyPriceDisplay: String = StaticContent.AppConfigDefaults.monthlyPriceDisplay
+    var monthlyPriceAmount: String = StaticContent.AppConfigDefaults.monthlyPriceAmount
+    var yearlyPriceDisplay: String = StaticContent.AppConfigDefaults.yearlyPriceDisplay
+    var yearlyPriceAmount: String = StaticContent.AppConfigDefaults.yearlyPriceAmount
+    var yearlyMonthlyEquivalent: String = StaticContent.AppConfigDefaults.yearlyMonthlyEquivalent
     var appName : String = ""
 
 

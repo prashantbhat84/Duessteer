@@ -18,7 +18,7 @@ final class EscalationReportPDFService {
         static let appName =
         Bundle.main.object(
             forInfoDictionaryKey: "CFBundleDisplayName"
-        ) as? String ?? "PayChaser2"
+        ) as? String ?? StaticContent.AddInvoice.fallbackAppName
     }
     
     
@@ -57,20 +57,14 @@ final class EscalationReportPDFService {
         drawDivider(y: startY)
         
         drawText(
-            "Generated using \(appName)",
+            StaticContent.EscalationReportPDF.generatedUsing(appName: appName),
             x: 50,
             y: startY + 20,
             font: .boldSystemFont(ofSize: 12)
         )
-        
+
         drawText(
-    """
-    This report records reminder and escalation activity
-    related to this invoice and is provided for record
-    keeping purposes only.
-    
-    This report does not constitute legal advice.
-    """,
+    StaticContent.EscalationReportPDF.disclaimer,
     x: 50,
     y: startY + 45,
     font: .systemFont(ofSize: 11)
@@ -85,7 +79,7 @@ final class EscalationReportPDFService {
         let eventSpacing: CGFloat = 70
         
         drawText(
-            "Escalation timeline",
+            StaticContent.EscalationReportPDF.escalationTimelineTitle,
             x: 50,
             y: titleY,
             font: .systemFont(ofSize: 14)
@@ -160,42 +154,42 @@ final class EscalationReportPDFService {
     ) {
         
         drawText(
-            "Invoice details",
+            StaticContent.EscalationReportPDF.invoiceDetailsTitle,
             x: 50,
             y: 180,
             font: .systemFont(ofSize: 14)
         )
-        
+
         drawText(
-            "Invoice number",
+            StaticContent.EscalationReportPDF.invoiceNumberLabel,
             x: 50,
             y: 230,
             font: .systemFont(ofSize: 14)
         )
-        
+
         drawText(
             report.invoiceNumber,
             x: 180,
             y: 230,
             font: .boldSystemFont(ofSize: 14)
         )
-        
+
         drawText(
-            "Amount",
+            StaticContent.EscalationReportPDF.amountLabel,
             x: 50,
             y: 270,
             font: .systemFont(ofSize: 14)
         )
-        
+
         drawText(
             invoice.formattedAmount,
             x: 180,
             y: 270,
             font: .boldSystemFont(ofSize: 14)
         )
-        
+
         drawText(
-            "Client",
+            StaticContent.EscalationReportPDF.clientLabel,
             x: 50,
             y: 310,
             font: .systemFont(ofSize: 14)
@@ -214,21 +208,23 @@ final class EscalationReportPDFService {
     ) {
         
         drawText(
-            "Escalation Report",
+            StaticContent.EscalationReportPDF.reportTitle,
             x: 400,
             y: 50,
             font: .boldSystemFont(ofSize: 24)
         )
-        
+
         drawText(
-            "Generated \(report.generatedAt.formatted(date: .abbreviated, time: .omitted))",
+            StaticContent.EscalationReportPDF.generatedOn(
+                dateText: report.generatedAt.formatted(date: .abbreviated, time: .omitted)
+            ),
             x: 420,
             y: 85,
             font: .systemFont(ofSize: 12)
         )
-        
+
         drawText(
-            "Ref ER-\(report.invoiceNumber)",
+            StaticContent.EscalationReportPDF.referenceNumber(invoiceNumber: report.invoiceNumber),
             x: 470,
             y: 105,
             font: .systemFont(ofSize: 12)
@@ -293,8 +289,10 @@ final class EscalationReportPDFService {
             )
         }
         
-        let fileName =
-        "EscalationReport_\(report.invoiceNumber)_\(UUID().uuidString).pdf"
+        let fileName = StaticContent.EscalationReportPDF.fileName(
+            invoiceNumber: report.invoiceNumber,
+            uuid: UUID().uuidString
+        )
         
         let url = FileManager.default
             .temporaryDirectory
