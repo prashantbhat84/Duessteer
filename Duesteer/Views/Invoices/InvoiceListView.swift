@@ -15,7 +15,7 @@ struct InvoiceListView: View {
         NotificationNavigationRouter.shared
     @Query(
         sort: [
-            SortDescriptor(\Invoice.createdAt, order: .reverse)
+            SortDescriptor(\Invoice.createdAt, order: .reverse),
         ]
     )
     private var invoices: [Invoice]
@@ -49,7 +49,7 @@ struct InvoiceListView: View {
     // MARK: - Body
 
     var body: some View {
-        NavigationStack(path: $navigationPath) {  // Bind the path here
+        NavigationStack(path: $navigationPath) { // Bind the path here
             Group {
                 if invoices.isEmpty {
                     InvoiceEmptyStateView()
@@ -64,13 +64,13 @@ struct InvoiceListView: View {
             }
             .navigationDestination(for: AppRoute.self) { route in
                 switch route {
-                case .escalationLadder(let invoice):
+                case let .escalationLadder(invoice):
                     EscalationLadderView(
                         invoice: invoice,
                         path: $navigationPath,
                         context: context
                     )
-                case .externalHelp(let invoice):
+                case let .externalHelp(invoice):
                     ExternalHelpView(invoice: invoice)
                 default:
                     EmptyView()
@@ -98,7 +98,7 @@ struct InvoiceListView: View {
                 SettingsSheetView(onUpgradeTapped: {
                     showSettings = false
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                        showPayWall = true
+                         showPayWall = true
                     }
                 })
                 .presentationDragIndicator(.visible)
@@ -113,7 +113,6 @@ struct InvoiceListView: View {
                     }
                 }
             }
-
         }
         .fullScreenCover(isPresented: $showPayWall) {
             PaywallView()
@@ -131,7 +130,7 @@ struct InvoiceListView: View {
                     StaticContent.InvoiceList.screenLabel:
                         StaticContent.InvoiceList.screenLabelValue,
                     StaticContent.postHogScreenLabel:
-                        StaticContent.InvoiceList.postHogLabelValue
+                        StaticContent.InvoiceList.postHogLabelValue,
                 ]
             )
         }
@@ -173,7 +172,7 @@ struct InvoiceListView: View {
                 }
                 .pickerStyle(.segmented)
             }
-            .listRowBackground(Color.clear)  // Optional: makes picker look cleaner
+            .listRowBackground(Color.clear) // Optional: makes picker look cleaner
             .listRowInsets(EdgeInsets())
 
             if filteredInvoices.isEmpty {
@@ -182,7 +181,7 @@ struct InvoiceListView: View {
             } else {
                 // Using the computed property directly here ensures
                 // the tab change reflects the data immediately.
-                
+
                 ForEach(filteredInvoices) { invoice in
                     row(invoice)
                 }
@@ -227,6 +226,7 @@ struct InvoiceListView: View {
             }
         }
     }
+
     private func openPendingNotificationInvoice() {
         guard let invoiceId =
             notificationRouter.pendingInvoiceId
@@ -258,7 +258,7 @@ struct InvoiceListView: View {
         navigationPath = NavigationPath()
         navigationPath.append(invoice)
     }
-    
+
     private func reconcileExpiredPromisePauses() {
         var didChange = false
 
@@ -278,7 +278,7 @@ struct InvoiceListView: View {
                 screen: .invoiceList,
                 attributes: [
                     StaticContent.InvoiceList.emailLabel:
-                        userViewModel.email
+                        userViewModel.email,
                 ]
             )
         }
@@ -287,7 +287,7 @@ struct InvoiceListView: View {
     // MARK: - Actions
 
     private func delete(_ invoice: Invoice) {
-        do{
+        do {
             invoice.softDelete(reason: .manual, note: StaticContent.InvoiceList.deletedMessage)
             try context.save()
             AnalyticsManager.shared.capture(
@@ -295,37 +295,33 @@ struct InvoiceListView: View {
                 screen: .invoiceList,
                 properties: [
                     StaticContent.InvoiceList.emailLabel: userViewModel.email,
-                    StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceList.screenLabelValue
+                    StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceList.screenLabelValue,
                 ]
             )
-        }catch {
+        } catch {
             AnalyticsManager.shared.logError(
                 StaticContent.InvoiceList.errorDeletingMessage,
                 screen: .invoiceList,
                 attributes: [
                     StaticContent.InvoiceList.emailLabel: userViewModel.email,
-                    StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceList.screenLabelValue
+                    StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceList.screenLabelValue,
                 ]
             )
         }
-      
-        
-        
     }
 
     private func markAsPaid(_ invoice: Invoice) {
-        do{
+        do {
             try context.save()
             invoice.markAsPaid()
-            AnalyticsManager.shared.capture(.invoiceMarkedPaid,screen: .invoiceList,properties: [
-                StaticContent.InvoiceList.emailLabel: userViewModel.email
+            AnalyticsManager.shared.capture(.invoiceMarkedPaid, screen: .invoiceList, properties: [
+                StaticContent.InvoiceList.emailLabel: userViewModel.email,
             ])
-            
-        }catch{
-            AnalyticsManager.shared.logError(StaticContent.InvoiceList.errorMarkingAsPaidMessage,screen: .invoiceList,attributes: [
-                StaticContent.InvoiceList.emailLabel: userViewModel.email
+
+        } catch {
+            AnalyticsManager.shared.logError(StaticContent.InvoiceList.errorMarkingAsPaidMessage, screen: .invoiceList, attributes: [
+                StaticContent.InvoiceList.emailLabel: userViewModel.email,
             ])
         }
     }
 }
-

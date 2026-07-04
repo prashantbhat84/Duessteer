@@ -256,6 +256,32 @@ struct AddInvoiceView: View {
 
         emailError = isEmailValid(email) ? nil : StaticContent.AddInvoice.invalidEmailMessage
     }
+    private func overdueNotificationDate(
+        dueDate: Date,
+        gracePeriod: Int
+    ) -> Date? {
+        let calendar = Calendar.current
+
+        // Remove any time accidentally stored with the due date.
+        let dueDay = calendar.startOfDay(for: dueDate)
+
+        // Invoice becomes overdue after:
+        // due date + grace-period days + one full day.
+        guard let overdueDay = calendar.date(
+            byAdding: .day,
+            value: max(0, gracePeriod) + 1,
+            to: dueDay
+        ) else {
+            return nil
+        }
+
+        return calendar.date(
+            bySettingHour: 9,
+            minute: 0,
+            second: 0,
+            of: overdueDay
+        )
+    }
 
     private func saveInvoice() {
         guard let amount else { return }
@@ -286,29 +312,62 @@ struct AddInvoiceView: View {
         let fallbackAppName = StaticContent.AddInvoice.fallbackAppName
         let computedAppName: String = (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? fallbackAppName
         
-        Task {
-            let appName = computedAppName
+//        Task {
+//            let appName = computedAppName
+//
+//            let nextDay = Calendar.current.date(
+//                byAdding: .day,
+//                value: 1,
+//                to: invoice.dueDate
+//            )!
+//
+//            let allowed = await NotificationManager.shared.ensurePermission()
+//            if allowed, nextDay > Date() {
+//                NotificationManager.shared.schedule(
+//                    identifier: "\(invoice.id)_add",
+//                    title: StaticContent.AddInvoice.invoiceOverdueNotificationTitle,
+//                    body: StaticContent.AddInvoice.invoiceOverdueNotificationBody(
+//                        invoiceNumber: invoice.invoiceNumber,
+//                        formattedAmount: invoice.formattedAmount,
+//                        appName: appName
+//                    ),
+//                    fireDate: nextDay,
+//                    invoiceId: invoice.id
+//                )
+//            }
+//        }
+        let notificationDate = overdueNotificationDate(
+            dueDate: invoice.dueDate,
+            gracePeriod: invoice.gracePeriod
+        )
 
-            let nextDay = Calendar.current.date(
-                byAdding: .day,
-                value: 1,
-                to: invoice.dueDate
-            )!
+        Task {
+            guard
+                let notificationDate,
+                notificationDate > Date()
+            else {
+                // The invoice is already overdue or today's 9 AM has passed.
+                // Do not schedule an obsolete notification.
+                return
+            }
 
             let allowed = await NotificationManager.shared.ensurePermission()
-            if allowed, nextDay > Date() {
-                NotificationManager.shared.schedule(
-                    identifier: "\(invoice.id)_add",
-                    title: StaticContent.AddInvoice.invoiceOverdueNotificationTitle,
-                    body: StaticContent.AddInvoice.invoiceOverdueNotificationBody(
-                        invoiceNumber: invoice.invoiceNumber,
-                        formattedAmount: invoice.formattedAmount,
-                        appName: appName
-                    ),
-                    fireDate: nextDay,
-                    invoiceId: invoice.id
-                )
+
+            guard allowed else {
+                return
             }
+
+            NotificationManager.shared.schedule(
+                identifier: "\(invoice.id)_add",
+                title: StaticContent.AddInvoice.invoiceOverdueNotificationTitle,
+                body: StaticContent.AddInvoice.invoiceOverdueNotificationBody(
+                    invoiceNumber: invoice.invoiceNumber,
+                    formattedAmount: invoice.formattedAmount,
+                    appName: computedAppName
+                ),
+                fireDate: notificationDate,
+                invoiceId: invoice.id
+            )
         }
        
         AnalyticsManager.shared.capture(.invoiceCreated, screen: .addInvoice, properties: [

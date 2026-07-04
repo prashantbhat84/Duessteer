@@ -40,6 +40,7 @@ enum AnalyticsEvent: String {
     case externalActionViewed = "external_action_viewed"
 
     case supabaseApiError = "supabase_api_error"
+    case overDueInvoiceProtection = "invoice_overdue_invoice_protection"
 
 }
 enum AnalyticsScreen: String {
@@ -52,6 +53,7 @@ enum AnalyticsScreen: String {
     case settings = "settings"
     case externalAction = "external_action"
     case escalationHistory = "escalation_history"
+    case overDueInvoiceProtection = "invoice_overdue_invoice_protection"
 
     var displayName: String {
         switch self {
@@ -64,6 +66,7 @@ enum AnalyticsScreen: String {
         case .settings: return "Settings"
         case .externalAction: return "External Action"
         case .escalationHistory: return "Escalation History"
+        case .overDueInvoiceProtection: return "Overdue Invoice Protection"
         }
     }
 }

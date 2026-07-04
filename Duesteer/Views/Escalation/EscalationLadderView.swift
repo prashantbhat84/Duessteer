@@ -327,7 +327,15 @@ struct EscalationLadderView: View {
         do{
             try context.save()
         }catch{
-            print(error.localizedDescription)
+            AnalyticsManager.shared.logError(
+                StaticContent.UserSettings.saveErrorMessage(error: error),
+                screen: .settings,
+                attributes: [
+                    StaticContent.InvoiceList.emailLabel: UserDefaults.standard.string(
+                        forKey: StaticContent.InvoiceList.userEmailDefaultsKey
+                    ) ?? ""
+                ]
+            )
         }
 
        

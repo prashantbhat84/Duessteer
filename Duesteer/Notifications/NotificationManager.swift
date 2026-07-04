@@ -8,9 +8,12 @@
 import Combine
 import Foundation
 import UserNotifications
+import SwiftUI
 
 @MainActor
 final class NotificationManager: NSObject, ObservableObject {
+    @Environment(UserViewModel.self)
+    private var userViewModel
 
     static let shared = NotificationManager()
 
@@ -83,6 +86,15 @@ final class NotificationManager: NSObject, ObservableObject {
         fireDate: Date,
         invoiceId: UUID
     ) {
+        guard fireDate > Date() else {
+           
+            AnalyticsManager.shared.capture(.overDueInvoiceProtection,properties: [
+                StaticContent.InvoiceList.emailLabel : userViewModel.email,
+                NotificationUserInfoKey.invoiceId:invoiceId.uuidString
+                
+            ])
+               return
+           }
         let content = UNMutableNotificationContent()
 
         content.title = title
