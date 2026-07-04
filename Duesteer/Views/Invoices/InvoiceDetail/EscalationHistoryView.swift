@@ -145,7 +145,7 @@ struct EscalationHistoryView: View {
                 .bold()
                 .padding(.top, 8)
             
-            if let last = invoice.lastEscalationSentAt {
+            if let last = invoice.lastActivityAt {
                 Text (StaticContent.EscalationHistory.getDetails(key: 3, value: (last.formatted(date: .abbreviated, time: .shortened))))
                 .font(.caption)
                 .foregroundStyle(.secondary)

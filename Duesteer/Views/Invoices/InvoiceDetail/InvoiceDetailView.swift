@@ -78,6 +78,16 @@ struct InvoiceDetailView: View {
             && state.nextAvailableDate != nil
     }
 
+    private var escalationDelayBannerTitle: String {
+        let nextDate = recoveryState?.nextAvailableDate ?? Date()
+        let days = Calendar.current.dateComponents(
+            [.day],
+            from: Calendar.current.startOfDay(for: Date()),
+            to: Calendar.current.startOfDay(for: nextDate)
+        ).day ?? 0
+        return StaticContent.InvoiceDetail.nextEscalationDueInDays(days: days)
+    }
+
     private var showEscalationReadyBanner: Bool {
         guard let state = recoveryState else { return false }
         return state.canEscalate && !state.externalActionAvailable
@@ -357,8 +367,7 @@ struct InvoiceDetailView: View {
             } else if showEscalationDelayBanner {
                 Section {
                     InvoiceInfoBanner(
-                        title:
-                            "\(StaticContent.InvoiceDetail.nextEscalationDue) \((recoveryState?.nextAvailableDate ?? Date()).formatted(.relative(presentation: .named)))",
+                        title: escalationDelayBannerTitle,
                         subtitle: ""
                     )
                 }
@@ -423,7 +432,7 @@ struct InvoiceDetailView: View {
             if state.currentStage != .awaitingPayment {
                 withAnimation(.spring()) { showCustomerReplyModal = true }
             } else {
-                                path.append(AppRoute.escalationLadder(invoice))
+//                                path.append(AppRoute.escalationLadder(invoice))
                 //uncomment and remove post testing
                 if invoice.escalationUnlocked {
                     path.append(AppRoute.escalationLadder(invoice))

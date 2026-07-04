@@ -166,9 +166,6 @@ final class NotificationManager: NSObject, ObservableObject {
                         withIdentifiers: identifiers
                     )
 
-                print(
-                    StaticContent.NotificationManager.removedNotificationsLog(count: identifiers.count)
-                )
             }
     }
 }

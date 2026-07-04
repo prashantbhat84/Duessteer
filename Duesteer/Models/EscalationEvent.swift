@@ -124,6 +124,7 @@ extension EscalationEvent {
 
         case .disputeResolved:
             return StaticContent.EscalationEvent.disputeResolved
+            
         case .paymentPromiseMissed:
             return StaticContent.EscalationEvent.promiseToPayBroken
         }

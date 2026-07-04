@@ -451,6 +451,13 @@ final class Invoice {
     @Relationship(deleteRule: .cascade)
     var escalationEvents: [EscalationEvent] = []
 
+    /// Timestamp of the most recent event in the log (escalation sent, paused,
+    /// archived, promise broken, etc.) — unlike `lastEscalationSentAt`, which
+    /// only tracks escalation sends and drives RecoveryEngine cooldown math.
+    var lastActivityAt: Date? {
+        escalationEvents.map(\.sentAt).max()
+    }
+
     var escalationStage: EscalationStage {
         get { EscalationStage(rawValue: escalationStageRaw) ?? .awaitingPayment }
         set { escalationStageRaw = newValue.rawValue }

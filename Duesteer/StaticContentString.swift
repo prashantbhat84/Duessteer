@@ -272,6 +272,15 @@ enum StaticContent {
         static let pausedBannerSubTitle =
             "No reminders will be sent until you resume."
         static let nextEscalationDue = "Next follow-up due"
+        static func nextEscalationDueInDays(days: Int) -> String {
+            if days <= 0 {
+                return "\(nextEscalationDue) today"
+            }
+            if days == 1 {
+                return "\(nextEscalationDue) in 1 day"
+            }
+            return "\(nextEscalationDue) in \(days) days"
+        }
         static func invoiceInfoBannerTitle(nextStageDisplayName: String)
             -> String
         {
@@ -387,7 +396,7 @@ enum StaticContent {
         static let disputeRaised = "Dispute Raised"
         static let disputeResolved = "Dispute Resolved"
         static let promiseToPayMade = "Promise to Pay Made"
-        static let promiseToPayBroken = "Promise to Pay Broken"
+        static let promiseToPayBroken = "Payment Promise Broken"
     }
 
     enum EscalationStage {
@@ -730,8 +739,8 @@ enum StaticContent {
         static func deadline(dateText: String) -> String {
             "Deadline: \(dateText)"
         }
-        static func nextFollowUpAfter(dateText: String) -> String {
-            "Next follow-up after \(dateText)"
+        static func nextFollowUpOn(dateText: String, timeText: String) -> String {
+            "Next follow-up on \(dateText) after \(timeText)"
         }
         static func untilDate(dateText: String) -> String {
             " until \(dateText)"

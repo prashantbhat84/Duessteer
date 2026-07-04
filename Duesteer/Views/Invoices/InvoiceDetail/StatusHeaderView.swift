@@ -79,7 +79,10 @@ struct StatusHeaderView: View {
         }
 
         if state.daysOverdue > 0 {
-            return StaticContent.StatusHeader.nextFollowUpAfter(dateText: nextDate.formatted(date: .abbreviated, time: .shortened))
+            return StaticContent.StatusHeader.nextFollowUpOn(
+                dateText: nextDate.formatted(date: .abbreviated, time: .omitted),
+                timeText: nextDate.formatted(date: .omitted, time: .shortened)
+            )
         }
 
         return nil
