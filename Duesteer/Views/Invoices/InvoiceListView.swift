@@ -139,9 +139,14 @@ struct InvoiceListView: View {
         ) { _, _ in
             openPendingNotificationInvoice()
         }
+        .onChange(of: invoices.map(\.id)) { _, _ in
+            openPendingNotificationInvoice()
+        }
         .onChange(of: scenePhase) { _, newPhase in
             guard newPhase == .active else { return }
+
             reconcileExpiredPromisePauses()
+            openPendingNotificationInvoice()
         }
     }
 
@@ -234,7 +239,7 @@ struct InvoiceListView: View {
             return
         }
 
-        notificationRouter.clearPendingInvoice()
+      
 
         guard let invoice = invoices.first(
             where: { $0.id == invoiceId }
@@ -257,6 +262,7 @@ struct InvoiceListView: View {
         // some previous navigation state.
         navigationPath = NavigationPath()
         navigationPath.append(invoice)
+        notificationRouter.clearPendingInvoice()
     }
 
     private func reconcileExpiredPromisePauses() {
