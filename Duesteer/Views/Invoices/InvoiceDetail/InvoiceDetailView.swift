@@ -1,5 +1,6 @@
 import Combine
 import MessageUI
+import StoreKit
 import SwiftData
 import SwiftUI
 import UserNotifications
@@ -10,6 +11,7 @@ struct InvoiceDetailView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
+    @Environment(\.requestReview) private var requestReview
     @Environment(SubscriptionManager.self)
     private var subscriptionManager
     @Environment(AppConfigViewModel.self)
@@ -694,7 +696,15 @@ struct InvoiceDetailView: View {
         do {
             try context.save()
             viewModel?.refreshState()
+            let reviewEligible = AppReviewManager.shared.shouldRequestReview(for: invoice)
             dismiss()
+            if reviewEligible {
+                // Delay so the system review sheet isn't swallowed by the dismissal transition.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) {
+                    requestReview()
+                    AppReviewManager.shared.recordAttempt()
+                }
+            }
         } catch {
             AnalyticsManager.shared.logError(
                 error.localizedDescription,

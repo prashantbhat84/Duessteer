@@ -870,6 +870,12 @@ enum StaticContent {
         static let usedWorkflowCountKey = "usedWorkflowCount"
     }
 
+    /// AppReviewManager — UserDefaults keys
+    enum AppReview {
+        static let lastRequestDateKey = "appReviewLastRequestDate"
+        static let lastRequestVersionKey = "appReviewLastRequestVersion"
+    }
+
     /// Archive Category display text (Invoice model)
     enum ArchiveCategory {
         static let wontPay = "Client won’t pay"

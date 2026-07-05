@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftData
 import SwiftUI
 
@@ -12,6 +13,8 @@ struct EscalationLadderView: View {
     @State private var viewModel: EscalationViewModel
 
     @Environment(\.modelContext) private var context
+
+    @Environment(\.requestReview) private var requestReview
 
     init(
         invoice: Invoice,
@@ -326,6 +329,10 @@ struct EscalationLadderView: View {
         invoice.markAsPaid()
         do{
             try context.save()
+            if AppReviewManager.shared.shouldRequestReview(for: invoice) {
+                requestReview()
+                AppReviewManager.shared.recordAttempt()
+            }
         }catch{
             AnalyticsManager.shared.logError(
                 StaticContent.UserSettings.saveErrorMessage(error: error),

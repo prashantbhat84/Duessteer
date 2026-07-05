@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftData
 import SwiftUI
 
@@ -11,6 +12,7 @@ struct InvoiceListView: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.requestReview) private var requestReview
     @State private var notificationRouter =
         NotificationNavigationRouter.shared
     @Query(
@@ -324,6 +326,10 @@ struct InvoiceListView: View {
                 StaticContent.InvoiceList.emailLabel: userViewModel.email,
             ])
 
+            if AppReviewManager.shared.shouldRequestReview(for: invoice) {
+                requestReview()
+                AppReviewManager.shared.recordAttempt()
+            }
         } catch {
             AnalyticsManager.shared.logError(StaticContent.InvoiceList.errorMarkingAsPaidMessage, screen: .invoiceList, attributes: [
                 StaticContent.InvoiceList.emailLabel: userViewModel.email,
