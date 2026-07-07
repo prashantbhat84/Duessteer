@@ -9,21 +9,51 @@
 import Foundation
 import Observation
 
+@MainActor
 @Observable
 final class NotificationNavigationRouter {
 
     static let shared = NotificationNavigationRouter()
 
-    private init() {}
+    private enum StorageKey {
+        static let pendingInvoiceId =
+            "notification.pendingInvoiceId"
+    }
 
-    var pendingInvoiceId: UUID?
+    private(set) var pendingInvoiceId: UUID?
+
+    private init() {
+        restorePendingInvoice()
+    }
 
     func openInvoice(invoiceId: UUID) {
         pendingInvoiceId = invoiceId
+
+        UserDefaults.standard.set(
+            invoiceId.uuidString,
+            forKey: StorageKey.pendingInvoiceId
+        )
     }
 
     func clearPendingInvoice() {
         pendingInvoiceId = nil
+
+        UserDefaults.standard.removeObject(
+            forKey: StorageKey.pendingInvoiceId
+        )
+    }
+
+    private func restorePendingInvoice() {
+        guard
+            let value = UserDefaults.standard.string(
+                forKey: StorageKey.pendingInvoiceId
+            ),
+            let invoiceId = UUID(uuidString: value)
+        else {
+            return
+        }
+
+        pendingInvoiceId = invoiceId
     }
 }
 

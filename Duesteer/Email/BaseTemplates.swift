@@ -351,74 +351,122 @@ private func finalNoticeBase(
 }
 // MARK: - FORMAL DEMAND: Client-Type Base
 
+//private func formalDemandLetterBase(
+//    clientType: Invoice.ClientType
+//) -> EmailTemplate {
+//
+//    switch clientType {
+//
+//    case .newClient:
+//        return EmailTemplate(
+//            subject: "",
+//            opener: "Hi {clientName},",
+//            body: """
+//            This email is a formal demand for payment of invoice #{invoiceId} for {amount}.
+//
+//            Despite previous follow-ups, the invoice remains unpaid and is now {daysOverdue} days overdue.
+//
+//            Please arrange payment without further delay or provide written details of any issue preventing payment.
+//            """,
+//            cta: """
+//            If payment has already been initiated, please share the payment reference or expected credit date. If this remains unresolved, I may need to consider external recovery options.
+//            """
+//        )
+//
+//    case .paysOnTime:
+//        return EmailTemplate(
+//            subject: "",
+//            opener: "Hi {clientName},",
+//            body: """
+//            Based on our previous payment history, I had expected this invoice to be resolved without further escalation.
+//
+//            However, invoice #{invoiceId} for {amount} remains unpaid and is now {daysOverdue} days overdue.
+//
+//            This email now serves as a formal demand for payment.
+//            """,
+//            cta: """
+//            Please confirm payment without further delay or share the payment reference and expected credit date. If this remains unresolved, I may need to consider external recovery options.
+//            """
+//        )
+//
+//    case .paysLate:
+//        return EmailTemplate(
+//            subject: "",
+//            opener: "Hi {clientName},",
+//            body: """
+//            Despite previous follow-ups and additional time, invoice #{invoiceId} for {amount} remains unpaid.
+//
+//            The invoice is now {daysOverdue} days overdue.
+//
+//            This email serves as a formal demand for payment.
+//            """,
+//            cta: """
+//            Please confirm when payment will be completed. If payment has already been initiated, please share the payment reference or expected credit date. If this remains unresolved, I may need to consider external recovery options.
+//            """
+//        )
+//
+//    case .hardToReach:
+//        return EmailTemplate(
+//            subject: "",
+//            opener: "Hi {clientName},",
+//            body: """
+//            Repeated attempts to obtain a clear response regarding invoice #{invoiceId} for {amount} have not resolved the matter.
+//
+//            The invoice remains unpaid and is now {daysOverdue} days overdue.
+//
+//            This email serves as a formal demand for payment.
+//            """,
+//            cta: """
+//            Please reply with confirmation of payment or a definitive payment date. If this remains unresolved, I may need to consider external recovery options.
+//            """
+//        )
+//    }
+//}
 private func formalDemandLetterBase(
     clientType: Invoice.ClientType
 ) -> EmailTemplate {
 
+    let context: String
+
     switch clientType {
 
     case .newClient:
-        return EmailTemplate(
-            subject: "",
-            opener: "Hi {clientName},",
-            body: """
-            This email is a formal demand for payment of invoice #{invoiceId} for {amount}.
-
-            Despite previous follow-ups, the invoice remains unpaid and is now {daysOverdue} days overdue.
-
-            Please arrange payment without further delay or provide written details of any issue preventing payment.
-            """,
-            cta: """
-            If payment has already been initiated, please share the payment reference or expected credit date. If this remains unresolved, I may need to consider external recovery options.
-            """
-        )
+        context = """
+        Despite previous reminders, invoice #{invoiceId} for {amount} remains unpaid and is now {daysOverdue} days overdue.
+        """
 
     case .paysOnTime:
-        return EmailTemplate(
-            subject: "",
-            opener: "Hi {clientName},",
-            body: """
-            Based on our previous payment history, I had expected this invoice to be resolved without further escalation.
-
-            However, invoice #{invoiceId} for {amount} remains unpaid and is now {daysOverdue} days overdue.
-
-            This email now serves as a formal demand for payment.
-            """,
-            cta: """
-            Please confirm payment without further delay or share the payment reference and expected credit date. If this remains unresolved, I may need to consider external recovery options.
-            """
-        )
+        context = """
+        Despite our previous payment history and repeated reminders, invoice #{invoiceId} for {amount} remains unpaid and is now {daysOverdue} days overdue.
+        """
 
     case .paysLate:
-        return EmailTemplate(
-            subject: "",
-            opener: "Hi {clientName},",
-            body: """
-            Despite previous follow-ups and additional time, invoice #{invoiceId} for {amount} remains unpaid.
-
-            The invoice is now {daysOverdue} days overdue.
-
-            This email serves as a formal demand for payment.
-            """,
-            cta: """
-            Please confirm when payment will be completed. If payment has already been initiated, please share the payment reference or expected credit date. If this remains unresolved, I may need to consider external recovery options.
-            """
-        )
+        context = """
+        Despite previous reminders and additional time allowed for payment, invoice #{invoiceId} for {amount} remains unpaid and is now {daysOverdue} days overdue.
+        """
 
     case .hardToReach:
-        return EmailTemplate(
-            subject: "",
-            opener: "Hi {clientName},",
-            body: """
-            Repeated attempts to obtain a clear response regarding invoice #{invoiceId} for {amount} have not resolved the matter.
-
-            The invoice remains unpaid and is now {daysOverdue} days overdue.
-
-            This email serves as a formal demand for payment.
-            """,
-            cta: """
-            Please reply with confirmation of payment or a definitive payment date. If this remains unresolved, I may need to consider external recovery options.
-            """
-        )
+        context = """
+        Repeated attempts to obtain payment or a clear response regarding invoice #{invoiceId} for {amount} have not resolved the matter. The invoice remains unpaid and is now {daysOverdue} days overdue.
+        """
     }
+
+    return EmailTemplate(
+        subject: "",
+        opener: "Hi {clientName},",
+        body: """
+        \(context)
+
+        This email serves as a formal demand for payment.
+
+        Payment deadline: {paymentDeadline}
+
+        Payment in full is required within {deadlineDays} calendar days of this notice, no later than {paymentDeadline}.
+        """,
+        cta: """
+        Once payment has been made, please reply with the payment reference or expected credit date.
+
+        If payment is not received by this deadline, I may proceed with the next appropriate external recovery action without further reminder.
+        """
+    )
 }

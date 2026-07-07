@@ -6,6 +6,44 @@
 //
 import Foundation
 
+
+let formalDemandDeadlineDays = 7
+
+func formalDemandPaymentDeadline(
+    from date: Date = Date(),
+    calendar: Calendar = .current
+) -> Date {
+    let sentDay = calendar.startOfDay(for: date)
+
+    return calendar.date(
+        byAdding: .day,
+        value: formalDemandDeadlineDays,
+        to: sentDay
+    ) ?? date
+}
+
+func formalDemandExternalActionDate(
+    from paymentDeadline: Date,
+    calendar: Calendar = .current
+) -> Date {
+    let deadlineDay = calendar.startOfDay(for: paymentDeadline)
+
+    guard let followingDay = calendar.date(
+        byAdding: .day,
+        value: 1,
+        to: deadlineDay
+    ) else {
+        return paymentDeadline
+    }
+
+    return calendar.date(
+        bySettingHour: 9,
+        minute: 0,
+        second: 0,
+        of: followingDay
+    ) ?? followingDay
+}
+
 struct EmailTemplate {
     var subject: String
     var opener: String
@@ -16,11 +54,36 @@ struct EmailTemplate {
     func render(invoice: Invoice, state: RecoveryState, senderName: String? = nil) -> EmailContent {
 
         func process(_ text: String) -> String {
+            let paymentDeadline = formalDemandPaymentDeadline()
+
             return text
-                .replacingOccurrences(of: "#{invoiceId}", with: invoice.invoiceNumber)
-                .replacingOccurrences(of: "{clientName}", with: invoice.clientName)
-                .replacingOccurrences(of: "{amount}", with: invoice.formattedAmount)
-                .replacingOccurrences(of: "{daysOverdue}", with: "\(state.daysOverdue)")
+                .replacingOccurrences(
+                    of: "#{invoiceId}",
+                    with: invoice.invoiceNumber
+                )
+                .replacingOccurrences(
+                    of: "{clientName}",
+                    with: invoice.clientName
+                )
+                .replacingOccurrences(
+                    of: "{amount}",
+                    with: invoice.formattedAmount
+                )
+                .replacingOccurrences(
+                    of: "{daysOverdue}",
+                    with: "\(state.daysOverdue)"
+                )
+                .replacingOccurrences(
+                    of: "{deadlineDays}",
+                    with: "\(formalDemandDeadlineDays)"
+                )
+                .replacingOccurrences(
+                    of: "{paymentDeadline}",
+                    with: paymentDeadline.formatted(
+                        date: .long,
+                        time: .omitted
+                    )
+                )
         }
 
         let processedSubject = process(subject)

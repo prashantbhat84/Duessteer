@@ -13,7 +13,7 @@ func promiseTemplateIfNeeded(
 ) -> EmailTemplate? {
 
     guard invoice.hasBrokenPromise,
-          let promisedDate = invoice.promisedPaymentDate
+        let promisedDate = invoice.promisedPaymentDate
     else {
         return nil
     }
@@ -67,49 +67,67 @@ private func brokenPromiseBody(
     }
 
     let invoiceDetails = """
-    Invoice #{invoiceId} for {amount} is now {daysOverdue} days overdue and remains unpaid.
-    """
+        Invoice #{invoiceId} for {amount} is now {daysOverdue} days overdue and remains unpaid.
+        """
 
     switch stage {
 
     case .friendlyReminder:
         return """
-        \(context)
+            \(context)
 
-        \(invoiceDetails)
-        """
+            \(invoiceDetails)
+            """
 
     case .firmReminder:
         return """
-        \(context)
+            \(context)
 
-        \(invoiceDetails)
-        """
+            \(invoiceDetails)
+            """
 
     case .finalNotice:
         return """
-        \(context)
+            \(context)
 
-        \(invoiceDetails)
+            \(invoiceDetails)
 
-        This is the final reminder before the matter moves to a formal demand for payment.
-        """
+            This is the final reminder before the matter moves to a formal demand for payment.
+            """
 
     case .formalDemandLetter:
+        let additionalContext: String
+
+        if followedResolvedDispute {
+            additionalContext = """
+                The previously raised issue has been resolved, and there is no unresolved dispute preventing payment. The agreed payment commitment has not been honoured.
+                """
+        } else {
+            additionalContext = """
+                The agreed payment commitment has not been honoured.
+                """
+        }
+
         return """
-        \(context)
+            \(context)
 
-        \(invoiceDetails)
+            \(invoiceDetails)
 
-        This email serves as a formal demand for payment.
-        """
+            \(additionalContext)
+
+            This email serves as a formal demand for payment.
+
+            Payment deadline: {paymentDeadline}
+
+            Payment in full is now required within {deadlineDays} calendar days of this notice, no later than {paymentDeadline}.
+            """
 
     default:
         return """
-        \(context)
+            \(context)
 
-        \(invoiceDetails)
-        """
+            \(invoiceDetails)
+            """
     }
 }
 
@@ -124,23 +142,23 @@ private func ordinaryBrokenPromiseContext(
 
     case .newClient:
         return """
-        Payment was expected by \(promisedDateText), but the agreed date has now passed.
-        """
+            Payment was expected by \(promisedDateText), but the agreed date has now passed.
+            """
 
     case .paysOnTime:
         return """
-        Payment was expected by \(promisedDateText). That date has now passed, which is unusual based on our previous payment history.
-        """
+            Payment was expected by \(promisedDateText). That date has now passed, which is unusual based on our previous payment history.
+            """
 
     case .paysLate:
         return """
-        Payment was expected by \(promisedDateText), but the agreed date has passed despite the additional time provided.
-        """
+            Payment was expected by \(promisedDateText), but the agreed date has passed despite the additional time provided.
+            """
 
     case .hardToReach:
         return """
-        Payment was expected by \(promisedDateText), but the agreed date has passed and I have not received a clear update.
-        """
+            Payment was expected by \(promisedDateText), but the agreed date has passed and I have not received a clear update.
+            """
     }
 }
 
@@ -153,23 +171,23 @@ private func brokenPromiseAfterDisputeContext(
 
     case .newClient:
         return """
-        After the earlier issue was resolved, payment was agreed for \(promisedDateText). That date has now passed.
-        """
+            After the earlier issue was resolved, payment was agreed for \(promisedDateText). That date has now passed.
+            """
 
     case .paysOnTime:
         return """
-        After the earlier issue was resolved, payment was agreed for \(promisedDateText). That date has now passed, which is unusual based on our previous payment history.
-        """
+            After the earlier issue was resolved, payment was agreed for \(promisedDateText). That date has now passed, which is unusual based on our previous payment history.
+            """
 
     case .paysLate:
         return """
-        After the earlier issue was resolved, payment was agreed for \(promisedDateText). Despite the additional time provided, that date has now passed.
-        """
+            After the earlier issue was resolved, payment was agreed for \(promisedDateText). Despite the additional time provided, that date has now passed.
+            """
 
     case .hardToReach:
         return """
-        After the earlier issue was resolved, payment was agreed for \(promisedDateText). That date has passed, and I still have not received payment or a clear update.
-        """
+            After the earlier issue was resolved, payment was agreed for \(promisedDateText). That date has passed, and I still have not received payment or a clear update.
+            """
     }
 }
 
@@ -183,8 +201,10 @@ private func brokenPromiseCTA(
 
     if stage == .formalDemandLetter {
         return """
-        Please arrange payment without further delay. If payment is already in process, please share the payment reference and expected credit date. If this remains unresolved, external recovery options may need to be considered.
-        """
+            Once payment has been made, please reply with the payment reference or expected credit date.
+
+            If payment is not received by this deadline, I may proceed with the next appropriate external recovery action without further reminder.
+            """
     }
 
     let revisedDateText: String
@@ -206,13 +226,13 @@ private func brokenPromiseCTA(
     switch clientType {
     case .hardToReach:
         request = """
-        Please reply with the current payment status and \(revisedDateText). If payment is already in process, please share the payment reference and expected credit date.
-        """
+            Please reply with the current payment status and \(revisedDateText). If payment is already in process, please share the payment reference and expected credit date.
+            """
 
     default:
         request = """
-        Please confirm \(revisedDateText). If payment is already in process, please share the payment reference and expected credit date.
-        """
+            Please confirm \(revisedDateText). If payment is already in process, please share the payment reference and expected credit date.
+            """
     }
 
     return request

@@ -29,7 +29,7 @@
 func applyDisputeReentry(
     _ template: EmailTemplate,
     invoice: Invoice,
-    stage _: EscalationStage
+    stage: EscalationStage
 ) -> EmailTemplate {
 
     guard !invoice.hasBrokenPromise,
@@ -40,11 +40,19 @@ func applyDisputeReentry(
 
     var result = template
 
-    result.body = """
-    Thanks for working through the earlier issue.
+    if stage == .formalDemandLetter {
+        result.body = """
+        The issue previously raised regarding this invoice has been resolved. There is no outstanding dispute preventing payment.
 
-    \(result.body)
-    """
+        \(result.body)
+        """
+    } else {
+        result.body = """
+        Thanks for working through the earlier issue.
+
+        \(result.body)
+        """
+    }
 
     return result
 }

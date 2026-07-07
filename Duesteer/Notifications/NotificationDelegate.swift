@@ -48,12 +48,12 @@ final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
             return
         }
 
-        DispatchQueue.main.async {
+        Task { @MainActor in
             NotificationNavigationRouter.shared.openInvoice(
                 invoiceId: invoiceId
             )
-        }
 
-        completionHandler()
+            completionHandler()
+        }
     }
 }

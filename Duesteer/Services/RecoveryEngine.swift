@@ -186,7 +186,9 @@ struct RecoveryEngine {
         now: Date
     ) -> RecoveryState {
 
-        guard let sentAt = invoice.formalDemandSentAt else {
+        guard invoice.formalDemandSentAt != nil,
+              let paymentDeadline = invoice.formalDemandDeadline
+        else {
             return generateState(
                 invoice: invoice,
                 stage: .formalDemandLetter,
@@ -195,10 +197,11 @@ struct RecoveryEngine {
             )
         }
 
-        let deadlinePassed: Bool
-        let daysSinceDemand = Calendar.current.dateComponents([.day], from: sentAt, to: now).day ?? 0
-        deadlinePassed = daysSinceDemand >= 7
-    
+        let externalActionDate = formalDemandExternalActionDate(
+            from: paymentDeadline
+        )
+
+        let deadlinePassed = now >= externalActionDate
 
         return RecoveryState(
             id: invoice.id,
@@ -212,7 +215,7 @@ struct RecoveryEngine {
             canEscalate: false,
             escalationExhausted: false,
             externalActionAvailable: deadlinePassed,
-            nextAvailableDate: Calendar.current.date(byAdding: .day, value: 7, to: sentAt),
+            nextAvailableDate: externalActionDate,
             status: deadlinePassed ? .externalReady : .waiting
         )
     }
