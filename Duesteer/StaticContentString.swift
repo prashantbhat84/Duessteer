@@ -281,6 +281,12 @@ enum StaticContent {
             }
             return "\(nextEscalationDue) in \(days) days"
         }
+        static let externalRecoveryAfterDeadline =
+            "External recovery options available after the deadline"
+        static func externalRecoveryTooltip(appName: String) -> String {
+            "These are steps outside \(appName), such as professional advice, recovery services, legal support or a formal claim where appropriate."
+        }
+        static let tooltipInfoImage = "info.circle"
         static func invoiceInfoBannerTitle(nextStageDisplayName: String)
             -> String
         {

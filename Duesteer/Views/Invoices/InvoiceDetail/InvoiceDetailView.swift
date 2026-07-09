@@ -81,6 +81,9 @@ struct InvoiceDetailView: View {
     }
 
     private var escalationDelayBannerTitle: String {
+        if isInFormalDemandCooldown {
+            return StaticContent.InvoiceDetail.externalRecoveryAfterDeadline
+        }
         let nextDate = recoveryState?.nextAvailableDate ?? Date()
         let days = Calendar.current.dateComponents(
             [.day],
@@ -110,6 +113,15 @@ struct InvoiceDetailView: View {
     private var canPauseEscalation: Bool {
         let awaiting = recoveryState?.currentStage == .awaitingPayment
         return isActiveInvoice && !invoice.isPaused && !awaiting
+    }
+    private var isInFormalDemandCooldown: Bool {
+        recoveryState?.currentStage == .formalDemandLetter
+            && invoice.formalDemandSentAt != nil
+            && !(recoveryState?.externalActionAvailable ?? false)
+    }
+    private var displayAppName: String {
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName")
+            as? String) ?? StaticContent.AddInvoice.fallbackAppName
     }
     // for debugging not to be committed
     private func loadPendingNotifications() {
@@ -295,6 +307,7 @@ struct InvoiceDetailView: View {
                 escalationActionsSection
                 if isActiveInvoice
                     && !(recoveryState?.externalActionAvailable ?? false)
+                    && !isInFormalDemandCooldown
                 {
                     pauseResumeSection
                 }
@@ -370,7 +383,11 @@ struct InvoiceDetailView: View {
                 Section {
                     InvoiceInfoBanner(
                         title: escalationDelayBannerTitle,
-                        subtitle: ""
+                        subtitle: "",
+                        tooltipText: isInFormalDemandCooldown
+                            ? StaticContent.InvoiceDetail
+                                .externalRecoveryTooltip(appName: displayAppName)
+                            : nil
                     )
                 }
             }
