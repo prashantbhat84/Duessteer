@@ -12,6 +12,7 @@ struct MailView: UIViewControllerRepresentable {
     let subject: String
     let body: String
     let to: String
+    let isHTML: Bool
     @Binding var isShowing: Bool
     private var onFinish: (EmailActionResult) -> Void
 
@@ -19,12 +20,14 @@ struct MailView: UIViewControllerRepresentable {
         subject: String,
         body: String,
         to: String,
+        isHTML: Bool = false,
         isShowing: Binding<Bool>,
         onFinish: @escaping (EmailActionResult) -> Void
     ) {
         self.subject = subject
         self.body = body
         self.to = to
+        self.isHTML = isHTML
         _isShowing = isShowing
         self.onFinish = onFinish
     }
@@ -32,7 +35,7 @@ struct MailView: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> MFMailComposeViewController {
         let vc = MFMailComposeViewController()
         vc.setSubject(subject)
-        vc.setMessageBody(body, isHTML: false)
+        vc.setMessageBody(body, isHTML: isHTML)
         vc.setToRecipients([to])
         vc.mailComposeDelegate = context.coordinator
         return vc

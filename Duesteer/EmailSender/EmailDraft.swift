@@ -16,4 +16,5 @@ struct EmailDraft: Identifiable, Hashable {
     let recipient: String
     let subject: String
     let body: String
+    var isHTML: Bool = false
 }

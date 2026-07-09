@@ -55,6 +55,15 @@ enum SupportEmailType {
             )
         }
     }
+
+    /// HTML variant of `body(userEmail:appVersion:)` with the
+    /// keep-subject note in bold, for the mail composer.
+    func htmlBody(userEmail: String?, appVersion: String) -> String {
+        let note = StaticContent.SupportEmail.keepSubjectNote
+        return body(userEmail: userEmail, appVersion: appVersion)
+            .replacingOccurrences(of: note, with: "<b>\(note)</b>")
+            .replacingOccurrences(of: "\n", with: "<br>")
+    }
 }
 
 final class SupportEmailComposerService {

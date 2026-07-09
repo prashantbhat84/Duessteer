@@ -6,7 +6,6 @@
 //
 import Foundation
 
-
 let formalDemandDeadlineDays = 7
 
 func formalDemandPaymentDeadline(
@@ -50,11 +49,9 @@ struct EmailTemplate {
     var body: String
     var cta: String
 
-
     func render(invoice: Invoice, state: RecoveryState, senderName: String? = nil) -> EmailContent {
-
         func process(_ text: String) -> String {
-            let paymentDeadline = formalDemandPaymentDeadline()
+            let paymentDeadline = invoice.formalDemandDeadline ?? formalDemandPaymentDeadline()
 
             return text
                 .replacingOccurrences(
@@ -95,14 +92,14 @@ struct EmailTemplate {
 
         let fullBody = """
         \(processedOpener)
-        
+
         \(processedBody)
-        
+
         \(processedCTA)
-        
+
         Regards,
         \(senderName ?? "")
-        
+
         """
 
         return EmailContent(

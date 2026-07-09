@@ -296,7 +296,11 @@ enum StaticContent {
             let displayName = trimmed.isEmpty ? "Next stage" : trimmed
             return "\(displayName) is ready to send"
         }
-        static let externalActionTitle = "Proceed to External Action"
+        static let externalActionTitle = "View External Options"
+        static let formalDeadlinePassedBannerTitle =
+            "Formal Demand deadline passed"
+        static let formalDeadlinePassedBannerSubTitle =
+            "Payment has not been marked as received. You can now choose ‘\(externalActionTitle)’ or close this invoice if you do not want to continue."
         static let externalActionImage = "arrow.right.circle.fill"
         static let escalationHistoryTitle = "Escalation History"
         static let escalationHistoryImage = "clock.arrow.circlepath"
@@ -534,6 +538,8 @@ enum StaticContent {
         static let supportRequestSubject = "DueSteer Support Request"
         static let featureRequestSubject = "DueSteer Feature Request"
         static let bugReportSubject = "DueSteer Bug Report"
+        static let keepSubjectNote =
+            "Please keep the email subject unchanged. We use the subject line to track and organize support requests. Please do not edit or remove it when sending your email."
 
         static func supportRequestBody(
             userEmail: String?,
@@ -542,6 +548,8 @@ enum StaticContent {
             iosVersion: String
         ) -> String {
             """
+            \(keepSubjectNote)
+
             Hi DueSteer team,
 
             I need help with:
@@ -563,6 +571,8 @@ enum StaticContent {
             iosVersion: String
         ) -> String {
             """
+            \(keepSubjectNote)
+
             Hi DueSteer team,
 
             I would like to request this feature:
@@ -588,6 +598,8 @@ enum StaticContent {
             iosVersion: String
         ) -> String {
             """
+            \(keepSubjectNote)
+
             Hi DueSteer team,
 
             I found a bug.
@@ -907,6 +919,12 @@ enum StaticContent {
         }
         static func escalationReadyNotificationBody(invoiceNumber: String, formattedAmount: String) -> String {
             "Invoice #\(invoiceNumber) with amount \(formattedAmount) is ready for escalation"
+        }
+        static func externalActionReadyNotificationTitle(invoiceNumber: String) -> String {
+            "Formal deadline passed for invoice #\(invoiceNumber)"
+        }
+        static func externalActionReadyNotificationBody(invoiceNumber: String) -> String {
+            "Invoice #\(invoiceNumber) is still not marked as paid. Open DueSteer to choose your next step"
         }
         static func escalationNotificationIdentifier(invoiceID: UUID) -> String {
             "\(invoiceID.uuidString)_escalation"

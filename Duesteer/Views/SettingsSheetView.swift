@@ -92,7 +92,15 @@ struct SettingsSheetView: View {
         )
 
         if EmailSender.canSendMail() {
-            selectedEmailDraft = draft
+            selectedEmailDraft = EmailDraft(
+                recipient: supportEmail,
+                subject: type.subject,
+                body: type.htmlBody(
+                    userEmail: userViewModel.email,
+                    appVersion: AppInfo.versionString
+                ),
+                isHTML: true
+            )
             showEmailComposer = true
         } else {
             EmailClipboardService.copy(draft)
@@ -197,6 +205,7 @@ struct SettingsSheetView: View {
                     subject: draft.subject,
                     body: draft.body,
                     to: draft.recipient,
+                    isHTML: draft.isHTML,
                     isShowing: $showEmailComposer
                 ) { _ in
                     selectedEmailDraft = nil

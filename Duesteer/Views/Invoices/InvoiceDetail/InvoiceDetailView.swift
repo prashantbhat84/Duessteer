@@ -93,6 +93,12 @@ struct InvoiceDetailView: View {
         return StaticContent.InvoiceDetail.nextEscalationDueInDays(days: days)
     }
 
+    private var showExternalActionBanner: Bool {
+        guard let state = recoveryState else { return false }
+        return isActiveInvoice && !invoice.isPaused
+            && state.externalActionAvailable
+    }
+
     private var showEscalationReadyBanner: Bool {
         guard let state = recoveryState else { return false }
         return state.canEscalate && !state.externalActionAvailable
@@ -388,6 +394,15 @@ struct InvoiceDetailView: View {
                             ? StaticContent.InvoiceDetail
                                 .externalRecoveryTooltip(appName: displayAppName)
                             : nil
+                    )
+                }
+            } else if showExternalActionBanner {
+                Section {
+                    InvoiceInfoBanner(
+                        title: StaticContent.InvoiceDetail
+                            .formalDeadlinePassedBannerTitle,
+                        subtitle: StaticContent.InvoiceDetail
+                            .formalDeadlinePassedBannerSubTitle
                     )
                 }
             }

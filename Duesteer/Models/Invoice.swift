@@ -594,10 +594,30 @@ final class Invoice {
         let formattedAmount = self.formattedAmount
         let nextDateForEscalation = RecoveryEngine().evaluate(invoice: self)
             .nextAvailableDate
+
+        // After the formal demand, the next date is the external action
+        // deadline, not another escalation.
+        let notificationTitle: String
+        let notificationBody: String
+        if next == .formalDemandLetter {
+            notificationTitle = StaticContent.Invoice
+                .externalActionReadyNotificationTitle(invoiceNumber: invNumber)
+            notificationBody = StaticContent.Invoice
+                .externalActionReadyNotificationBody(invoiceNumber: invNumber)
+        } else {
+            notificationTitle = StaticContent.Invoice
+                .escalationReadyNotificationTitle(invoiceNumber: invNumber)
+            notificationBody = StaticContent.Invoice
+                .escalationReadyNotificationBody(
+                    invoiceNumber: invNumber,
+                    formattedAmount: formattedAmount
+                )
+        }
+
         Task { @MainActor in
 
             NotificationManager.shared.hasPermission {
-                [invoiceID, invNumber, formattedAmount, nextDateForEscalation]
+                [invoiceID, notificationTitle, notificationBody, nextDateForEscalation]
                 granted in
                 guard granted else {
                     print(StaticContent.Invoice.notificationPermissionDeniedLog)
@@ -609,15 +629,8 @@ final class Invoice {
                             .escalationNotificationIdentifier(
                                 invoiceID: invoiceID
                             ),
-                        title: StaticContent.Invoice
-                            .escalationReadyNotificationTitle(
-                                invoiceNumber: invNumber
-                            ),
-                        body: StaticContent.Invoice
-                            .escalationReadyNotificationBody(
-                                invoiceNumber: invNumber,
-                                formattedAmount: formattedAmount
-                            ),
+                        title: notificationTitle,
+                        body: notificationBody,
                         fireDate: nextDate,
                         invoiceId: invoiceID
                     )
