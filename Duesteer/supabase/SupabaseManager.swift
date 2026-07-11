@@ -49,12 +49,12 @@ struct AppConfig: Decodable {
     let yearlyPriceDisplay: String
     let yearlyPriceAmount: String
     let yearlyMonthlyEquivalent: String
+    let newClientCoolDown : Int
+    let paysOnTimeClientCoolDown : Int
+    let paysLateClientCoolDown: Int
+    let hardToReachClientCoolDown : Int
 }
-//struct AppSettingsRow: Decodable {
-//    let privacy_policy_url: String
-//    let terms_url: String
-//    let support_email: String
-//}
+
 
 private struct AppConfigRow: Decodable {
     let key: String
@@ -143,6 +143,7 @@ final class SupabaseManager {
 
         let data = response.data
         let rows = try JSONDecoder().decode([AppConfigRow].self, from: data)
+        print(rows)
 
         let configMap = Dictionary(
             uniqueKeysWithValues: rows.map { ($0.key, $0.value) }
@@ -162,14 +163,16 @@ final class SupabaseManager {
             yearlyProductId: configMap[StaticContent.Supabase.yearlyProductIdKey] ?? "",
             freeInvoiceLimit: configMap[StaticContent.Supabase.freeInvoiceLimitKey] ?? StaticContent.Supabase.freeInvoiceLimitDefault,
 
-            monthlyPriceDisplay: configMap[StaticContent.Supabase.monthlyPriceDisplayKey]
-                ?? StaticContent.AppConfigDefaults.monthlyPriceDisplay,
+            monthlyPriceDisplay: configMap[StaticContent.Supabase.monthlyPriceDisplayKey] ?? StaticContent.AppConfigDefaults.monthlyPriceDisplay,
             monthlyPriceAmount: configMap[StaticContent.Supabase.monthlyPriceAmountKey] ?? StaticContent.AppConfigDefaults.monthlyPriceAmount,
-            yearlyPriceDisplay: configMap[StaticContent.Supabase.yearlyPriceDisplayKey]
-                ?? StaticContent.AppConfigDefaults.yearlyPriceDisplay,
+            yearlyPriceDisplay: configMap[StaticContent.Supabase.yearlyPriceDisplayKey] ?? StaticContent.AppConfigDefaults.yearlyPriceDisplay,
             yearlyPriceAmount: configMap[StaticContent.Supabase.yearlyPriceAmountKey] ?? StaticContent.AppConfigDefaults.yearlyPriceAmount,
-            yearlyMonthlyEquivalent: configMap[StaticContent.Supabase.yearlyMonthlyEquivalentKey] ?? StaticContent.AppConfigDefaults.yearlyMonthlyEquivalent
+            yearlyMonthlyEquivalent: configMap[StaticContent.Supabase.yearlyMonthlyEquivalentKey] ?? StaticContent.AppConfigDefaults.yearlyMonthlyEquivalent,
 
+            newClientCoolDown: Int(configMap[StaticContent.Supabase.newClientCoolDownKey] ?? "") ?? 0,
+            paysOnTimeClientCoolDown: Int(configMap[StaticContent.Supabase.paysOnTimeClientCoolDownKey] ?? "") ?? 0,
+            paysLateClientCoolDown: Int(configMap[StaticContent.Supabase.paysLateClientCoolDownKey] ?? "") ?? 0,
+            hardToReachClientCoolDown: Int(configMap[StaticContent.Supabase.hardToReachClientCoolDownKey] ?? "") ?? 0
         )
     }
 

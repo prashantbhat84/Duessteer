@@ -30,6 +30,11 @@ final class AppConfigViewModel {
     var yearlyMonthlyEquivalent: String = StaticContent.AppConfigDefaults.yearlyMonthlyEquivalent
     var appName : String = ""
 
+    var newClientCoolDown: Int = 0
+    var paysOnTimeClientCoolDown: Int = 0
+    var paysLateClientCoolDown: Int = 0
+    var hardToReachClientCoolDown: Int = 0
+
 
     func load(config: AppConfig) {
         privacyPolicyURL = config.privacyPolicyURL
@@ -49,7 +54,24 @@ final class AppConfigViewModel {
         yearlyPriceDisplay = config.yearlyPriceDisplay
         yearlyPriceAmount = config.yearlyPriceAmount
         yearlyMonthlyEquivalent = config.yearlyMonthlyEquivalent
-        
+
+        newClientCoolDown = config.newClientCoolDown
+        paysOnTimeClientCoolDown = config.paysOnTimeClientCoolDown
+        paysLateClientCoolDown = config.paysLateClientCoolDown
+        hardToReachClientCoolDown = config.hardToReachClientCoolDown
+
+        applyEscalationCooldowns()
+    }
+
+    /// Pushes the fetched cool-down values into the runtime store the
+    /// escalation engine reads from. Non-positive values (missing/misconfigured
+    /// remote keys default to 0) are ignored so the seeded defaults survive.
+    private func applyEscalationCooldowns() {
+        let store = EscalationConfigStore.shared
+        if newClientCoolDown > 0 { store.newClientCoolDown = newClientCoolDown }
+        if paysOnTimeClientCoolDown > 0 { store.paysOnTimeClientCoolDown = paysOnTimeClientCoolDown }
+        if paysLateClientCoolDown > 0 { store.paysLateClientCoolDown = paysLateClientCoolDown }
+        if hardToReachClientCoolDown > 0 { store.hardToReachClientCoolDown = hardToReachClientCoolDown }
     }
     func setAppName() {
         let appName =

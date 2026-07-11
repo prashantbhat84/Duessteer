@@ -188,15 +188,16 @@ final class Invoice {
         var id: String { rawValue }
 
         var escalationInterval: Int {
+            let config = EscalationConfigStore.shared
             switch self {
             case .newClient:  // Normal (N) Table
-                return 3
+                return config.newClientCoolDown
             case .paysOnTime:  // Patient (P) Table
-                return 5
+                return config.paysOnTimeClientCoolDown
             case .paysLate:  // Decisive (D) Table
-                return 2
+                return config.paysLateClientCoolDown
             case .hardToReach:  // High Priority (H) Table
-                return 1
+                return config.hardToReachClientCoolDown
             }
         }
     }
@@ -409,7 +410,11 @@ final class Invoice {
 
     // Call this for Option 2 in your Pause View
     @MainActor func pauseForDispute() {
-        guard !hasUsedDisputeFlow else { return }
+        // A fresh dispute must not inherit the previous dispute's
+        // "resolved at this stage" context, otherwise email templates
+        // would word the active dispute as already resolved.
+        self.hasUsedDisputeFlow = false
+        self.disputeConsumedAtStage = nil
         self.isPaused = true
         self.pauseReason = .dispute
         self.pauseUntil = nil  // No auto-resume date
@@ -624,7 +629,7 @@ final class Invoice {
                 [invoiceID, notificationTitle, notificationBody, nextDateForEscalation]
                 granted in
                 guard granted else {
-                    print(StaticContent.Invoice.notificationPermissionDeniedLog)
+                    AnalyticsManager.shared.logError(StaticContent.Invoice.notificationPermissionDeniedLog)
                     return
                 }
                 if let nextDate = nextDateForEscalation {
@@ -705,3 +710,19 @@ final class Invoice {
         )
     }
 }
+
+/// Runtime source of truth for per-client escalation cool-down intervals.
+///
+/// Seeded with the historical hardcoded defaults so escalation math stays
+/// correct before remote config loads, then overwritten by values fetched
+/// from Supabase via `AppConfigViewModel.load(config:)`.
+final class EscalationConfigStore: @unchecked Sendable {
+    static let shared = EscalationConfigStore()
+    private init() {}
+
+    var newClientCoolDown = 3
+    var paysOnTimeClientCoolDown = 5
+    var paysLateClientCoolDown = 2
+    var hardToReachClientCoolDown = 1
+}
+

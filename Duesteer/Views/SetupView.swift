@@ -121,24 +121,7 @@ struct SetupView: View {
                     {
                         return
                     }
-                    let appConfig = AppConfig(
-                        privacyPolicyURL: configs.privacyPolicyURL,
-                        termsURL: configs.termsURL,
-                        supportEmail: configs.supportEmail,
-                        paywallHeadline: (configs.paywallHeadline),
-                        paywallSubheadline: (configs.paywallSubheadline),
-                        recommendedPlan: (configs.recommendedPlan),
-                        yearlyBadgeText: (configs.yearlyBadgeText),
-                        monthlyProductId: (configs.monthlyProductId),
-                        yearlyProductId: (configs.yearlyProductId),
-                        freeInvoiceLimit: configs.freeInvoiceLimit,
-                        monthlyPriceDisplay: configs.monthlyPriceDisplay,
-                        monthlyPriceAmount: configs.monthlyPriceAmount,
-                        yearlyPriceDisplay: configs.yearlyPriceDisplay,                        
-                        yearlyPriceAmount: configs.yearlyPriceAmount,
-                        yearlyMonthlyEquivalent: configs.yearlyMonthlyEquivalent
-                    )
-                    appConfigViewModel.load(config: appConfig)
+                    appConfigViewModel.load(config: configs)
                     // Use configs if needed
                 } catch {
                     AnalyticsManager.shared.logError("Failed to fetch configs: \(error.localizedDescription)", attributes: [

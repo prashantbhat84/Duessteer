@@ -342,6 +342,12 @@ struct AddInvoiceView: View {
         )
 
         Task {
+            // Always ask for notification permission when an invoice is added,
+            // even if this particular invoice is already overdue. Otherwise the
+            // OS prompt never fires on a fresh install where the first invoices
+            // are back-dated for testing.
+            let allowed = await NotificationManager.shared.ensurePermission()
+
             guard
                 let notificationDate,
                 notificationDate > Date()
@@ -350,8 +356,6 @@ struct AddInvoiceView: View {
                 // Do not schedule an obsolete notification.
                 return
             }
-
-            let allowed = await NotificationManager.shared.ensurePermission()
 
             guard allowed else {
                 return

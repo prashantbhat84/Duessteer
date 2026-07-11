@@ -13,6 +13,9 @@ struct InvoiceListView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.requestReview) private var requestReview
+    @Environment(AppConfigViewModel.self)
+    private var appConfigViewModel
+
     @State private var notificationRouter =
         NotificationNavigationRouter.shared
     @Query(
@@ -100,7 +103,7 @@ struct InvoiceListView: View {
                 SettingsSheetView(onUpgradeTapped: {
                     showSettings = false
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                         showPayWall = true
+                        showPayWall = true
                     }
                 })
                 .presentationDragIndicator(.visible)
@@ -240,8 +243,6 @@ struct InvoiceListView: View {
         else {
             return
         }
-
-      
 
         guard let invoice = invoices.first(
             where: { $0.id == invoiceId }

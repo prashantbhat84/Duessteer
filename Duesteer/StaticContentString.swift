@@ -892,6 +892,10 @@ enum StaticContent {
         static let yearlyPriceDisplayKey = "yearly_price_display"
         static let yearlyPriceAmountKey = "yearly_price_amount"
         static let yearlyMonthlyEquivalentKey = "yearly_monthly_equivalent"
+        static let newClientCoolDownKey = "escalation_cooldown_days_new_client"
+        static let paysOnTimeClientCoolDownKey = "escalation_cooldown_days_pays_on_time"
+        static let paysLateClientCoolDownKey = "escalation_cooldown_days_pays_late"
+        static let hardToReachClientCoolDownKey = "escalation_cooldown_days_hard_to_reach"
     }
 
     /// SubscriptionManager — StoreKit product identifiers
