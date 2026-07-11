@@ -5,7 +5,7 @@
 ////  Created by Prashant Bhat on 05/05/26.
 ////
 //
-//func getBaseTemplate(stage: EscalationStage) -> EmailTemplate {
+// func getBaseTemplate(stage: EscalationStage) -> EmailTemplate {
 //
 //    switch stage {
 //
@@ -45,7 +45,7 @@
 //    default:
 //        return EmailTemplate(subject: "", opener: "", body: "", cta: "")
 //    }
-//}
+// }
 //
 //  BaseTemplates.swift (IMPROVED)
 //  PayChaser
@@ -53,10 +53,10 @@
 //  Created by Prashant Bhat on 05/05/26.
 //
 
-//func getBaseTemplate(
+// func getBaseTemplate(
 //    stage: EscalationStage,
 //    urgency: RecoveryState.UrgencyLevel
-//) -> EmailTemplate {
+// ) -> EmailTemplate {
 //
 //    switch stage {
 //
@@ -90,13 +90,13 @@
 //    default:
 //        return EmailTemplate(subject: "", opener: "", body: "", cta: "")
 //    }
-//}
+// }
 //
 //// MARK: - FRIENDLY REMINDER: Urgency-Aware Base
 //
-//private func friendlyReminderBase(
+// private func friendlyReminderBase(
 //    urgency: RecoveryState.UrgencyLevel
-//) -> EmailTemplate {
+// ) -> EmailTemplate {
 //
 //    switch urgency {
 //
@@ -106,7 +106,7 @@
 //            opener: "Hi {clientName},",
 //            body: """
 //            Just confirming you received invoice #{invoiceId} for {amount}.
-//            
+//
 //            It's now {daysOverdue} days past due. Let me know if you need anything from me.
 //            """,
 //            cta: "When can I expect payment?"
@@ -118,7 +118,7 @@
 //            opener: "Hi {clientName},",
 //            body: """
 //            Following up on invoice #{invoiceId} for {amount}, which is now {daysOverdue} days overdue.
-//            
+//
 //            I wanted to check if you have everything you need from me and when I should expect payment.
 //            """,
 //            cta: "Can you confirm the expected payment date?"
@@ -130,7 +130,7 @@
 //            opener: "Hi {clientName},",
 //            body: """
 //            Invoice #{invoiceId} for {amount} is now {daysOverdue} days overdue.
-//            
+//
 //            This is significantly overdue and I need to resolve it.
 //            Can you let me know what's happening with payment?
 //            """,
@@ -140,7 +140,7 @@
 //    case .none:
 //        return EmailTemplate(subject: "", opener: "", body: "", cta: "")
 //    }
-//}
+// }
 //
 //  BaseTemplates.swift (IMPROVED)
 //  PayChaser
@@ -152,9 +152,7 @@ func getBaseTemplate(
     urgency: RecoveryState.UrgencyLevel,
     clientType: Invoice.ClientType
 ) -> EmailTemplate {
-
     switch stage {
-
     case .friendlyReminder:
         return friendlyReminderBase(urgency: urgency)
 
@@ -182,9 +180,7 @@ func getBaseTemplate(
 private func friendlyReminderBase(
     urgency: RecoveryState.UrgencyLevel
 ) -> EmailTemplate {
-
     switch urgency {
-
     case .low:
         return EmailTemplate(
             subject: "",
@@ -227,15 +223,14 @@ private func friendlyReminderBase(
 }
 
 // MARK: - FIRM REMINDER: Urgency-Aware Base
+
 // Key: This is the SECOND escalation. No response to first attempt.
 // Pressure increases because silence has continued.
 
 private func firmReminderBase(
     urgency: RecoveryState.UrgencyLevel
 ) -> EmailTemplate {
-
     switch urgency {
-
     case .low:
         return EmailTemplate(
             subject: "",
@@ -274,14 +269,13 @@ private func firmReminderBase(
         return EmailTemplate(subject: "", opener: "", body: "", cta: "")
     }
 }
+
 // MARK: - FINAL NOTICE: Client-Type Base
 
 private func finalNoticeBase(
     clientType: Invoice.ClientType
 ) -> EmailTemplate {
-
     switch clientType {
-
     case .newClient:
         return EmailTemplate(
             subject: "",
@@ -349,11 +343,12 @@ private func finalNoticeBase(
         )
     }
 }
+
 // MARK: - FORMAL DEMAND: Client-Type Base
 
-//private func formalDemandLetterBase(
+// private func formalDemandLetterBase(
 //    clientType: Invoice.ClientType
-//) -> EmailTemplate {
+// ) -> EmailTemplate {
 //
 //    switch clientType {
 //
@@ -421,15 +416,13 @@ private func finalNoticeBase(
 //            """
 //        )
 //    }
-//}
+// }
 private func formalDemandLetterBase(
     clientType: Invoice.ClientType
 ) -> EmailTemplate {
-
     let context: String
 
     switch clientType {
-
     case .newClient:
         context = """
         Despite previous reminders, invoice #{invoiceId} for {amount} remains unpaid and is now {daysOverdue} days overdue.
@@ -447,7 +440,7 @@ private func formalDemandLetterBase(
 
     case .hardToReach:
         context = """
-        Repeated attempts to obtain payment or a clear response regarding invoice #{invoiceId} for {amount} have not resolved the matter. The invoice remains unpaid and is now {daysOverdue} days overdue.
+        Despite previous reminders and repeated attempts to obtain a response, invoice #{invoiceId} for {amount} remains unpaid and is now {daysOverdue} days overdue.
         """
     }
 
@@ -461,7 +454,7 @@ private func formalDemandLetterBase(
 
         Payment deadline: {paymentDeadline}
 
-        Payment in full is required within {deadlineDays} calendar days of this notice, no later than {paymentDeadline}.
+        Payment in full is required by this date.
         """,
         cta: """
         Once payment has been made, please reply with the payment reference or expected credit date.

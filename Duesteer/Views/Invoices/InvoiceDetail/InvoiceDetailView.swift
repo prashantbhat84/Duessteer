@@ -109,6 +109,7 @@ struct InvoiceDetailView: View {
     private var isActiveInvoice: Bool {
         invoice.paidAt == nil && invoice.deletedAt == nil
     }
+
     private var canShowEscalateButton: Bool {
         guard let state = recoveryState else { return false }
         return isActiveInvoice && !invoice.isPaused
@@ -116,31 +117,32 @@ struct InvoiceDetailView: View {
             && (state.canEscalate || state.currentStage == .awaitingPayment)
             && state.status != .waiting
     }
+
     private var canPauseEscalation: Bool {
         let awaiting = recoveryState?.currentStage == .awaitingPayment
         return isActiveInvoice && !invoice.isPaused && !awaiting
     }
+
     private var isInFormalDemandCooldown: Bool {
         recoveryState?.currentStage == .formalDemandLetter
             && invoice.formalDemandSentAt != nil
             && !(recoveryState?.externalActionAvailable ?? false)
     }
+
     private var displayAppName: String {
         (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName")
             as? String) ?? StaticContent.AddInvoice.fallbackAppName
     }
-    // for debugging not to be committed
-    private func loadPendingNotifications() {
 
+    /// for debugging not to be committed
+    private func loadPendingNotifications() {
         UNUserNotificationCenter.current()
             .getPendingNotificationRequests { requests in
-
                 let invoiceRequests = requests.filter {
                     $0.identifier.hasPrefix(invoice.id.uuidString)
                 }
 
                 let lines = invoiceRequests.map { request in
-
                     var triggerText = StaticContent.unknown
 
                     if let trigger = request.trigger
@@ -155,14 +157,13 @@ struct InvoiceDetailView: View {
                     }
 
                     return """
-                        \(request.identifier)
-                        \(request.content.title)
-                        \(triggerText)
-                        """
+                    \(request.identifier)
+                    \(request.content.title)
+                    \(triggerText)
+                    """
                 }
 
                 DispatchQueue.main.async {
-
                     pendingNotificationLines = lines
 
                     showNotificationOverlay = true
@@ -222,7 +223,6 @@ struct InvoiceDetailView: View {
                     self.draft = nil
                 }
             )
-
         }
         .sheet(isPresented: $showMarkAsPaidConfirmation) {
             MarkAsPaidConfirmationView(invoice: invoice) {
@@ -232,7 +232,7 @@ struct InvoiceDetailView: View {
             .presentationDragIndicator(.hidden)
         }
         .onChange(of: invoice) { refreshStateAndReconcilePromise() }
-        .onChange(of: showPauseConfirm) { oldValue, newValue in
+        .onChange(of: showPauseConfirm) { _, newValue in
             if newValue == false { viewModel?.refreshState() }
         }
         .toolbar {
@@ -241,26 +241,20 @@ struct InvoiceDetailView: View {
             }
         }
         .overlay(alignment: .top) {
-
             if showNotificationOverlay {
-
                 VStack(alignment: .leading, spacing: 8) {
-
                     Text("🔔 Pending Notifications")
                         .font(.headline)
 
                     if pendingNotificationLines.isEmpty {
-
                         Text("No pending notifications")
                             .font(.caption)
 
                     } else {
-
                         ForEach(
                             pendingNotificationLines,
                             id: \.self
                         ) { line in
-
                             Text(line)
                                 .font(.caption)
                         }
@@ -290,7 +284,6 @@ struct InvoiceDetailView: View {
                 if showEscalationSuccessToast { EmailSuccessBanner() }
                 if draftExists {
                     EmailSavedBanner(onSendNow: {
-
                         guard let recoveryState = viewModel?.recoveryState
                         else {
                             return
@@ -298,11 +291,10 @@ struct InvoiceDetailView: View {
 
                         guard
                             let generatedDraft =
-                                EmailComposerService.createDraft(
-                                    invoice: invoice,
-                                    recoveryState: recoveryState,
-
-                                )
+                            EmailComposerService.createDraft(
+                                invoice: invoice,
+                                recoveryState: recoveryState
+                            )
                         else {
                             return
                         }
@@ -310,6 +302,7 @@ struct InvoiceDetailView: View {
                         draft = generatedDraft
                     })
                 }
+                recoveryHistorySection
                 escalationActionsSection
                 if isActiveInvoice
                     && !(recoveryState?.externalActionAvailable ?? false)
@@ -318,8 +311,6 @@ struct InvoiceDetailView: View {
                     pauseResumeSection
                 }
                 standardActionsSection
-
-
             }
             .listStyle(.insetGrouped)
             .blur(radius: (showPauseConfirm || showCustomerReplyModal) ? 3 : 0)
@@ -375,6 +366,7 @@ struct InvoiceDetailView: View {
     }
 
     // MARK: - Sections
+
     private var bannersSection: some View {
         Group {
             if showPausedBanner {
@@ -392,7 +384,7 @@ struct InvoiceDetailView: View {
                         subtitle: "",
                         tooltipText: isInFormalDemandCooldown
                             ? StaticContent.InvoiceDetail
-                                .externalRecoveryTooltip(appName: displayAppName)
+                            .externalRecoveryTooltip(appName: displayAppName)
                             : nil
                     )
                 }
@@ -405,6 +397,24 @@ struct InvoiceDetailView: View {
                             .formalDeadlinePassedBannerSubTitle
                     )
                 }
+            }
+        }
+    }
+
+    private var showRecoveryHistory: Bool {
+        invoice.disputeCount > 0 || invoice.brokenPromiseCount > 0
+    }
+
+    @ViewBuilder
+    private var recoveryHistorySection: some View {
+        if showRecoveryHistory {
+            Section {
+                RecoveryHistoryCard(
+                    disputeCount: invoice.disputeCount,
+                    brokenPromiseCount: invoice.brokenPromiseCount
+                )
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
             }
         }
     }
@@ -439,12 +449,13 @@ struct InvoiceDetailView: View {
             }
         }
     }
+
     private func onModalComplete(_ resolver: DisputeResolver) {
         // Optionally act on resolver if needed (e.g., resume escalation)
         // If the dispute was resolved and invoice requires manual resume, resume now
         showResolveModal = false
         switch resolver {
-        case .promised(let date):
+        case let .promised(date):
             invoice.resolveDisputeWithPromise(date: date)
         case .declined:
             invoice.resolveDisputeAndResumeEscalation()
@@ -466,8 +477,8 @@ struct InvoiceDetailView: View {
             if state.currentStage != .awaitingPayment {
                 withAnimation(.spring()) { showCustomerReplyModal = true }
             } else {
-//                                path.append(AppRoute.escalationLadder(invoice))
-                //uncomment and remove post testing
+                // path.append(AppRoute.escalationLadder(invoice))
+                // uncomment and remove post testing
                 if invoice.escalationUnlocked {
                     path.append(AppRoute.escalationLadder(invoice))
                 } else if subscriptionManager.hasActiveSubscription {
@@ -477,7 +488,6 @@ struct InvoiceDetailView: View {
                 } else {
                     showPaywall = true
                 }
-
             }
         } label: {
             HStack {
@@ -487,8 +497,7 @@ struct InvoiceDetailView: View {
                         .esclateButtonPaperFillImage
                 )
                 Spacer()
-                if !state.canEscalate && state.currentStage != .awaitingPayment
-                {
+                if !state.canEscalate && state.currentStage != .awaitingPayment {
                     Image(
                         systemName: StaticContent.InvoiceDetail
                             .invoiceNotYetDueImage
@@ -519,18 +528,18 @@ struct InvoiceDetailView: View {
                     .foregroundColor(
                         invoice.isPaused
                             || viewModel?.recoveryState?.currentStage
-                                == .awaitingPayment
+                            == .awaitingPayment
                             ? .gray : .blue
                     )
                 }
                 .disabled(
                     invoice.isPaused
                         || viewModel?.recoveryState?.currentStage
-                            == .awaitingPayment
+                        == .awaitingPayment
                 )
 
                 if let state = recoveryState,
-                    state.currentStage != .awaitingPayment
+                   state.currentStage != .awaitingPayment
                 {
                     Spacer()
                     if invoice.requiresManualResume {
@@ -564,8 +573,7 @@ struct InvoiceDetailView: View {
     private var standardActionsSection: some View {
         Section {
             if isActiveInvoice && invoice.pauseReason != .dispute {
-                Button(StaticContent.InvoiceList.markAsPaidButton)
-                { /*markAsPaid()*/
+                Button(StaticContent.InvoiceList.markAsPaidButton) { /* markAsPaid() */
                     showMarkAsPaidConfirmation = true
                 }
                 Button(
@@ -660,13 +668,13 @@ struct InvoiceDetailView: View {
 
         viewModel?.refreshState()
     }
+
     private func onAppearLogic() {
-        
         AnalyticsManager.shared.capture(
             .invoiceDetailsLoaded,
             screen: .invoiceDetail,
             properties: [
-                StaticContent.InvoiceList.emailLabel : UserDefaults.standard.string(forKey: "userEmail") ?? "",
+                StaticContent.InvoiceList.emailLabel: UserDefaults.standard.string(forKey: "userEmail") ?? "",
                 StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
                 StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
             ]
@@ -676,7 +684,6 @@ struct InvoiceDetailView: View {
         }
 
         if invoice.lastEmailActionResult == .sent {
-
             draftExists = false
             invoice.lastEmailActionResult = .idle
             showSuccessBanner()
@@ -689,42 +696,39 @@ struct InvoiceDetailView: View {
         }
         refreshStateAndReconcilePromise()
         if let state = viewModel?.recoveryState,
-            state.canEscalate,
-            invoice.lastAcknowledgedStage != state.nextRecommendedStage
+           state.canEscalate,
+           invoice.lastAcknowledgedStage != state.nextRecommendedStage
         {
             invoice.lastAcknowledgedStage = state.nextRecommendedStage
             try? context.save()
         }
     }
-    private func showSuccessBanner() {
 
+    private func showSuccessBanner() {
         showEscalationSuccessToast = true
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
-
             withAnimation {
                 showEscalationSuccessToast = false
             }
         }
     }
 
-    //
+    ///
     func handleExternalAction() {
         path.append(AppRoute.externalHelp(invoice))
     }
 
     func markAsPaid() {
-
         invoice.lastEmailActionResult = .idle
         draftExists = false
         invoice.markAsPaid()
         AnalyticsManager.shared.capture(.invoiceMarkedPaid, screen: .invoiceDetail, properties: [
-            StaticContent.InvoiceList.emailLabel : userViewModel.email,
+            StaticContent.InvoiceList.emailLabel: userViewModel.email,
             StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
             StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
-        ]
-        )
-        
+        ])
+
         do {
             try context.save()
             viewModel?.refreshState()
@@ -742,11 +746,10 @@ struct InvoiceDetailView: View {
                 error.localizedDescription,
                 screen: .invoiceList,
                 attributes: [
-                    StaticContent.InvoiceList.emailLabel: userViewModel.email
+                    StaticContent.InvoiceList.emailLabel: userViewModel.email,
                 ]
             )
         }
-
     }
 
     func deleteInvoice(reason: ArchiveCategory, note: String?) {
@@ -757,7 +760,7 @@ struct InvoiceDetailView: View {
             .invoiceArchived,
             screen: .invoiceDetail,
             properties: [
-                StaticContent.InvoiceList.emailLabel : userViewModel.email,
+                StaticContent.InvoiceList.emailLabel: userViewModel.email,
                 StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
                 StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
             ]
@@ -771,12 +774,11 @@ struct InvoiceDetailView: View {
                 StaticContent.InvoiceList.errorDeletingMessage,
                 screen: .invoiceDetail,
                 attributes: [
-                    StaticContent.InvoiceList.emailLabel : userViewModel.email,
+                    StaticContent.InvoiceList.emailLabel: userViewModel.email,
                     StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
                     StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
                 ]
             )
         }
-
     }
 }

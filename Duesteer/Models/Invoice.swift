@@ -67,6 +67,8 @@ final class Invoice {
     var hasUsedDisputeFlow: Bool = false
     var disputeConsumedAtStageRaw: Int?
     var promisedPaymentDate: Date?
+    var disputeCount: Int = 0
+    var brokenPromiseCount: Int = 0
 
     var disputeConsumedAtStage: EscalationStage? {
         get {
@@ -131,6 +133,7 @@ final class Invoice {
         )
 
         escalationEvents.append(event)
+        brokenPromiseCount += 1
 
         // Resume normal escalation flow.
         isPaused = false
@@ -371,6 +374,7 @@ final class Invoice {
         // can acknowledge that context.
         hasUsedDisputeFlow = true
         disputeConsumedAtStage = escalationStage
+        disputeCount += 1
 
         isPaused = false
         pauseReason = nil

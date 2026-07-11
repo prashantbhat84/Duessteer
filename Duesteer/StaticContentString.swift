@@ -41,16 +41,16 @@ enum AnalyticsEvent: String {
 
     case supabaseApiError = "supabase_api_error"
     case overDueInvoiceProtection = "invoice_overdue_invoice_protection"
-
 }
+
 enum AnalyticsScreen: String {
-    case setup = "setup"
+    case setup
     case invoiceList = "invoice_list"
     case invoiceDetail = "invoice_detail"
     case addInvoice = "add_invoice"
     case emailPreview = "email_preview"
-    case paywall = "paywall"
-    case settings = "settings"
+    case paywall
+    case settings
     case externalAction = "external_action"
     case escalationHistory = "escalation_history"
     case overDueInvoiceProtection = "invoice_overdue_invoice_protection"
@@ -84,9 +84,9 @@ enum StaticContent {
     static let secondaryMessage =
         "Set up your account to start tracking overdue invoices and sending professional payment reminders."
     static let emailPurposeMessage = """
-            Name: Your name appears in reminders sent to clients.
-            Email: Used for support, account updates,and occasional product updates.
-        """
+        Name: Your name appears in reminders sent to clients.
+        Email: Used for support, account updates,and occasional product updates.
+    """
     static let continueButton = "Continue"
     static let placeHolderContent = "Your Name"
     static let checkmarkCircleIcon = "checkmark.circle"
@@ -95,7 +95,7 @@ enum StaticContent {
     static let unknown = "Unknown"
     static let invoiceNumber = "Invoice #"
     static let currency = "currency"
-   static let postHogInvoiceNumber = "invoice_number"
+    static let postHogInvoiceNumber = "invoice_number"
     static let freeInvoiceCount = "free_invoice_count"
 
     /// No Invoice Screen
@@ -106,11 +106,11 @@ enum StaticContent {
         static let noInvoiceActionButton = "Add Invoice"
         static let noInvoiceImage = "doc.text"
     }
-    // external action screen
-    enum ExternalAction{
+
+    /// external action screen
+    enum ExternalAction {
         static let postHogLabelValue = "External Action View"
         static let screenLabelValue = "external_action"
-        
     }
 
     /// Add Invoice Screen
@@ -148,6 +148,7 @@ enum StaticContent {
         ) -> String {
             return "Invoice created for \(clientName)"
         }
+
         static let invalidClientNameMessage = "Enter a valid  name (at least 2 characters)"
         static let invalidInvoiceNumberMessage = "Enter a valid invoice number (at least 3 characters)"
         static let invalidAmountMessage = "Enter a valid amount greater than 0 and less than 1,000,000"
@@ -163,6 +164,7 @@ enum StaticContent {
             Open \(appName) to start recovery.
             """
         }
+
         static let fallbackAppName = "PayChaser2"
     }
 
@@ -188,7 +190,6 @@ enum StaticContent {
         static let errorDeletingMessage = "Error deleting invoice"
         static let errorMarkingAsPaidMessage =
             "Error in setting invoice status to paid"
-
     }
 
     /// individual row component
@@ -196,12 +197,13 @@ enum StaticContent {
         static let archived = "Archived"
         static let daysOverDue = "days overdue"
         static let dayOverDue = "day overdue"
-        static func daysOverdue(noOfDays: Int)-> String{
+        static func daysOverdue(noOfDays: Int) -> String {
             if noOfDays == 1 {
                 return "\(noOfDays) day overdue"
             }
             return "\(noOfDays) days overdue"
         }
+
         static let next = "Next: "
         static let stageCompleted = "Stage: Completed"
         static let stage = "Stage: "
@@ -217,9 +219,11 @@ enum StaticContent {
         static func afterStage(displayName: String) -> String {
             "after \(displayName)"
         }
+
         static func pauseReasonParenthetical(text: String) -> String {
             "(\(text))"
         }
+
         static let awaitingDueDate = "Awaiting due date"
         static let readyToFollowUp = "(Ready to follow up)"
         static let waitingForReply = "(Waiting for reply)"
@@ -281,11 +285,13 @@ enum StaticContent {
             }
             return "\(nextEscalationDue) in \(days) days"
         }
+
         static let externalRecoveryAfterDeadline =
             "External recovery options available after the deadline"
         static func externalRecoveryTooltip(appName: String) -> String {
             "These are steps outside \(appName), such as professional advice, recovery services, legal support or a formal claim where appropriate."
         }
+
         static let tooltipInfoImage = "info.circle"
         static func invoiceInfoBannerTitle(nextStageDisplayName: String)
             -> String
@@ -296,6 +302,7 @@ enum StaticContent {
             let displayName = trimmed.isEmpty ? "Next stage" : trimmed
             return "\(displayName) is ready to send"
         }
+
         static let externalActionTitle = "View External Options"
         static let formalDeadlinePassedBannerTitle =
             "Formal Demand deadline passed"
@@ -308,7 +315,7 @@ enum StaticContent {
         static let esclateButtonPaperFillImage = "paperplane.fill"
         static let invoiceNotYetDueImage = "clock"
         static let pauseEscalationButtonImage = "pause.circle.fill"
-        static let manualResumeTitle = "Resolve Dispute"
+        static let manualResumeTitle = "Resolve"
         static let manualResumeImage = "play.fill"
         static let customerReplyDialogImage = "questionmark.bubble.fill"
         static let checkClientResponseTitle = "Check Client Response"
@@ -320,7 +327,18 @@ enum StaticContent {
         static let invoiceInfoBannerImage = "info.bubble.fill"
         static let screenLabelValue = "invoice_detail"
         static let postHogLabelValue = "Invoice Detail view"
+        static let recoveryHistoryTitle = "Recovery History"
+        static let recoveryHistoryImage = "clock.badge.exclamationmark"
+        static let recoveryHistoryDisputesImage = "exclamationmark.bubble.fill"
+        static let recoveryHistoryBrokenPromisesImage = "calendar.badge.exclamationmark"
+        static func recoveryHistoryDisputesLabel(count: Int) -> String {
+            count == 1 ? "Dispute" : "Disputes"
+        }
+        static func recoveryHistoryBrokenPromisesLabel(count: Int) -> String {
+            count == 1 ? "Missed commitment" : "Missed commitments"
+        }
     }
+
     enum ResolveDisputeModal {
         static let clientPaid = "Client paid"
         static let clientPromisedPayment = "Client promised payment"
@@ -348,7 +366,6 @@ enum StaticContent {
             "Payment date cannot be in the future."
         static let isSelectedTrue = "checkmark.circle.fill"
         static let isSelectedFalse = "circle"
-
     }
 
     /// will be deleted later
@@ -382,6 +399,7 @@ enum StaticContent {
                 return "Payment due on \(value)"
             }
         }
+
         static let takeExternalActionButton = "Take External Action"
         static let actionSentStatus = "Action Sent"
         static let recommendationSendNow = "Recommendation: Send now"
@@ -416,6 +434,7 @@ enum StaticContent {
         static let paid = "Paid"
         static let paused = "Invoice escalation paused"
     }
+
     enum EscalationHistory {
         static let preparingShareText = "Preparing share options..."
         static let exportEscalationReportTitle = "Export Escalation Report"
@@ -427,6 +446,7 @@ enum StaticContent {
         static func getInvoiceNumber(invoiceNumber: String) -> String {
             "Invoice \(invoiceNumber)"
         }
+
         static func getDetails(key: Int, value: String) -> String {
             switch key {
             case 1:
@@ -439,12 +459,15 @@ enum StaticContent {
                 return ""
             }
         }
+
         static func notYetDue(displayName: String?) -> String {
             return "Current Stage: \(displayName ?? "Not yet due")"
         }
+
         static let postHogLabelValue = "Escalation History View"
         static let screenLabelValue = "escalation_history"
     }
+
     enum paywall {
         static let monthlyPremium = "premium_monthly"
         static let yearlyPremium = "premium_yearly"
@@ -471,16 +494,17 @@ enum StaticContent {
         static let postHogLabelValue = "PayWall View"
         static let screenLabelValue = "paywall_viewed"
     }
+
     enum settings {
         static let infoDictionary = "CFBundleShortVersionString"
         static let screenTitle = "Settings"
         static let deleteAccount = "Delete Account & Data"
         static let deleteButton = "Delete"
         static let deleteMessage = """
-            This will permanently remove all invoices, payment tracking history, reminders and PayChaser data.
+        This will permanently remove all invoices, payment tracking history, reminders and PayChaser data.
 
-            This action cannot be undone.
-            """
+        This action cannot be undone.
+        """
         static let account = "ACCOUNT"
         static let emailIconImage = "envelope.fill"
         static let emailAddress = "Email Address"
@@ -519,7 +543,6 @@ enum StaticContent {
         static let reportBugTitle = "Report a Bug"
         static let reportBugIcon = "ladybug.fill"
         static let reportBugSubtitle = "Something not working as expected?"
-
     }
 
     /// Setup Screen
@@ -671,14 +694,17 @@ enum StaticContent {
         static func invoiceIdText(invoiceNumber: String) -> String {
             "ID: #\(invoiceNumber)"
         }
+
         static let amountFormat = "Amount: %.2f"
         static func daysOverdueKnown(days: Int) -> String {
             "Status: \(days) days overdue"
         }
+
         static let daysOverdueUnknown = "Status: unknown days overdue"
         static func sendingTo(email: String) -> String {
             " Sending To:  \(email) "
         }
+
         static let readyToSendMessage = "This email is ready to send. You can edit before sending."
         static let sendViaEmailAppButton = "Send via Email App"
         static let copyEmailButton = "Copy Email"
@@ -707,6 +733,7 @@ enum StaticContent {
         static func message(invoiceAmount: String) -> String {
             " \(invoiceAmount) is still unpaid. Most clients pay only after follow-ups."
         }
+
         static let primaryButton = "Send Remider Now"
         static let secondaryButton = "I'll send later"
     }
@@ -718,12 +745,15 @@ enum StaticContent {
         static func dueTodayMessage(formattedAmount: String) -> String {
             "Payment of \(formattedAmount) is due today."
         }
+
         static func overdueByOneDayMessage(formattedAmount: String) -> String {
             "Payment of \(formattedAmount) is overdue by 1 day."
         }
+
         static func overdueByDaysMessage(formattedAmount: String, days: Int) -> String {
             "Payment of \(formattedAmount) is overdue by \(days) days."
         }
+
         static let notePlaceholder = "Add a note (optional)"
         static let cancelButton = "Cancel"
     }
@@ -746,6 +776,7 @@ enum StaticContent {
         static func escalateButton(nextStageDisplayName: String) -> String {
             "Escalate to \(nextStageDisplayName)"
         }
+
         static let noActionRequired = "No action required at this time."
     }
 
@@ -754,12 +785,15 @@ enum StaticContent {
         static func resumesAfter(dateText: String) -> String {
             "Resumes after \(dateText)"
         }
+
         static func deadline(dateText: String) -> String {
             "Deadline: \(dateText)"
         }
+
         static func nextFollowUpOn(dateText: String, timeText: String) -> String {
             "Next follow-up on \(dateText) after \(timeText)"
         }
+
         static func untilDate(dateText: String) -> String {
             " until \(dateText)"
         }
@@ -778,10 +812,12 @@ enum StaticContent {
         static func remindersStopUntilMessage(dateText: String) -> String {
             "Reminders will stop until \(dateText).\n\nEscalation will automatically resume if payment is not received."
         }
+
         static let disputeWarningMessage = "Reminders and escalation will be paused. You’ll need to resume escalation manually."
         static func pauseUntilButton(dateText: String) -> String {
             "Pause Until \(dateText)"
         }
+
         static let pauseEscalationButton = "Pause Escalation"
         static let selectReasonButton = "Select a reason"
         static let sendNextEscalationButton = "Send next escalation"
@@ -869,12 +905,15 @@ enum StaticContent {
         static func pendingNotificationsLog(count: Int) -> String {
             "🔔 Pending Notifications: \(count)"
         }
+
         static func notificationIdentifierLog(identifier: String) -> String {
             "ID: \(identifier)"
         }
+
         static func notificationTitleLog(title: String) -> String {
             "Title: \(title)"
         }
+
         static func removedNotificationsLog(count: Int) -> String {
             "Removed \(count) notifications"
         }
@@ -911,33 +950,43 @@ enum StaticContent {
         static func promiseBrokenNotificationTitle(invoiceNumber: String) -> String {
             "Invoice #\(invoiceNumber) promise broken by client"
         }
+
         static func promiseBrokenNotificationBody(invoiceNumber: String, formattedAmount: String) -> String {
             "Invoice #\(invoiceNumber) has a broken payment promise and can be escalated further. Current amount is \(formattedAmount)"
         }
+
         static func escalationReadyNotificationTitle(invoiceNumber: String) -> String {
             "Invoice #\(invoiceNumber) is ready for escalation"
         }
+
         static func escalationReadyNotificationBody(invoiceNumber: String, formattedAmount: String) -> String {
             "Invoice #\(invoiceNumber) with amount \(formattedAmount) is ready for escalation"
         }
+
         static func externalActionReadyNotificationTitle(invoiceNumber: String) -> String {
             "Formal deadline passed for invoice #\(invoiceNumber)"
         }
+
         static func externalActionReadyNotificationBody(invoiceNumber: String) -> String {
             "Invoice #\(invoiceNumber) is still not marked as paid. Open DueSteer to choose your next step"
         }
+
         static func escalationNotificationIdentifier(invoiceID: UUID) -> String {
             "\(invoiceID.uuidString)_escalation"
         }
+
         static func promiseNotificationIdentifier(invoiceID: UUID) -> String {
             "\(invoiceID.uuidString)_promise"
         }
+
         static func pausedUntilPromiseMessage(dateText: String) -> String {
             "Invoice paused until \(dateText) due to client's promise to pay"
         }
+
         static func paymentPromisedMessage(dateText: String) -> String {
             "Payment promised by \(dateText)"
         }
+
         static let disputeRaisedEventMessage = "Dispute raised"
         static let disputeResolvedEventMessage = "Dispute resolved"
         static func paidOnMessage(dateText: String) -> String {
@@ -950,6 +999,7 @@ enum StaticContent {
         static func generatedUsing(appName: String) -> String {
             "Generated using \(appName)"
         }
+
         static let disclaimer = """
         This report records reminder and escalation activity
         related to this invoice and is provided for record
@@ -966,9 +1016,11 @@ enum StaticContent {
         static func generatedOn(dateText: String) -> String {
             "Generated \(dateText)"
         }
+
         static func referenceNumber(invoiceNumber: String) -> String {
             "Ref ER-\(invoiceNumber)"
         }
+
         static func fileName(invoiceNumber: String, uuid: String) -> String {
             "EscalationReport_\(invoiceNumber)_\(uuid).pdf"
         }
@@ -981,6 +1033,7 @@ enum StaticContent {
         static func escalationAvailable(targetStageDisplayName: String) -> String {
             "Escalation available. Moving toward \(targetStageDisplayName)."
         }
+
         static let waitingForCooldown = "Waiting for cooldown."
         static let pausedDueToDispute = "Paused: Payment is currently in dispute."
         static let paymentPromiseMissed = "Payment promise missed. Ready to resume."
@@ -988,6 +1041,7 @@ enum StaticContent {
         static func pausedUntil(dateText: String) -> String {
             "Paused until \(dateText)."
         }
+
         static let awaitingFormalDemand = "Awaiting sending of formal demand."
         static let legalDeadlinePassed = "Legal deadline passed. Ready for external action."
         static let waitingForLegalDeadline = "Waiting for 7-day legal deadline."
@@ -999,9 +1053,9 @@ enum StaticContent {
         static func fetchErrorMessage(error: Error) -> String {
             "Failed to fetch user settings: \(error.localizedDescription)"
         }
+
         static func saveErrorMessage(error: Error) -> String {
             "Failed to save user settings: \(error.localizedDescription)"
         }
     }
-
 }
