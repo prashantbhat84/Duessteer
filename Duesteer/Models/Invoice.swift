@@ -89,6 +89,31 @@ final class Invoice {
         )
     }
 
+    /// Fire date for the "promise broken" notification.
+    ///
+    /// The promise is considered broken the day after the promised payment
+    /// date. If the promised date carries a midnight time component the raw
+    /// broken date lands at 00:00, which is a poor moment to alert the user, so
+    /// the notification is pinned to 9:00 AM on the broken day — consistent with
+    /// the overdue-invoice notification convention.
+    static func promiseBrokenNotificationDate(
+        for promisedPaymentDate: Date
+    ) -> Date {
+        let calendar = Calendar.current
+        let brokenDay = calendar.date(
+            byAdding: .day,
+            value: 1,
+            to: promisedPaymentDate
+        ) ?? promisedPaymentDate.addingTimeInterval(60 * 60 * 24)
+
+        return calendar.date(
+            bySettingHour: 9,
+            minute: 0,
+            second: 0,
+            of: brokenDay
+        ) ?? brokenDay
+    }
+
     func isPromiseBroken(at now: Date = Date()) -> Bool {
         guard let promiseBrokenAt else { return false }
 
@@ -261,11 +286,9 @@ final class Invoice {
                                 invoiceNumber: invNumber,
                                 formattedAmount: formattedAmount
                             ),
-                        fireDate: Calendar.current.date(
-                            byAdding: .day,
-                            value: 1,
-                            to: date
-                        ) ?? date.addingTimeInterval(60 * 60 * 24),
+                        fireDate: Invoice.promiseBrokenNotificationDate(
+                            for: date
+                        ),
                         invoiceId: invoiceID
                     )
                 }
@@ -342,11 +365,9 @@ final class Invoice {
                                 invoiceNumber: invNumber,
                                 formattedAmount: formattedAmount
                             ),
-                        fireDate: Calendar.current.date(
-                            byAdding: .day,
-                            value: 1,
-                            to: date
-                        ) ?? date.addingTimeInterval(60 * 60 * 24),
+                        fireDate: Invoice.promiseBrokenNotificationDate(
+                            for: date
+                        ),
                         invoiceId: invoiceID
                     )
                 }
