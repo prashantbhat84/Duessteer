@@ -117,7 +117,7 @@
 //            subject: "",
 //            opener: "Hi {clientName},",
 //            body: """
-//            Following up on invoice #{invoiceId} for {amount}, which is now {daysOverdue} days overdue.
+//            Following up on invoice #{invoiceId} for {amount}, which was due on {dueDate} and is now {daysOverdue} days overdue.
 //
 //            I wanted to check if you have everything you need from me and when I should expect payment.
 //            """,
@@ -198,7 +198,7 @@ private func friendlyReminderBase(
             subject: "",
             opener: "Hi {clientName},",
             body: """
-            Following up on invoice #{invoiceId} for {amount}, which is now {daysOverdue} days overdue.
+            Following up on invoice #{invoiceId} for {amount}, which was due on {dueDate} and is now {daysOverdue} days overdue.
 
             I wanted to check whether anything is blocking payment from being processed.
             """,
@@ -210,7 +210,7 @@ private func friendlyReminderBase(
             subject: "",
             opener: "Hi {clientName},",
             body: """
-            Following up on invoice #{invoiceId} for {amount}, which is now {daysOverdue} days overdue.
+            Following up on invoice #{invoiceId} for {amount}, which was due on {dueDate} and is now {daysOverdue} days overdue.
 
             This invoice is now significantly overdue, so I need to understand the current payment status.
             """,
@@ -236,7 +236,7 @@ private func firmReminderBase(
             subject: "",
             opener: "Hi {clientName},",
             body: """
-            I reached out earlier regarding invoice #{invoiceId} for {amount} and haven't yet heard back.
+            I reached out earlier regarding invoice #{invoiceId} for {amount}, which was due on {dueDate}, and haven't yet heard back.
 
             Please let me know the expected payment timeline.
             """,
@@ -250,7 +250,7 @@ private func firmReminderBase(
             body: """
             I've followed up regarding invoice #{invoiceId} for {amount} and still haven't received an update.
 
-            This invoice is now {daysOverdue} days overdue, and I need clarity on when payment will be completed.
+            This invoice was due on {dueDate} and is now {daysOverdue} days overdue, and I need clarity on when payment will be completed.
             """,
             cta: "Please confirm the payment timeline."
         )
@@ -260,7 +260,7 @@ private func firmReminderBase(
             subject: "",
             opener: "Hi {clientName},",
             body: """
-            Following up again on invoice #{invoiceId} for {amount} which remains unresolved.
+            Following up again on invoice #{invoiceId} for {amount}, which was due on {dueDate} and remains unresolved.
             """,
             cta: "Please let me know where things currently stand."
         )
@@ -283,7 +283,7 @@ private func finalNoticeBase(
             body: """
             This invoice remains unpaid despite previous follow-ups.
 
-            Invoice #{invoiceId} for {amount} is now {daysOverdue} days overdue.
+            Invoice #{invoiceId} for {amount} was due on {dueDate} and is now {daysOverdue} days overdue.
 
             If there is any issue with the invoice, the work, or the payment process, please let me know so it can be resolved.
             """,
@@ -299,7 +299,7 @@ private func finalNoticeBase(
             subject: "",
             opener: "Hi {clientName},",
             body: """
-            Invoice #{invoiceId} for {amount} remains unpaid and is now {daysOverdue} days overdue.
+            Invoice #{invoiceId} for {amount} was due on {dueDate}, remains unpaid, and is now {daysOverdue} days overdue.
 
             This delay is unusual based on our previous payment history, so I would appreciate a clear update on the current payment status.
             """,
@@ -317,7 +317,7 @@ private func finalNoticeBase(
             body: """
             I understand payment can sometimes take longer, but invoice #{invoiceId} for {amount} remains unpaid after previous follow-ups.
 
-            The invoice is now {daysOverdue} days overdue.
+            The invoice was due on {dueDate} and is now {daysOverdue} days overdue.
             """,
             cta: """
             Please provide a firm payment date. If payment has already been initiated, please share the payment reference or expected credit date.
@@ -333,7 +333,7 @@ private func finalNoticeBase(
             body: """
             I have followed up previously regarding invoice #{invoiceId} for {amount}, but I still have not received a clear response.
 
-            The invoice is now {daysOverdue} days overdue.
+            The invoice was due on {dueDate} and is now {daysOverdue} days overdue.
             """,
             cta: """
             Please reply with the current payment status and confirm when payment will be completed. If payment has already been initiated, please share the payment reference or expected credit date.
@@ -375,7 +375,7 @@ private func finalNoticeBase(
 //            body: """
 //            Based on our previous payment history, I had expected this invoice to be resolved without further escalation.
 //
-//            However, invoice #{invoiceId} for {amount} remains unpaid and is now {daysOverdue} days overdue.
+//            However, invoice #{invoiceId} for {amount} was due on {dueDate}, remains unpaid, and is now {daysOverdue} days overdue.
 //
 //            This email now serves as a formal demand for payment.
 //            """,
@@ -391,7 +391,7 @@ private func finalNoticeBase(
 //            body: """
 //            Despite previous follow-ups and additional time, invoice #{invoiceId} for {amount} remains unpaid.
 //
-//            The invoice is now {daysOverdue} days overdue.
+//            The invoice was due on {dueDate} and is now {daysOverdue} days overdue.
 //
 //            This email serves as a formal demand for payment.
 //            """,
@@ -425,22 +425,22 @@ private func formalDemandLetterBase(
     switch clientType {
     case .newClient:
         context = """
-        Despite previous reminders, invoice #{invoiceId} for {amount} remains unpaid and is now {daysOverdue} days overdue.
+        Despite previous reminders, invoice #{invoiceId} for {amount} was due on {dueDate}, remains unpaid, and is now {daysOverdue} days overdue.
         """
 
     case .paysOnTime:
         context = """
-        Despite our previous payment history and repeated reminders, invoice #{invoiceId} for {amount} remains unpaid and is now {daysOverdue} days overdue.
+        Despite our previous payment history and repeated reminders, invoice #{invoiceId} for {amount} was due on {dueDate}, remains unpaid, and is now {daysOverdue} days overdue.
         """
 
     case .paysLate:
         context = """
-        Despite previous reminders and additional time allowed for payment, invoice #{invoiceId} for {amount} remains unpaid and is now {daysOverdue} days overdue.
+        Despite previous reminders and additional time allowed for payment, invoice #{invoiceId} for {amount} was due on {dueDate}, remains unpaid, and is now {daysOverdue} days overdue.
         """
 
     case .hardToReach:
         context = """
-        Despite previous reminders and repeated attempts to obtain a response, invoice #{invoiceId} for {amount} remains unpaid and is now {daysOverdue} days overdue.
+        Despite previous reminders and repeated attempts to obtain a response, invoice #{invoiceId} for {amount} was due on {dueDate}, remains unpaid, and is now {daysOverdue} days overdue.
         """
     }
 

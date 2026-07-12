@@ -152,9 +152,9 @@ func applyClientBehavior(
             case .low:
                 template.body = template.body.replacingOccurrences(
                     of:
-                    "It's now {daysOverdue} days overdue. Let me know if you need anything from me to process this.",
+                    "This invoice was due on {dueDate} and is now {daysOverdue} days overdue. Let me know if you need anything from me to process this.",
                     with:
-                    "It's now {daysOverdue} days overdue. This seems unusual based on our previous experience, so I wanted to check whether payment is already in process."
+                    "This invoice was due on {dueDate} and is now {daysOverdue} days overdue. Thisseems unusual based on our previous experience, so I wanted to check whether payment is already in process."
                 )
 
                 template.cta =
@@ -200,9 +200,9 @@ func applyClientBehavior(
             case .medium:
                 template.body = template.body.replacingOccurrences(
                     of:
-                    "This invoice is now {daysOverdue} days overdue, and I need clarity on when payment will be completed.",
+                    "This invoice was due on {dueDate} and is now {daysOverdue} days overdue, and I need clarity on when payment will be completed.",
                     with:
-                    "This invoice is now {daysOverdue} days overdue. This seems unusual based on our previous experience, so I wanted to check whether anything is blocking payment or if it is already in process."
+                    "This invoice was due on {dueDate} and is now {daysOverdue} days overdue. This seems unusual based on our previous experience, so I wanted to check whether anything is blocking payment or if it is already in process."
                 )
 
                 template.cta =
@@ -211,9 +211,9 @@ func applyClientBehavior(
             case .high:
                 template.body = template.body.replacingOccurrences(
                     of:
-                    "Following up again on invoice #{invoiceId} for {amount} which remains unresolved.",
+                    "Following up again on invoice #{invoiceId} for {amount}, which was due on {dueDate} and remains unresolved.",
                     with:
-                    "Following up again on invoice #{invoiceId} for {amount}, which is now {daysOverdue} days overdue and remains unresolved."
+                    "Following up again on invoice #{invoiceId} for {amount}, which was due on {dueDate}, is now {daysOverdue} days overdue, and remains unresolved."
                 )
 
                 template.body += """
@@ -234,7 +234,7 @@ func applyClientBehavior(
                 template.body = """
                 This invoice remains unpaid despite previous follow-ups.
 
-                Invoice #{invoiceId} for {amount} is now {daysOverdue} days overdue.
+                Invoice #{invoiceId} for {amount} was due on {dueDate} and is now {daysOverdue} days overdue.
 
                 This seems unusual based on our previous experience, so I wanted to check whether payment is already in process or if anything is blocking it.
                 """
@@ -247,7 +247,7 @@ func applyClientBehavior(
                 template.body = """
                 This invoice remains unpaid despite previous follow-ups.
 
-                Invoice #{invoiceId} for {amount} is now {daysOverdue} days overdue.
+                Invoice #{invoiceId} for {amount} was due on {dueDate} and is now {daysOverdue} days overdue.
 
                 This is unusual based on our previous experience, so I need a clear update on the current payment status.
                 """
@@ -260,7 +260,7 @@ func applyClientBehavior(
                 template.body = """
                 This invoice remains unpaid despite previous follow-ups.
 
-                Invoice #{invoiceId} for {amount} is now {daysOverdue} days overdue.
+                Invoice #{invoiceId} for {amount} was due on {dueDate} and is now {daysOverdue} days overdue.
 
                 This is now significantly overdue, which is unusual based on our previous experience.. I need a clear update on the current payment status.
 
@@ -284,9 +284,9 @@ func applyClientBehavior(
             case .low:
                 template.body = template.body.replacingOccurrences(
                     of:
-                    "It's now {daysOverdue} days overdue. Let me know if you need anything from me to process this.",
+                    "This invoice was due on {dueDate} and is now {daysOverdue} days overdue. Let me know if you need anything from me to process this.",
                     with:
-                    "It's now {daysOverdue} days overdue. I understand payment can take some time on your end, so I wanted to check the current status."
+                    "This invoice was due on {dueDate} and is now {daysOverdue} days overdue. I understand payment can take some time on your end, so I wanted to check the current status."
                 )
 
                 template.cta =
@@ -332,9 +332,9 @@ func applyClientBehavior(
             case .medium:
                 template.body = template.body.replacingOccurrences(
                     of:
-                    "This invoice is now {daysOverdue} days overdue, and I need clarity on when payment will be completed.",
+                    "This invoice was due on {dueDate} and is now {daysOverdue} days overdue, and I need clarity on when payment will be completed.",
                     with:
-                    "This invoice is now {daysOverdue} days overdue. I understand your payment process can sometimes take longer, but I need a clear update on when payment will be completed."
+                    "This invoice was due on {dueDate} and is now {daysOverdue} days overdue. I understand your payment process can sometimes take longer, but I need a clear update on when payment will be completed."
                 )
 
                 template.cta =
@@ -343,9 +343,9 @@ func applyClientBehavior(
             case .high:
                 template.body = template.body.replacingOccurrences(
                     of:
-                    "Following up again on invoice #{invoiceId} for {amount} which remains unresolved.",
+                    "Following up again on invoice #{invoiceId} for {amount}, which was due on {dueDate} and remains unresolved.",
                     with:
-                    "Following up again on invoice #{invoiceId} for {amount}, which is now {daysOverdue} days overdue and remains unresolved."
+                    "Following up again on invoice #{invoiceId} for {amount}, which was due on {dueDate}, is now {daysOverdue} days overdue, and remains unresolved."
                 )
 
                 template.cta =
@@ -365,9 +365,9 @@ func applyClientBehavior(
             case .low:
                 template.body = template.body.replacingOccurrences(
                     of:
-                    "It's now {daysOverdue} days overdue. Let me know if you need anything from me to process this.",
+                    "This invoice was due on {dueDate} and is now {daysOverdue} days overdue. Let me know if you need anything from me to process this.",
                     with:
-                    "It's now {daysOverdue} days overdue. I'm reaching out directly because it has sometimes been difficult to get updates in the past."
+                    "This invoice was due on {dueDate} and is now {daysOverdue} days overdue. I'm reaching out directly because it has sometimes been difficult to get updates in the past."
                 )
 
                 template.cta =
@@ -414,9 +414,9 @@ func applyClientBehavior(
             case .medium:
                 template.body = template.body.replacingOccurrences(
                     of:
-                    "This invoice is now {daysOverdue} days overdue, and I need clarity on when payment will be completed.",
+                    "This invoice was due on {dueDate} and is now {daysOverdue} days overdue, and I need clarity on when payment will be completed.",
                     with:
-                    "This invoice is now {daysOverdue} days overdue. Since it has been difficult to get responses, I need a clear update on when payment will be completed."
+                    "This invoice was due on {dueDate} and is now {daysOverdue} days overdue. Since it has been difficult to get responses, I need a clear update on when payment will be completed."
                 )
 
                 template.cta =
@@ -425,9 +425,9 @@ func applyClientBehavior(
             case .high:
                 template.body = template.body.replacingOccurrences(
                     of:
-                    "Following up again on invoice #{invoiceId} for {amount} which remains unresolved.",
+                    "Following up again on invoice #{invoiceId} for {amount}, which was due on {dueDate} and remains unresolved.",
                     with:
-                    "Following up again on invoice #{invoiceId} for {amount}, which is now {daysOverdue} days overdue and remains unresolved."
+                    "Following up again on invoice #{invoiceId} for {amount}, which was due on {dueDate}, is now {daysOverdue} days overdue, and remains unresolved."
                 )
 
                 template.cta =
@@ -463,9 +463,9 @@ func applyClientBehavior(
             case .medium:
                 template.body = template.body.replacingOccurrences(
                     of:
-                    "This invoice is now {daysOverdue} days overdue, and I need clarity on when payment will be completed.",
+                    "This invoice was due on {dueDate} and is now {daysOverdue} days overdue, and I need clarity on when payment will be completed.",
                     with:
-                    "This invoice is now {daysOverdue} days overdue. If there is any issue with the invoice, submitted work, or payment process, please let me know so we can resolve it. Otherwise, I need clarity on when payment will be completed."
+                    "This invoice was due on {dueDate} and is now {daysOverdue} days overdue. If there is any issue with the invoice, submitted work, or payment process, please let me know so we can resolve it. Otherwise, I need clarity on when payment will be completed."
                 )
 
                 template.cta =
@@ -474,9 +474,9 @@ func applyClientBehavior(
             case .high:
                 template.body = template.body.replacingOccurrences(
                     of:
-                    "Following up again on invoice #{invoiceId} for {amount} which remains unresolved.",
+                    "Following up again on invoice #{invoiceId} for {amount}, which was due on {dueDate} and remains unresolved.",
                     with:
-                    "Following up again on invoice #{invoiceId} for {amount}, which is now {daysOverdue} days overdue and remains unresolved."
+                    "Following up again on invoice #{invoiceId} for {amount}, which was due on {dueDate}, is now {daysOverdue} days overdue, and remains unresolved."
                 )
 
                 template.body += """
@@ -496,7 +496,7 @@ func applyClientBehavior(
                 template.body = """
                 This invoice remains unpaid despite previous follow-ups.
 
-                Invoice #{invoiceId} for {amount} is now {daysOverdue} days overdue.
+                Invoice #{invoiceId} for {amount} was due on {dueDate} and is now {daysOverdue} days overdue.
 
                 If there is any issue with the invoice, submitted work, or payment process, please let me know so we can resolve it.
                 """
@@ -508,7 +508,7 @@ func applyClientBehavior(
                 template.body = """
                 This invoice remains unpaid despite previous follow-ups.
 
-                Invoice #{invoiceId} for {amount} is now {daysOverdue} days overdue.
+                Invoice #{invoiceId} for {amount} was due on {dueDate} and is now {daysOverdue} days overdue.
 
                 If there is any issue with the invoice, submitted work, or payment process, please let me know immediately so we can resolve it.
                 """
@@ -520,7 +520,7 @@ func applyClientBehavior(
                 template.body = """
                 This invoice remains unpaid despite previous follow-ups.
 
-                Invoice #{invoiceId} for {amount} is now {daysOverdue} days overdue.
+                Invoice #{invoiceId} for {amount} was due on {dueDate} and is now {daysOverdue} days overdue.
 
                 If there is any issue with the invoice, submitted work, or payment process, please let me know immediately so we can resolve it.
 
