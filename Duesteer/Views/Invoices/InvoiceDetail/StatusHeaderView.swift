@@ -91,8 +91,24 @@ struct StatusHeaderView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(invoice.clientName)
-                        .font(.headline)
+                    VStack(alignment: .leading, spacing: 4) {
+                        let companyName = invoice.companyName?
+                            .trimmingCharacters(in: .whitespacesAndNewlines)
+                        let hasCompanyName = !(companyName ?? "").isEmpty
+
+                        if let companyName, hasCompanyName {
+                            Text(companyName)
+                                .font(.headline)
+                                .fontWeight(.bold)
+                        }
+
+                        Text(invoice.clientName)
+                            .font(hasCompanyName ? .subheadline : .headline)
+                            .fontWeight(hasCompanyName ? .regular : .bold)
+                            .foregroundStyle(
+                                hasCompanyName ? .secondary : .primary
+                            )
+                    }
 
                     Text(invoice.formattedAmount)
                         .font(.largeTitle)

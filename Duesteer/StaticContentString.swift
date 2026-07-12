@@ -118,6 +118,8 @@ enum StaticContent {
         static let clientDetails = "Client Details"
         static let invoiceDetails = "Invoice Details"
         static let clientName = "Client Name"
+        static let organization = "Organization"
+        static let organizationPlaceHolderText = "Optional"
         static let required = "name@company.com"
         static let clientEmail = "Client Email (for follow-ups)"
         static let invoiceNumber = "Invoice Number"
@@ -1016,6 +1018,7 @@ enum StaticContent {
         static let invoiceDetailsTitle = "Invoice details"
         static let invoiceNumberLabel = "Invoice number"
         static let amountLabel = "Amount"
+        static let organizationLabel = "Organization"
         static let clientLabel = "Client"
         static let reportTitle = "Escalation Report"
         static func generatedOn(dateText: String) -> String {

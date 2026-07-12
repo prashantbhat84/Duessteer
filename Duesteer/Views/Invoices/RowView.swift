@@ -12,7 +12,7 @@ struct InvoiceRowView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(invoice.clientName)
+                Text(invoice.displayName)
                     .font(.headline)
 
                 if invoice.deletedAt != nil {

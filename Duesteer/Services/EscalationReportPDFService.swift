@@ -71,11 +71,12 @@ final class EscalationReportPDFService {
         )
     }
     private func drawTimeline(
-        events: ReversedCollection<[EscalationEvent]>
+        events: ReversedCollection<[EscalationEvent]>,
+        offsetY: CGFloat = 0
     ) -> CGFloat {
-        
-        let titleY: CGFloat = 360
-        let startY: CGFloat = 430
+
+        let titleY: CGFloat = 360 + offsetY
+        let startY: CGFloat = 430 + offsetY
         let eventSpacing: CGFloat = 70
         
         drawText(
@@ -148,11 +149,15 @@ final class EscalationReportPDFService {
         
         return eventY
     }
+    /// Draws the invoice detail rows and returns the Y of the last row
+    /// (the client row) so the caller can position the divider beneath it.
+    @discardableResult
     private func drawInvoiceSection(
         report: EscalationReport,
         invoice: Invoice
-    ) {
-        
+    ) -> CGFloat {
+        let rowSpacing: CGFloat = 40
+
         drawText(
             StaticContent.EscalationReportPDF.invoiceDetailsTitle,
             x: 50,
@@ -188,19 +193,43 @@ final class EscalationReportPDFService {
             font: .boldSystemFont(ofSize: 14)
         )
 
+        var rowY: CGFloat = 310
+
+        let companyName = invoice.companyName?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        if let companyName, !companyName.isEmpty {
+            drawText(
+                StaticContent.EscalationReportPDF.organizationLabel,
+                x: 50,
+                y: rowY,
+                font: .systemFont(ofSize: 14)
+            )
+
+            drawText(
+                companyName,
+                x: 180,
+                y: rowY,
+                font: .boldSystemFont(ofSize: 14)
+            )
+
+            rowY += rowSpacing
+        }
+
         drawText(
             StaticContent.EscalationReportPDF.clientLabel,
             x: 50,
-            y: 310,
+            y: rowY,
             font: .systemFont(ofSize: 14)
         )
-        
+
         drawText(
             report.clientName,
             x: 180,
-            y: 310,
+            y: rowY,
             font: .boldSystemFont(ofSize: 14)
         )
+
+        return rowY
     }
     private func drawHeader(
         report: EscalationReport,
@@ -241,10 +270,15 @@ final class EscalationReportPDFService {
             
             return invoice.escalationEvents.filter{$0.type != .created }.sorted { $0.sentAt > $1.sentAt } // latest first
         }
+        let hasCompanyName = !(invoice.companyName?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? "").isEmpty
+        let sectionOffset: CGFloat = hasCompanyName ? 40 : 0
+
         let estimatedHeight =
         600 +
+        sectionOffset +
         CGFloat(sortedEvents.count * 70)
-        
+
         let pageRect = CGRect(
             x: 0,
             y: 0,
@@ -272,15 +306,16 @@ final class EscalationReportPDFService {
             
             drawDivider(y: 150)
             
-            drawInvoiceSection(
+            let clientRowY = drawInvoiceSection(
                 report: report,
                 invoice: invoice
             )
-            
-            drawDivider(y: 330)
-            
+
+            drawDivider(y: clientRowY + 20)
+
             let footerStartY = drawTimeline(
-                events: sortedEvents.reversed()
+                events: sortedEvents.reversed(),
+                offsetY: sectionOffset
             )
             
             drawFooter(

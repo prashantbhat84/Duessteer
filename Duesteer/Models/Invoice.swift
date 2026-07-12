@@ -39,6 +39,7 @@ extension ArchiveCategory {
 final class Invoice {
     @Attribute(.unique) var id: UUID
     var clientName: String
+    var companyName: String?
     var invoiceNumber: String
     var amount: Double
     var currency: String
@@ -544,6 +545,7 @@ final class Invoice {
     init(
         id: UUID = UUID(),
         clientName: String,
+        companyName: String? = nil,
         invoiceNumber: String,
         amount: Double,
         clientEmail: String,
@@ -555,6 +557,7 @@ final class Invoice {
     ) {
         self.id = id
         self.clientName = clientName
+        self.companyName = companyName
         self.invoiceNumber = invoiceNumber
         self.amount = amount
         self.currency = currency
@@ -705,7 +708,7 @@ final class Invoice {
             sentAt: createdAt,
             messagePreview: StaticContent.AddInvoice
                 .addInvoiceCreatedEventMessage(
-                    clientName: clientName,
+                    clientName: displayName,
                     formattedAmount: formattedAmount
                 )
         )
@@ -729,6 +732,15 @@ final class Invoice {
             .currency(code: currency.uppercased())
                 .locale(.current)
         )
+    }
+
+    /// Preferred display name: the organization/company when present,
+    /// otherwise the client's name.
+    var displayName: String {
+        if let companyName, !companyName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return companyName
+        }
+        return clientName
     }
 }
 

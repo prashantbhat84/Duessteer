@@ -12,6 +12,7 @@ struct AddInvoiceView: View {
     private var subscriptionManager
 
     @State private var clientName = ""
+    @State private var companyName = ""
     @State private var clientEmail = ""
     @State private var invoiceNumber = ""
     @State private var amount: Double?
@@ -64,6 +65,16 @@ struct AddInvoiceView: View {
                                 .font(.caption)
                                 .foregroundColor(.red)
                         }
+                    }
+
+                    HStack {
+                        Text(StaticContent.AddInvoice.organization)
+                        Spacer()
+                        TextField(
+                            StaticContent.AddInvoice.organizationPlaceHolderText,
+                            text: $companyName
+                        )
+                        .multilineTextAlignment(.trailing)
                     }
 
                     VStack(alignment: .leading, spacing: 4) {
@@ -285,8 +296,12 @@ struct AddInvoiceView: View {
 
     private func saveInvoice() {
         guard let amount else { return }
+        let trimmedCompanyName = companyName.trimmingCharacters(
+            in: .whitespacesAndNewlines
+        )
         let invoice = Invoice(
             clientName: clientName,
+            companyName: trimmedCompanyName.isEmpty ? nil : trimmedCompanyName,
             invoiceNumber: invoiceNumber,
             amount: amount,
             clientEmail: clientEmail,

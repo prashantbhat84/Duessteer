@@ -136,7 +136,7 @@ struct EscalationHistoryView: View {
                 .font(.headline)
             
 //            Text("Client \(invoice.clientName)")
-            Text(StaticContent.EscalationHistory.getDetails(key: 2, value: invoice.clientName))
+            Text(StaticContent.EscalationHistory.getDetails(key: 2, value: invoice.displayName))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             
