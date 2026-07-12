@@ -143,7 +143,6 @@ final class SupabaseManager {
 
         let data = response.data
         let rows = try JSONDecoder().decode([AppConfigRow].self, from: data)
-        print(rows)
 
         let configMap = Dictionary(
             uniqueKeysWithValues: rows.map { ($0.key, $0.value) }

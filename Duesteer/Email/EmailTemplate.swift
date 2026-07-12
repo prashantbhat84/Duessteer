@@ -71,6 +71,13 @@ struct EmailTemplate {
                     with: "\(state.daysOverdue)"
                 )
                 .replacingOccurrences(
+                    of: "{dueDate}",
+                    with: invoice.dueDate.formatted(
+                        date: .long,
+                        time: .omitted
+                    )
+                )
+                .replacingOccurrences(
                     of: "{deadlineDays}",
                     with: "\(formalDemandDeadlineDays)"
                 )

@@ -1,11 +1,8 @@
+//
+//  EmailBuilder.swift
+//  DueSteer
+//
 
-
-//
-//  EmailBuilder.swift (UPDATED)
-//  PayChaser
-//
-//  Created by Prashant Bhat on 05/05/26.
-//
 import Foundation
 
 func buildEmail(
@@ -13,67 +10,58 @@ func buildEmail(
     invoice: Invoice,
     senderName: String
 ) -> EmailContent? {
-    guard state.status == .actionRequired else { return nil }
-    guard let stage = state.nextRecommendedStage else { return nil }
+    guard state.status == .actionRequired else {
+        return nil
+    }
 
-    let effectiveUrgency = boostUrgency(
-        base: state.urgency,
-        invoice: invoice
-    )
+    guard let stage = state.nextRecommendedStage else {
+        return nil
+    }
 
     let finalTemplate: EmailTemplate
 
+    // Promise templates return nil for Friendly Reminder.
+    // Therefore Friendly Reminder always enters the tested normal flow.
     if let promiseTemplate = promiseTemplateIfNeeded(
         invoice: invoice,
         stage: stage
     ) {
-        // Broken promise templates are complete templates.
-        // Do not stack normal, dispute, tone, or urgency copy on them.
         finalTemplate = promiseTemplate
 
     } else {
+        // Existing normal flow — unchanged.
         let base = getBaseTemplate(
             stage: stage,
             urgency: state.urgency,
             clientType: invoice.clientType
         )
 
-        let normalTemplate: EmailTemplate
-
         switch stage {
-
         case .friendlyReminder, .firmReminder:
             let behavior = applyClientBehavior(
                 base,
                 clientType: invoice.clientType,
                 stage: stage,
-                urgency: effectiveUrgency
+                urgency: state.urgency
             )
 
-            normalTemplate = applyUrgency(
+            finalTemplate = applyUrgency(
                 behavior,
-                urgency: effectiveUrgency,
+                urgency: state.urgency,
                 daysOverdue: state.daysOverdue,
                 stage: stage,
                 clientType: invoice.clientType
             )
 
         default:
-            // Final Notice and Formal Demand are already classified
-            // by customer type inside BaseTemplates.
-            normalTemplate = base
+            // Existing Final Notice and Formal Demand normal templates.
+            finalTemplate = base
         }
-
-        finalTemplate = applyDisputeReentry(
-            normalTemplate,
-            invoice: invoice,
-            stage: stage
-        )
     }
 
     let subjectList = subjectVariants(
         stage: stage,
-        urgency: effectiveUrgency,
+        urgency: state.urgency,
         daysOverdue: state.daysOverdue,
         invoice: invoice
     )

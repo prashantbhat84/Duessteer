@@ -186,9 +186,7 @@ struct InvoiceDetailView: View {
             if overlayIsVisible { dimmedOverlay }
             modalsLayer
         }
-        .navigationTitle(
-            "\(StaticContent.invoiceNumber) \(invoice.invoiceNumber)"
-        )
+        .navigationTitle(StaticContent.InvoiceDetail.invoiceDetailsTitle)
         .onAppear(perform: onAppearLogic)
         .onReceive(timer) { _ in
             refreshStateAndReconcilePromise()

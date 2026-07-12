@@ -188,7 +188,7 @@ private func friendlyReminderBase(
             body: """
             Just checking in on invoice #{invoiceId} for {amount}.
 
-            It's now {daysOverdue} days overdue. Let me know if you need anything from me to process this.
+            This invoice was due on {dueDate} and is now {daysOverdue} days overdue. Let me know if you need anything from me to process this.
             """,
             cta: "When should I expect payment?"
         )

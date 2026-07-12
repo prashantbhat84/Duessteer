@@ -1,17 +1,22 @@
 //
 //  SubjectVariants.swift
-//  PayChaser
+//  DueSteer
 //
-//  Created by Prashant Bhat on 05/05/26.
-//
+
 import Foundation
 
-func pickSubject(candidates: [String], invoiceId: String) -> String {
+func pickSubject(
+    candidates: [String],
+    invoiceId: String
+) -> String {
     guard !candidates.isEmpty else {
         return "Invoice update"
     }
 
-    let hash = invoiceId.unicodeScalars.reduce(0) { result, scalar in
+    let hash = invoiceId.unicodeScalars.reduce(0) {
+        result,
+        scalar in
+
         result &+ Int(scalar.value)
     }
 
@@ -25,82 +30,21 @@ func subjectVariants(
     daysOverdue: Int,
     invoice: Invoice
 ) -> [String] {
-    
-    if invoice.isBrokenPromiseAfterResolvedDispute {
-        switch stage {
-        case .friendlyReminder, .firmReminder:
-            return [
-                "Payment commitment not met — invoice #\(invoice.invoiceNumber)",
-                "Urgent payment update required — invoice #\(invoice.invoiceNumber)",
-                "Agreed payment date has passed — invoice #\(invoice.invoiceNumber)"
-            ]
-
-        case .finalNotice:
-            return [
-                "Final follow-up after missed payment commitment — invoice #\(invoice.invoiceNumber)",
-                "Final payment reminder — invoice #\(invoice.invoiceNumber)",
-                "Action required — invoice #\(invoice.invoiceNumber)"
-            ]
-
-        case .formalDemandLetter:
-            return [
-                "Formal demand following missed payment commitment — invoice #\(invoice.invoiceNumber)",
-                "Formal demand for payment — invoice #\(invoice.invoiceNumber)",
-                "Invoice #\(invoice.invoiceNumber) — formal payment request"
-            ]
-
-        default:
-            return [
-                "Payment commitment not met — invoice #\(invoice.invoiceNumber)"
-            ]
-        }
-    }
-    // Broken promise — highest priority
-    if invoice.hasBrokenPromise,
-       invoice.promisedPaymentDate != nil
-    {
-        switch stage {
-
-        case .friendlyReminder, .firmReminder:
-            return [
-                "Agreed payment date has passed — invoice #\(invoice.invoiceNumber)",
-                "Following up on promised payment — invoice #\(invoice.invoiceNumber)",
-                "Payment update required — invoice #\(invoice.invoiceNumber)"
-            ]
-
-        case .finalNotice:
-            return [
-                "Final follow-up after agreed payment date — invoice #\(invoice.invoiceNumber)",
-                "Final payment reminder — invoice #\(invoice.invoiceNumber)",
-                "Action required after missed payment date — invoice #\(invoice.invoiceNumber)"
-            ]
-
-        case .formalDemandLetter:
-            return [
-                "Formal demand for payment — invoice #\(invoice.invoiceNumber)",
-                "Formal demand following missed payment date — invoice #\(invoice.invoiceNumber)",
-                "Invoice #\(invoice.invoiceNumber) — formal payment request"
-            ]
-
-        default:
-            return [
-                "Following up on promised payment — invoice #\(invoice.invoiceNumber)"
-            ]
-        }
+    // PromiseEmailContext only exists for Firm, Final and Formal.
+    // Friendly Reminder therefore falls through to normal subjects.
+    if let context = PromiseEmailContext(
+        invoice: invoice,
+        stage: stage
+    ) {
+        return promiseSubjectVariants(
+            stage: stage,
+            invoice: invoice,
+            context: context
+        )
     }
 
-    // Dispute re-entry
-    if !invoice.hasBrokenPromise,
-       invoice.hasResolvedDisputeAtCurrentStage
-    {
-        return [
-            "Following up after our discussion — invoice #\(invoice.invoiceNumber)",
-            "Next steps on invoice #\(invoice.invoiceNumber)",
-            "Payment update after our discussion — invoice #\(invoice.invoiceNumber)"
-        ]
-    }
+    // Existing normal flow below — unchanged.
 
-    // Hard-to-reach
     if invoice.clientType == .hardToReach,
        stage == .firmReminder
     {
@@ -155,5 +99,163 @@ func subjectVariants(
 
     default:
         return ["Invoice update"]
+    }
+}
+
+// MARK: - Promise Subjects
+
+private func promiseSubjectVariants(
+    stage: EscalationStage,
+    invoice: Invoice,
+    context: PromiseEmailContext
+) -> [String] {
+    switch context.scenario {
+    case .ordinary:
+        return ordinaryPromiseSubjectVariants(
+            stage: stage,
+            invoice: invoice,
+            frequency: context.frequency
+        )
+
+    case .afterResolvedDispute:
+        return postDisputePromiseSubjectVariants(
+            stage: stage,
+            invoice: invoice,
+            repeated: context.hasRepeatedBehaviour
+        )
+    }
+}
+
+// MARK: Ordinary Broken Promise Subjects
+
+private func ordinaryPromiseSubjectVariants(
+    stage: EscalationStage,
+    invoice: Invoice,
+    frequency: PromiseEmailFrequency
+) -> [String] {
+    switch frequency {
+    case .first:
+        switch stage {
+        case .firmReminder:
+            return [
+                "Agreed payment date has passed — invoice #\(invoice.invoiceNumber)",
+                "Following up on promised payment — invoice #\(invoice.invoiceNumber)",
+                "Payment update required — invoice #\(invoice.invoiceNumber)"
+            ]
+
+        case .finalNotice:
+            return [
+                "Final follow-up after agreed payment date — invoice #\(invoice.invoiceNumber)",
+                "Final payment reminder — invoice #\(invoice.invoiceNumber)",
+                "Action required after missed payment date — invoice #\(invoice.invoiceNumber)"
+            ]
+
+        case .formalDemandLetter:
+            return [
+                "Formal demand following missed payment date — invoice #\(invoice.invoiceNumber)",
+                "Formal demand for payment — invoice #\(invoice.invoiceNumber)",
+                "Invoice #\(invoice.invoiceNumber) — formal payment request"
+            ]
+
+        default:
+            return [
+                "Payment update required — invoice #\(invoice.invoiceNumber)"
+            ]
+        }
+
+    case .repeated:
+        switch stage {
+        case .firmReminder:
+            return [
+                "Multiple payment commitments missed — invoice #\(invoice.invoiceNumber)",
+                "Payment required after missed commitments — invoice #\(invoice.invoiceNumber)",
+                "Agreed payment dates have passed — invoice #\(invoice.invoiceNumber)"
+            ]
+
+        case .finalNotice:
+            return [
+                "Final notice after missed payment commitments — invoice #\(invoice.invoiceNumber)",
+                "Final payment reminder — invoice #\(invoice.invoiceNumber)",
+                "Action required after missed commitments — invoice #\(invoice.invoiceNumber)"
+            ]
+
+        case .formalDemandLetter:
+            return [
+                "Formal demand after missed payment commitments — invoice #\(invoice.invoiceNumber)",
+                "Formal demand for payment — invoice #\(invoice.invoiceNumber)",
+                "Invoice #\(invoice.invoiceNumber) — formal payment demand"
+            ]
+
+        default:
+            return [
+                "Payment required after missed commitments — invoice #\(invoice.invoiceNumber)"
+            ]
+        }
+    }
+}
+
+// MARK: Broken Promise After Dispute Subjects
+
+private func postDisputePromiseSubjectVariants(
+    stage: EscalationStage,
+    invoice: Invoice,
+    repeated: Bool
+) -> [String] {
+    if repeated {
+        switch stage {
+        case .firmReminder:
+            return [
+                "Payment required after resolved issues — invoice #\(invoice.invoiceNumber)",
+                "Multiple payment commitments missed — invoice #\(invoice.invoiceNumber)",
+                "Urgent payment update required — invoice #\(invoice.invoiceNumber)"
+            ]
+
+        case .finalNotice:
+            return [
+                "Final notice after missed payment commitments — invoice #\(invoice.invoiceNumber)",
+                "Final payment reminder — invoice #\(invoice.invoiceNumber)",
+                "Action required — invoice #\(invoice.invoiceNumber)"
+            ]
+
+        case .formalDemandLetter:
+            return [
+                "Formal demand after missed payment commitments — invoice #\(invoice.invoiceNumber)",
+                "Formal demand for payment — invoice #\(invoice.invoiceNumber)",
+                "Invoice #\(invoice.invoiceNumber) — formal payment demand"
+            ]
+
+        default:
+            return [
+                "Payment required — invoice #\(invoice.invoiceNumber)"
+            ]
+        }
+    }
+
+    switch stage {
+    case .firmReminder:
+        return [
+            "Payment commitment not met — invoice #\(invoice.invoiceNumber)",
+            "Payment required after resolved issue — invoice #\(invoice.invoiceNumber)",
+            "Agreed payment date has passed — invoice #\(invoice.invoiceNumber)"
+        ]
+
+    case .finalNotice:
+        return [
+            "Final follow-up after missed payment commitment — invoice #\(invoice.invoiceNumber)",
+            "Final payment reminder — invoice #\(invoice.invoiceNumber)",
+            "Action required — invoice #\(invoice.invoiceNumber)"
+        ]
+
+    case .formalDemandLetter:
+        return [
+            "Formal demand following missed payment commitment — invoice #\(invoice.invoiceNumber)",
+            "Formal demand for payment — invoice #\(invoice.invoiceNumber)",
+            "Invoice #\(invoice.invoiceNumber) — formal payment request"
+        ]
+
+    default:
+        return [
+            "Payment commitment not met — invoice #\(invoice.invoiceNumber)"
+        ]
     }
 }

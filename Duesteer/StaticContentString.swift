@@ -259,7 +259,7 @@ enum StaticContent {
         static let escalationHistory = "Escalation History"
         static let escalationHistoryIcon = "clock.arrow.circlepath"
         static let editInvoice = "Edit Invoice"
-        static let invoiceDetailsTitle = "Invoice"
+        static let invoiceDetailsTitle = "Invoice Details"
         static let areYouSure = "Are you sure?"
         //        static let invoiceNumber = "Invoice #"
         static let pauseEscalationButtonTitle = "Pause Escalation"
@@ -334,6 +334,7 @@ enum StaticContent {
         static func recoveryHistoryDisputesLabel(count: Int) -> String {
             count == 1 ? "Dispute" : "Disputes"
         }
+
         static func recoveryHistoryBrokenPromisesLabel(count: Int) -> String {
             count == 1 ? "Missed commitment" : "Missed commitments"
         }
@@ -1022,7 +1023,7 @@ enum StaticContent {
         }
 
         static func referenceNumber(invoiceNumber: String) -> String {
-            "Ref ER-\(invoiceNumber)"
+            "Invoice # \(invoiceNumber)"
         }
 
         static func fileName(invoiceNumber: String, uuid: String) -> String {
