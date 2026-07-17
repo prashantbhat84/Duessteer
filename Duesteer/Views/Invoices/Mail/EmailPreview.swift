@@ -274,7 +274,6 @@ struct EmailPreviewView: View {
                     }
                 },
                 onCancel: {
-                    print("cancelled")
                     showBottomSheet = false
                     onExitToDetail()
                 }

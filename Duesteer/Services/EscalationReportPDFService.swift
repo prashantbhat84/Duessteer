@@ -238,7 +238,7 @@ final class EscalationReportPDFService {
         
         drawText(
             StaticContent.EscalationReportPDF.reportTitle,
-            x: 400,
+            x: 420,
             y: 50,
             font: .boldSystemFont(ofSize: 24)
         )
@@ -254,7 +254,7 @@ final class EscalationReportPDFService {
 
         drawText(
             StaticContent.EscalationReportPDF.referenceNumber(invoiceNumber: report.invoiceNumber),
-            x: 470,
+            x: 420,
             y: 105,
             font: .systemFont(ofSize: 12)
         )
@@ -337,7 +337,7 @@ final class EscalationReportPDFService {
             try data.write(to: url)
             return url
         } catch {
-            print(error)
+            AnalyticsManager.shared.logError(error.localizedDescription)
             return nil
         }
     }

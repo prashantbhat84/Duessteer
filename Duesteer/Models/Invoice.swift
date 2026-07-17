@@ -9,6 +9,7 @@ enum EmailActionResult: String, Codable {
     case saved
     case failed
 }
+
 enum ArchiveCategory: String, CaseIterable, Codable {
     case wontPay
     case notWorthIt
@@ -25,6 +26,7 @@ enum ArchiveCategory: String, CaseIterable, Codable {
         }
     }
 }
+
 extension ArchiveCategory {
     static var lossReasons: [ArchiveCategory] {
         [
@@ -57,6 +59,7 @@ final class Invoice {
         get { ArchiveCategory(rawValue: archiveCategoryRaw) ?? .manual }
         set { archiveCategoryRaw = newValue.rawValue }
     }
+
     var archiveNote: String?
     var isPaused: Bool = false
     var formalDemandSentAt: Date?
@@ -80,14 +83,34 @@ final class Invoice {
             disputeConsumedAtStageRaw = newValue?.rawValue
         }
     }
+
     var promiseBrokenAt: Date? {
         guard let promisedPaymentDate else { return nil }
+        return Self.promiseBrokenDate(for: promisedPaymentDate)
+    }
 
-        return Calendar.current.date(
+    static func promiseBrokenDate(
+        for promisedPaymentDate: Date
+    ) -> Date {
+        let calendar = Calendar.current
+        let promisedDay = calendar.startOfDay(
+            for: promisedPaymentDate
+        )
+
+        guard let brokenDay = calendar.date(
             byAdding: .day,
             value: 1,
-            to: promisedPaymentDate
-        )
+            to: promisedDay
+        ) else {
+            return promisedPaymentDate
+        }
+
+        return calendar.date(
+            bySettingHour: 9,
+            minute: 0,
+            second: 0,
+            of: brokenDay
+        ) ?? brokenDay
     }
 
     /// Fire date for the "promise broken" notification.
@@ -100,19 +123,9 @@ final class Invoice {
     static func promiseBrokenNotificationDate(
         for promisedPaymentDate: Date
     ) -> Date {
-        let calendar = Calendar.current
-        let brokenDay = calendar.date(
-            byAdding: .day,
-            value: 1,
-            to: promisedPaymentDate
-        ) ?? promisedPaymentDate.addingTimeInterval(60 * 60 * 24)
-
-        return calendar.date(
-            bySettingHour: 9,
-            minute: 0,
-            second: 0,
-            of: brokenDay
-        ) ?? brokenDay
+        promiseBrokenDate(
+            for: promisedPaymentDate
+        )
     }
 
     func isPromiseBroken(at now: Date = Date()) -> Bool {
@@ -126,9 +139,10 @@ final class Invoice {
     var hasBrokenPromise: Bool {
         isPromiseBroken()
     }
+
     var hasResolvedDisputeAtCurrentStage: Bool {
         guard hasUsedDisputeFlow,
-            let disputeStage = disputeConsumedAtStage
+              let disputeStage = disputeConsumedAtStage
         else {
             return false
         }
@@ -144,8 +158,8 @@ final class Invoice {
 
     func resumeExpiredPromiseIfNeeded(now: Date = Date()) -> Bool {
         guard isPaused,
-            pauseReason == .clientRequestedExtension,
-            isPromiseBroken(at: now)
+              pauseReason == .clientRequestedExtension,
+              isPromiseBroken(at: now)
         else {
             return false
         }
@@ -174,12 +188,13 @@ final class Invoice {
                 StaticContent.InvoiceList.emailLabel:
                     UserDefaults.standard.string(
                         forKey: StaticContent.InvoiceList.userEmailDefaultsKey
-                    ) ?? ""
+                    ) ?? "",
             ]
         )
 
         return true
     }
+
     var escalationUnlocked: Bool = false
 
     var lastAcknowledgedStage: EscalationStage? {
@@ -191,13 +206,14 @@ final class Invoice {
             lastAcknowledgedStageRaw = newValue?.rawValue
         }
     }
+
     var archiveDisplayText: String {
         return StaticContent.ArchiveCategory.archivedDisplayText(
             categoryDisplayName: archiveCategory.displayName
         )
     }
 
-    // Add CaseIterable to the definition
+    /// Add CaseIterable to the definition
     enum PauseReason: String, CaseIterable {
         case clientRequestedExtension
         case dispute
@@ -211,18 +227,20 @@ final class Invoice {
         case paysLate = "Pays late"
         case hardToReach = "Hard to reach"
 
-        var id: String { rawValue }
+        var id: String {
+            rawValue
+        }
 
         var escalationInterval: Int {
             let config = EscalationConfigStore.shared
             switch self {
-            case .newClient:  // Normal (N) Table
+            case .newClient: // Normal (N) Table
                 return config.newClientCoolDown
-            case .paysOnTime:  // Patient (P) Table
+            case .paysOnTime: // Patient (P) Table
                 return config.paysOnTimeClientCoolDown
-            case .paysLate:  // Decisive (D) Table
+            case .paysLate: // Decisive (D) Table
                 return config.paysLateClientCoolDown
-            case .hardToReach:  // High Priority (H) Table
+            case .hardToReach: // High Priority (H) Table
                 return config.hardToReachClientCoolDown
             }
         }
@@ -234,18 +252,19 @@ final class Invoice {
         get { EmailActionResult(rawValue: lastEmailActionResultRaw) ?? .idle }
         set { lastEmailActionResultRaw = newValue.rawValue }
     }
+
     var requiresManualResume: Bool {
         // It requires manual resume if it's paused and there is no "auto-resume" date
         return isPaused && (pauseReason == .dispute || pauseUntil == nil)
     }
 
-    // Call this for Option 1 in your Pause View
+    /// Call this for Option 1 in your Pause View
     func pauseForPromisedPayment(until date: Date) {
-        self.isPaused = true
-        self.pauseReason = .clientRequestedExtension
-        self.pauseUntil = date
-        self.pausedAt = Date()
-        self.promisedPaymentDate = date
+        isPaused = true
+        pauseReason = .clientRequestedExtension
+        pauseUntil = date
+        pausedAt = Date()
+        promisedPaymentDate = date
         let event = EscalationEvent(
             type: .paused,
             sentAt: Date(),
@@ -254,18 +273,17 @@ final class Invoice {
             )
         )
         escalationEvents.append(event)
-        let invoiceID = self.id
-        let invNumber = self.invoiceNumber
+        let invoiceID = id
+        let invNumber = invoiceNumber
         let formattedAmount = self.formattedAmount
         let nextDateForEscalation = RecoveryEngine().evaluate(invoice: self)
             .nextAvailableDate
         Task { @MainActor in
-
             NotificationManager.shared.hasPermission {
                 [invoiceID, invNumber, formattedAmount, nextDateForEscalation]
                 granted in
                 guard granted else {
-                    print(StaticContent.Invoice.notificationPermissionDeniedLog)
+                    AnalyticsManager.shared.logError(StaticContent.Invoice.notificationPermissionDeniedLog)
                     return
                 }
                 NotificationManager.shared.cancel(
@@ -293,20 +311,20 @@ final class Invoice {
                         invoiceId: invoiceID
                     )
                 }
-
             }
         }
     }
-    //
+
+    ///
     func pauseWithPromise(
         until date: Date,
         source: PauseReason
     ) {
-        self.isPaused = true
-        self.pauseReason = source
-        self.pauseUntil = date
-        self.pausedAt = Date()
-        self.promisedPaymentDate = date
+        isPaused = true
+        pauseReason = source
+        pauseUntil = date
+        pausedAt = Date()
+        promisedPaymentDate = date
 
         let event = EscalationEvent(
             type: .promiseMade,
@@ -333,18 +351,17 @@ final class Invoice {
             ]
         )
         escalationEvents.append(event)
-        let invoiceID = self.id
-        let invNumber = self.invoiceNumber
+        let invoiceID = id
+        let invNumber = invoiceNumber
         let formattedAmount = self.formattedAmount
         let nextDateForEscalation = RecoveryEngine().evaluate(invoice: self)
             .nextAvailableDate
         Task { @MainActor in
-
             NotificationManager.shared.hasPermission {
                 [invoiceID, invNumber, formattedAmount, nextDateForEscalation]
                 granted in
                 guard granted else {
-                    print(StaticContent.Invoice.notificationPermissionDeniedLog)
+                    AnalyticsManager.shared.logError(StaticContent.Invoice.notificationPermissionDeniedLog)
                     return
                 }
                 NotificationManager.shared.cancel(
@@ -372,11 +389,10 @@ final class Invoice {
                         invoiceId: invoiceID
                     )
                 }
-
             }
         }
-
     }
+
     func resolveDisputeWithPromise(date: Date) {
         resolveDisputeAndResumeEscalation()
 
@@ -388,7 +404,7 @@ final class Invoice {
 
     func resolveDisputeAndResumeEscalation() {
         guard isPaused,
-            pauseReason == .dispute
+              pauseReason == .dispute
         else {
             return
         }
@@ -430,17 +446,17 @@ final class Invoice {
         )
     }
 
-    // Call this for Option 2 in your Pause View
+    /// Call this for Option 2 in your Pause View
     @MainActor func pauseForDispute() {
         // A fresh dispute must not inherit the previous dispute's
         // "resolved at this stage" context, otherwise email templates
         // would word the active dispute as already resolved.
-        self.hasUsedDisputeFlow = false
-        self.disputeConsumedAtStage = nil
-        self.isPaused = true
-        self.pauseReason = .dispute
-        self.pauseUntil = nil  // No auto-resume date
-        self.pausedAt = Date()
+        hasUsedDisputeFlow = false
+        disputeConsumedAtStage = nil
+        isPaused = true
+        pauseReason = .dispute
+        pauseUntil = nil // No auto-resume date
+        pausedAt = Date()
         let event = EscalationEvent(
             type: .disputeRaised,
             stage: EscalationStage.paused,
@@ -462,9 +478,9 @@ final class Invoice {
                     .postHogLabelValue,
             ]
         )
-        NotificationManager.shared.cancelAllNotifications(for: self.id)
-
+        NotificationManager.shared.cancelAllNotifications(for: id)
     }
+
     //    func resolveDisputeWithPromise(date: Date) {
     //        self.hasUsedDisputeFlow = true
     //        self.disputeConsumedAtStage = escalationStage
@@ -535,6 +551,7 @@ final class Invoice {
         }
         set { escalationStageRaw = newValue.rawValue }
     }
+
     var paidAtDisplay: String {
         guard let paidAt = paidAt else { return "" }
         return StaticContent.Invoice.paidOnMessage(
@@ -564,25 +581,25 @@ final class Invoice {
         self.clientEmail = clientEmail
         self.createdAt = createdAt
         self.dueDate = dueDate
-        self.archiveNote = nil
-        self.archiveCategoryRaw = ArchiveCategory.manual.rawValue
+        archiveNote = nil
+        archiveCategoryRaw = ArchiveCategory.manual.rawValue
         self.gracePeriod = gracePeriod
 
         // Defaults
-        self.paidAt = nil
-        self.escalationStageRaw = EscalationStage.awaitingPayment.rawValue
-        self.lastEscalationSentAt = nil
-        self.formalDemandDeadline = nil
-        self.deletedAt = nil
-        self.isPaused = false
-        self.formalDemandSentAt = nil
-        self.pauseReasonRaw = nil
-        self.pauseUntil = nil
-        self.pausedAt = nil
-        self.clientTypeRaw = clientType.rawValue
-        self.lastAcknowledgedStageRaw = nil
-        self.lastEmailActionResultRaw = EmailActionResult.idle.rawValue
-        self.escalationEvents = []
+        paidAt = nil
+        escalationStageRaw = EscalationStage.awaitingPayment.rawValue
+        lastEscalationSentAt = nil
+        formalDemandDeadline = nil
+        deletedAt = nil
+        isPaused = false
+        formalDemandSentAt = nil
+        pauseReasonRaw = nil
+        pauseUntil = nil
+        pausedAt = nil
+        clientTypeRaw = clientType.rawValue
+        lastAcknowledgedStageRaw = nil
+        lastEmailActionResultRaw = EmailActionResult.idle.rawValue
+        escalationEvents = []
     }
 
     func advanceEscalation(
@@ -622,8 +639,8 @@ final class Invoice {
                 from: now
             )
         }
-        let invoiceID = self.id
-        let invNumber = self.invoiceNumber
+        let invoiceID = id
+        let invNumber = invoiceNumber
         let formattedAmount = self.formattedAmount
         let nextDateForEscalation = RecoveryEngine().evaluate(invoice: self)
             .nextAvailableDate
@@ -648,7 +665,6 @@ final class Invoice {
         }
 
         Task { @MainActor in
-
             NotificationManager.shared.hasPermission {
                 [invoiceID, notificationTitle, notificationBody, nextDateForEscalation]
                 granted in
@@ -668,17 +684,17 @@ final class Invoice {
                         invoiceId: invoiceID
                     )
                 }
-
             }
         }
     }
-    // need to add delete reason.
+
+    /// need to add delete reason.
     @MainActor func softDelete(reason: ArchiveCategory, note: String?) {
         guard deletedAt == nil else { return }
-        NotificationManager.shared.cancelAllNotifications(for: self.id)
+        NotificationManager.shared.cancelAllNotifications(for: id)
         deletedAt = Date()
-        self.archiveCategory = reason
-        self.archiveNote = note
+        archiveCategory = reason
+        archiveNote = note
         let event = EscalationEvent(
             type: .archived,
             messagePreview: StaticContent.AddInvoice.archivedInvoiceMessage
@@ -691,18 +707,16 @@ final class Invoice {
     @MainActor func markAsPaid() {
         guard paidAt == nil else { return }
         paidAt = Date()
-        NotificationManager.shared.cancelAllNotifications(for: self.id)
+        NotificationManager.shared.cancelAllNotifications(for: id)
         let event = EscalationEvent(
             type: .paid,
             messagePreview: StaticContent.AddInvoice.paidInvoiceMessage
         )
         event.invoice = self
         escalationEvents.append(event)
-
     }
 
     func addCreatedEvent() {
-
         let event = EscalationEvent(
             type: .created,
             sentAt: createdAt,
@@ -714,7 +728,6 @@ final class Invoice {
         )
         event.invoice = self
         escalationEvents.append(event)
-
     }
 
     func addEditedEvent() {
@@ -728,10 +741,7 @@ final class Invoice {
     }
 
     var formattedAmount: String {
-        amount.formatted(
-            .currency(code: currency.uppercased())
-                .locale(.current)
-        )
+        AppCurrency.format(amount, code: currency)
     }
 
     /// Preferred display name: the organization/company when present,

@@ -23,8 +23,8 @@ struct AddInvoiceView: View {
     @State private var clientType: Invoice.ClientType = .newClient
 
     var currencySymbol: String {
-        Locale.current.currencySymbol ?? "$"
-    }
+        AppCurrency.symbol
+    } 
 
     var isAmountValid: Bool {
         guard let amount else { return false }
@@ -305,7 +305,7 @@ struct AddInvoiceView: View {
             invoiceNumber: invoiceNumber,
             amount: amount,
             clientEmail: clientEmail,
-            currency: Locale.current.currency?.identifier ?? "USD",
+            currency: AppCurrency.code,
             dueDate: dueDate,
             gracePeriod: gracePeriod,
             clientType: clientType

@@ -24,7 +24,7 @@ struct InvoiceRowView: View {
 
                 Spacer()
 
-                Text(invoice.amount, format: .currency(code: invoice.currency))
+                Text(AppCurrency.format(invoice.amount, code: invoice.currency))
                     .font(.headline)
             }
 

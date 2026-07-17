@@ -255,6 +255,12 @@ struct InvoiceListView: View {
             return
         }
 
+        // Reconcile against the current clock BEFORE pushing the detail
+        // view, so an expired promise pause is resumed and the correct
+        // CTA is available the moment the destination appears — never
+        // dependent on notification timing or a later refresh tick.
+        reconcileExpiredPromisePauses()
+
         // Close anything that could cover the destination.
         showingAddInvoice = false
         showSettings = false

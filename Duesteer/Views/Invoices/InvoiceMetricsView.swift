@@ -34,18 +34,14 @@ struct InvoiceMetricsView: View {
     }
 
     private func formatCurrency(_ amount: Double) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .currency
-        formatter.locale = Locale.current
-
-        return formatter.string(from: NSNumber(value: amount)) ?? "\(amount)"
+        AppCurrency.format(amount)
     }
     var body: some View {
         HStack(spacing: 0) {
 
             MetricItemView(
                 title: StaticContent.InvoiceMetrics.recovered,
-                amount: formatCurrency(recoveredAmount),
+                amount: AppCurrency.format(recoveredAmount),
                 color: .green
             )
 
@@ -54,7 +50,7 @@ struct InvoiceMetricsView: View {
 
             MetricItemView(
                 title: StaticContent.InvoiceMetrics.pending,
-                amount: formatCurrency(pendingAmount),
+                amount: AppCurrency.format(pendingAmount),
                 color: .gray
             )
 
@@ -63,7 +59,7 @@ struct InvoiceMetricsView: View {
 
             MetricItemView(
                 title: StaticContent.InvoiceMetrics.lost,
-                amount: formatCurrency(lostAmount),
+                amount: AppCurrency.format(lostAmount),
                 color: .red
             )
         }

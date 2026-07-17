@@ -329,7 +329,7 @@ enum StaticContent {
         static let invoiceInfoBannerImage = "info.bubble.fill"
         static let screenLabelValue = "invoice_detail"
         static let postHogLabelValue = "Invoice Detail view"
-        static let recoveryHistoryTitle = "Recovery History"
+        static let recoveryHistoryTitle = "Client Payment Behaviour"
         static let recoveryHistoryImage = "clock.badge.exclamationmark"
         static let recoveryHistoryDisputesImage = "exclamationmark.bubble.fill"
         static let recoveryHistoryBrokenPromisesImage = "calendar.badge.exclamationmark"
@@ -427,7 +427,7 @@ enum StaticContent {
         static let disputeRaised = "Dispute Raised"
         static let disputeResolved = "Dispute Resolved"
         static let promiseToPayMade = "Promise to Pay Made"
-        static let promiseToPayBroken = "Payment Promise Broken"
+        static let promiseToPayBroken = "Payment commitment missed"
     }
 
     enum EscalationStage {
@@ -765,11 +765,12 @@ enum StaticContent {
     enum MarkAsPaidConfirmation {
         static let title = "Mark invoice as paid?"
         static let subtitle = "This stops future reminders for this invoice"
-        static let clientLabel = "Client"
+        static let organizationLabel = "Organization"
+        static let clientLabel = "Contact"
         static let invoiceLabel = "Invoice"
         static let notProvided = "Not provided"
         static let amountLabel = "Amount"
-        static let confirmButton = "Yes, Mark as Paid"
+        static let confirmButton = "Mark as Paid"
         static let cancelButton = "Cancel"
     }
 
@@ -1019,7 +1020,7 @@ enum StaticContent {
         static let invoiceNumberLabel = "Invoice number"
         static let amountLabel = "Amount"
         static let organizationLabel = "Organization"
-        static let clientLabel = "Client"
+        static let clientLabel = "Contact"
         static let reportTitle = "Escalation Report"
         static func generatedOn(dateText: String) -> String {
             "Generated \(dateText)"

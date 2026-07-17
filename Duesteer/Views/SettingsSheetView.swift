@@ -167,7 +167,7 @@ struct SettingsSheetView: View {
                             do {
                               try deleteAllLocalAppData()
                             } catch{
-                                print(error.localizedDescription)
+                                AnalyticsManager.shared.logError(error.localizedDescription)
                             }
                             UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
                             UNUserNotificationCenter.current().removeAllDeliveredNotifications()

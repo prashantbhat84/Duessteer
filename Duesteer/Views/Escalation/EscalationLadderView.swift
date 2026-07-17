@@ -5,6 +5,7 @@ import SwiftUI
 struct EscalationLadderView: View {
     let invoice: Invoice
     @State private var draft: EmailDraft?
+    @State private var showMarkAsPaidConfirmation = false
 
     @Binding var path: NavigationPath
 
@@ -151,7 +152,7 @@ struct EscalationLadderView: View {
                         standardActionView
                     }
 
-                    Button(action: { markAsPaid() }) {
+                    Button(action: { showMarkAsPaidConfirmation = true }) {
 
                         Text(StaticContent.InvoiceList.markAsPaidButton)
                             .font(.system(size: 15, weight: .semibold))
@@ -201,6 +202,13 @@ struct EscalationLadderView: View {
             )
 
         }
+        .sheet(isPresented: $showMarkAsPaidConfirmation) {
+            MarkAsPaidConfirmationView(invoice: invoice) {
+                markAsPaid()
+            }
+            .presentationDetents([.height(420)])
+            .presentationDragIndicator(.hidden)
+        }
     }
 
     // MARK: - Action View Variants
@@ -208,12 +216,6 @@ struct EscalationLadderView: View {
     private var standardActionView: some View {
 
         VStack(spacing: 8) {
-
-            Text(viewModel.recoveryState?.recommendationReason ?? "")
-                .font(.system(size: 13))
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal)
 
             if viewModel.recoveryState?.externalActionAvailable == true {
 
@@ -306,14 +308,13 @@ struct EscalationLadderView: View {
         guard let recoveryState = viewModel.recoveryState else {
             return
         }
-
+// create draft has two optional params overrideStage and overrideUrgency.
         guard
             let generatedDraft = EmailComposerService.createDraft(
                 invoice: invoice,
                 recoveryState: recoveryState,
-//                overrideStage: .finalNotice,
-//                overrideUrgency: .low
             )
+                
         else {
             return
         }
@@ -329,10 +330,17 @@ struct EscalationLadderView: View {
         invoice.markAsPaid()
         do{
             try context.save()
-            if AppReviewManager.shared.shouldRequestReview(for: invoice) {
-                requestReview()
-                AppReviewManager.shared.recordAttempt()
+            viewModel.refreshState()
+            let reviewEligible = AppReviewManager.shared.shouldRequestReview(for: invoice)
+            
+            if reviewEligible {
+                // Delay so the system review sheet isn't swallowed by the navigation transition.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) {
+                    requestReview()
+                    AppReviewManager.shared.recordAttempt()
+                }
             }
+            path = NavigationPath()
         }catch{
             AnalyticsManager.shared.logError(
                 StaticContent.UserSettings.saveErrorMessage(error: error),
@@ -345,6 +353,6 @@ struct EscalationLadderView: View {
             )
         }
 
-       
+
     }
 }

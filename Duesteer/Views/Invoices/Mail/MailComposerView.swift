@@ -78,7 +78,7 @@ struct MailView: UIViewControllerRepresentable {
                 actionResult = .sent
             case .failed:
                 actionResult = .failed
-                print(
+                AnalyticsManager.shared.logError(
                     "Error: Mail could not be sent. \(error?.localizedDescription ?? "")"
                 )
             @unknown default:

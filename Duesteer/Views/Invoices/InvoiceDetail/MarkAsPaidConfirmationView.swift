@@ -30,14 +30,14 @@ struct MarkAsPaidConfirmationView: View {
                 Text(StaticContent.MarkAsPaidConfirmation.title)
                     .font(.title3)
                     .fontWeight(.semibold)
-
-                Text(StaticContent.MarkAsPaidConfirmation.subtitle)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal)
             }
 
             VStack(spacing: 12) {
+                confirmationRow(
+                    title: StaticContent.MarkAsPaidConfirmation.organizationLabel,
+                    value: (invoice.companyName?.isEmpty == false) ? invoice.companyName! : StaticContent.MarkAsPaidConfirmation.notProvided
+                )
+
                 confirmationRow(title: StaticContent.MarkAsPaidConfirmation.clientLabel, value: invoice.clientName)
 
                 confirmationRow(

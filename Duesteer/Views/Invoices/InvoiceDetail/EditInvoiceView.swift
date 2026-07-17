@@ -107,7 +107,7 @@ extension EditInvoiceView {
         do{
             try context.save()
         } catch {
-            print(error.localizedDescription)
+            AnalyticsManager.shared.logError(error.localizedDescription)
         }
 
         

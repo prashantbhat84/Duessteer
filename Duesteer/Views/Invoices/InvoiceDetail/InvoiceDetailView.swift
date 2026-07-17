@@ -11,6 +11,7 @@ struct InvoiceDetailView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.requestReview) private var requestReview
     @Environment(SubscriptionManager.self)
     private var subscriptionManager
@@ -39,7 +40,12 @@ struct InvoiceDetailView: View {
     init(invoice: Invoice, path: Binding<NavigationPath>) {
         self.invoice = invoice
         _path = path
-        _viewModel = State(initialValue: nil)
+        // Evaluate via RecoveryEngine against Date() up front so the
+        // recovery state (and the escalation CTA derived from it) is
+        // correct on the very first frame, not after onAppear.
+        _viewModel = State(
+            initialValue: EscalationViewModel(invoice: invoice)
+        )
     }
 
     let timer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
@@ -135,48 +141,48 @@ struct InvoiceDetailView: View {
     }
 
     /// for debugging not to be committed
-    private func loadPendingNotifications() {
-        UNUserNotificationCenter.current()
-            .getPendingNotificationRequests { requests in
-                let invoiceRequests = requests.filter {
-                    $0.identifier.hasPrefix(invoice.id.uuidString)
-                }
-
-                let lines = invoiceRequests.map { request in
-                    var triggerText = StaticContent.unknown
-
-                    if let trigger = request.trigger
-                        as? UNCalendarNotificationTrigger
-                    {
-                        if let nextTriggerDate = trigger.nextTriggerDate() {
-                            triggerText = nextTriggerDate.formatted(
-                                date: .abbreviated,
-                                time: .shortened
-                            )
-                        }
-                    }
-
-                    return """
-                    \(request.identifier)
-                    \(request.content.title)
-                    \(triggerText)
-                    """
-                }
-
-                DispatchQueue.main.async {
-                    pendingNotificationLines = lines
-
-                    showNotificationOverlay = true
-
-                    DispatchQueue.main.asyncAfter(
-                        deadline: .now() + 5
-
-                    ) {
-                        showNotificationOverlay = false
-                    }
-                }
-            }
-    }
+//    private func loadPendingNotifications() {
+//        UNUserNotificationCenter.current()
+//            .getPendingNotificationRequests { requests in
+//                let invoiceRequests = requests.filter {
+//                    $0.identifier.hasPrefix(invoice.id.uuidString)
+//                }
+//
+//                let lines = invoiceRequests.map { request in
+//                    var triggerText = StaticContent.unknown
+//
+//                    if let trigger = request.trigger
+//                        as? UNCalendarNotificationTrigger
+//                    {
+//                        if let nextTriggerDate = trigger.nextTriggerDate() {
+//                            triggerText = nextTriggerDate.formatted(
+//                                date: .abbreviated,
+//                                time: .shortened
+//                            )
+//                        }
+//                    }
+//
+//                    return """
+//                    \(request.identifier)
+//                    \(request.content.title)
+//                    \(triggerText)
+//                    """
+//                }
+//
+//                DispatchQueue.main.async {
+//                    pendingNotificationLines = lines
+//
+//                    showNotificationOverlay = true
+//
+//                    DispatchQueue.main.asyncAfter(
+//                        deadline: .now() + 5
+//
+//                    ) {
+//                        showNotificationOverlay = false
+//                    }
+//                }
+//            }
+//    }
 
     // MARK: - Body
 
@@ -230,14 +236,21 @@ struct InvoiceDetailView: View {
             .presentationDragIndicator(.hidden)
         }
         .onChange(of: invoice) { refreshStateAndReconcilePromise() }
+        .onChange(of: scenePhase) { _, newPhase in
+            // Reconcile the moment the app returns to the foreground —
+            // don't leave a stale pause/CTA on screen for up to 5s
+            // waiting on the periodic timer tick.
+            guard newPhase == .active else { return }
+            refreshStateAndReconcilePromise()
+        }
         .onChange(of: showPauseConfirm) { _, newValue in
             if newValue == false { viewModel?.refreshState() }
         }
-        .toolbar {
-            Button("🔔") {
-                loadPendingNotifications()
-            }
-        }
+//        .toolbar {
+//            Button("🔔") {
+//                loadPendingNotifications()
+//            }
+//        }
         .overlay(alignment: .top) {
             if showNotificationOverlay {
                 VStack(alignment: .leading, spacing: 8) {
@@ -677,9 +690,6 @@ struct InvoiceDetailView: View {
                 StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
             ]
         )
-        if viewModel == nil {
-            viewModel = EscalationViewModel(invoice: invoice)
-        }
 
         if invoice.lastEmailActionResult == .sent {
             draftExists = false
