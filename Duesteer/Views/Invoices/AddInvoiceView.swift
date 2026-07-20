@@ -314,9 +314,9 @@ struct AddInvoiceView: View {
         modelContext.insert(invoice)
         if subscriptionManager.hasActiveSubscription {
             invoice.escalationUnlocked = true
-        } else if userViewModel.usedWorkflowCount < appConfig.freeInvoiceLimit {
+        } else if !userViewModel.freeQuotaExhausted && userViewModel.usedWorkflowCount < appConfig.freeInvoiceLimit {
             invoice.escalationUnlocked = true
-            userViewModel.increaseUsedWorkflowCount()
+            userViewModel.increaseUsedWorkflowCount(freeWorkFlowLimit:appConfig.freeInvoiceLimit)
         } else {
             invoice.escalationUnlocked = false
         }

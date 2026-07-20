@@ -17,6 +17,7 @@ struct PaywallView: View {
     @Environment(UserViewModel.self)
     private var userViewModel
     let onPurchaseSuccess: (() -> Void)?
+    let showPreviouslyUsedAllowanceMessage: Bool
     @State private var selectedPlan: PlanType = .yearly
     @State private var isPurchasing = false
 
@@ -24,8 +25,9 @@ struct PaywallView: View {
         case monthly
         case yearly
     }
-    init(onPurchaseSuccess: (() -> Void)? = nil) {
+    init(onPurchaseSuccess: (() -> Void)? = nil, showPreviouslyUsedAllowanceMessage: Bool = false) {
         self.onPurchaseSuccess = onPurchaseSuccess
+        self.showPreviouslyUsedAllowanceMessage = showPreviouslyUsedAllowanceMessage
     }
 
     private var selectedProduct: Product? {
@@ -71,6 +73,9 @@ struct PaywallView: View {
         ScrollView {
             VStack(spacing: 24) {
                 heroSection
+                if showPreviouslyUsedAllowanceMessage {
+                        previouslyUsedAllowanceNotice
+                    }
 
                 featuresSection
 
@@ -117,6 +122,35 @@ extension PaywallView {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
+    }
+}
+// Mark: - Used upa allowence message
+extension PaywallView {
+    fileprivate var previouslyUsedAllowanceNotice: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "info.circle.fill")
+                .foregroundStyle(.blue)
+                .font(.title3)
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text(
+                    "Your free invoice allowance has already been used on this account."
+                )
+                .font(.subheadline.bold())
+
+                Text(
+                    "Reinstalling DueSteer removes locally stored invoices, but it does not reset the free allowance."
+                )
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            }
+
+            Spacer()
+        }
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.blue.opacity(0.08))
+        .clipShape(RoundedRectangle(cornerRadius: 14))
     }
 }
 
@@ -239,7 +273,9 @@ extension PaywallView {
             }
             .disabled(isPurchasing || selectedProduct == nil)
 
-            Button(StaticContent.paywall.freePlanText) {
+            Button(showPreviouslyUsedAllowanceMessage
+                   ? StaticContent.paywall.notNowText
+                   : StaticContent.paywall.freePlanText) {
                 dismiss()
             }
             .font(.footnote)

@@ -14,47 +14,57 @@ struct UserDTO: Codable {
 }
 
 struct UserResponse: Codable {
-
     let email: String
     let name: String
     let isPremium: Bool
+    let freeQuotaExhausted: Bool
 
     enum CodingKeys: String, CodingKey {
         case email
         case name
         case isPremium = "is_premium"
+        case freeQuotaExhausted = "free_quota_exhausted"
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        email = try container.decode(String.self, forKey: .email)
+        name = try container.decode(String.self, forKey: .name)
+        isPremium = try container.decode(Bool.self, forKey: .isPremium)
+        // Default to false so rows created before the column existed still decode.
+        freeQuotaExhausted =
+            try container.decodeIfPresent(
+                Bool.self,
+                forKey: .freeQuotaExhausted
+            )
+            ?? false
     }
 }
-//struct AppConfig: Decodable {
-//    let privacyPolicyURL: String
-//    let termsURL: String
-//    let supportEmail: String
-//}
+
 struct AppConfig: Decodable {
     let privacyPolicyURL: String
     let termsURL: String
     let supportEmail: String
-    
+
     let paywallHeadline: String
     let paywallSubheadline: String
     let recommendedPlan: String
     let yearlyBadgeText: String
-    
+
     let monthlyProductId: String
     let yearlyProductId: String
     let freeInvoiceLimit: String
-    
+
     let monthlyPriceDisplay: String
     let monthlyPriceAmount: String
     let yearlyPriceDisplay: String
     let yearlyPriceAmount: String
     let yearlyMonthlyEquivalent: String
-    let newClientCoolDown : Int
-    let paysOnTimeClientCoolDown : Int
+    let newClientCoolDown: Int
+    let paysOnTimeClientCoolDown: Int
     let paysLateClientCoolDown: Int
-    let hardToReachClientCoolDown : Int
+    let hardToReachClientCoolDown: Int
 }
-
 
 private struct AppConfigRow: Decodable {
     let key: String
@@ -63,7 +73,6 @@ private struct AppConfigRow: Decodable {
 }
 
 final class SupabaseManager {
-
     static let shared = SupabaseManager()
 
     let client: SupabaseClient
@@ -76,7 +85,8 @@ final class SupabaseManager {
             supabaseKey: StaticContent.Supabase.publishableKey
         )
     }
-    func deleteUserAccount (email: String) async throws -> Bool{
+
+    func deleteUserAccount(email: String) async throws -> Bool {
         do {
             try await client
                 .from(StaticContent.Supabase.usersTable)
@@ -90,11 +100,11 @@ final class SupabaseManager {
             return false
         }
     }
+
     func createOrUpdateUser(
         email: String,
         name: String
     ) async throws -> UserResponse {
-
         let user = UserDTO(
             email: email,
             name: name
@@ -111,12 +121,14 @@ final class SupabaseManager {
             .single()
             .execute()
 
-        return try JSONDecoder()
+        let decodedUser = try JSONDecoder()
             .decode(
                 UserResponse.self,
                 from: response.data
             )
+        return decodedUser
     }
+
     func refreshSubscriptionStatus(email: String) async throws -> Bool {
         // Fetch the user row matching the email and return premium status
         let response =
@@ -133,8 +145,37 @@ final class SupabaseManager {
         )
         return user.isPremium
     }
-    func getConfig() async throws -> AppConfig {
 
+    func fetchFreeQuotaExhausted(email: String) async throws -> Bool {
+        // Fetch the user row matching the email and return the free-quota flag.
+        let response =
+            try await client
+            .from(StaticContent.Supabase.usersTable)
+            .select()
+            .eq(StaticContent.Supabase.emailColumn, value: email)
+            .single()
+            .execute()
+
+        let user = try JSONDecoder().decode(
+            UserResponse.self,
+            from: response.data
+        )
+        return user.freeQuotaExhausted
+    }
+
+    func updateFreeQuotaExhausted(
+        email: String,
+        value: Bool
+    ) async throws {
+        // Push the free-quota flag for the user row matching the email.
+        try await client
+            .from(StaticContent.Supabase.usersTable)
+            .update([StaticContent.Supabase.freeQuotaExhaustedColumn: value])
+            .eq(StaticContent.Supabase.emailColumn, value: email)
+            .execute()
+    }
+
+    func getConfig() async throws -> AppConfig {
         let response =
             try await client
             .from(StaticContent.Supabase.appConfigTable)
@@ -149,30 +190,67 @@ final class SupabaseManager {
         )
 
         return AppConfig(
-            privacyPolicyURL: configMap[StaticContent.Supabase.privacyPolicyURLKey] ?? "",
+            privacyPolicyURL: configMap[
+                StaticContent.Supabase.privacyPolicyURLKey
+            ] ?? "",
             termsURL: configMap[StaticContent.Supabase.termsURLKey] ?? "",
-            supportEmail: configMap[StaticContent.Supabase.supportEmailKey] ?? "",
+            supportEmail: configMap[StaticContent.Supabase.supportEmailKey]
+                ?? "",
 
-            paywallHeadline: configMap[StaticContent.Supabase.paywallHeadlineKey] ?? "",
-            paywallSubheadline: configMap[StaticContent.Supabase.paywallSubheadlineKey] ?? "",
-            recommendedPlan: configMap[StaticContent.Supabase.recommendedPlanKey] ?? StaticContent.AppConfigDefaults.recommendedPlan,
-            yearlyBadgeText: configMap[StaticContent.Supabase.yearlyBadgeTextKey] ?? "",
+            paywallHeadline: configMap[
+                StaticContent.Supabase.paywallHeadlineKey
+            ] ?? "",
+            paywallSubheadline: configMap[
+                StaticContent.Supabase.paywallSubheadlineKey
+            ] ?? "",
+            recommendedPlan: configMap[
+                StaticContent.Supabase.recommendedPlanKey
+            ] ?? StaticContent.AppConfigDefaults.recommendedPlan,
+            yearlyBadgeText: configMap[
+                StaticContent.Supabase.yearlyBadgeTextKey
+            ] ?? "",
 
-            monthlyProductId: configMap[StaticContent.Supabase.monthlyProductIdKey] ?? "",
-            yearlyProductId: configMap[StaticContent.Supabase.yearlyProductIdKey] ?? "",
-            freeInvoiceLimit: configMap[StaticContent.Supabase.freeInvoiceLimitKey] ?? StaticContent.Supabase.freeInvoiceLimitDefault,
+            monthlyProductId: configMap[
+                StaticContent.Supabase.monthlyProductIdKey
+            ] ?? "",
+            yearlyProductId: configMap[
+                StaticContent.Supabase.yearlyProductIdKey
+            ] ?? "",
+            freeInvoiceLimit: configMap[
+                StaticContent.Supabase.freeInvoiceLimitKey
+            ] ?? StaticContent.Supabase.freeInvoiceLimitDefault,
 
-            monthlyPriceDisplay: configMap[StaticContent.Supabase.monthlyPriceDisplayKey] ?? StaticContent.AppConfigDefaults.monthlyPriceDisplay,
-            monthlyPriceAmount: configMap[StaticContent.Supabase.monthlyPriceAmountKey] ?? StaticContent.AppConfigDefaults.monthlyPriceAmount,
-            yearlyPriceDisplay: configMap[StaticContent.Supabase.yearlyPriceDisplayKey] ?? StaticContent.AppConfigDefaults.yearlyPriceDisplay,
-            yearlyPriceAmount: configMap[StaticContent.Supabase.yearlyPriceAmountKey] ?? StaticContent.AppConfigDefaults.yearlyPriceAmount,
-            yearlyMonthlyEquivalent: configMap[StaticContent.Supabase.yearlyMonthlyEquivalentKey] ?? StaticContent.AppConfigDefaults.yearlyMonthlyEquivalent,
+            monthlyPriceDisplay: configMap[
+                StaticContent.Supabase.monthlyPriceDisplayKey
+            ] ?? StaticContent.AppConfigDefaults.monthlyPriceDisplay,
+            monthlyPriceAmount: configMap[
+                StaticContent.Supabase.monthlyPriceAmountKey
+            ] ?? StaticContent.AppConfigDefaults.monthlyPriceAmount,
+            yearlyPriceDisplay: configMap[
+                StaticContent.Supabase.yearlyPriceDisplayKey
+            ] ?? StaticContent.AppConfigDefaults.yearlyPriceDisplay,
+            yearlyPriceAmount: configMap[
+                StaticContent.Supabase.yearlyPriceAmountKey
+            ] ?? StaticContent.AppConfigDefaults.yearlyPriceAmount,
+            yearlyMonthlyEquivalent: configMap[
+                StaticContent.Supabase.yearlyMonthlyEquivalentKey
+            ] ?? StaticContent.AppConfigDefaults.yearlyMonthlyEquivalent,
 
-            newClientCoolDown: Int(configMap[StaticContent.Supabase.newClientCoolDownKey] ?? "") ?? 0,
-            paysOnTimeClientCoolDown: Int(configMap[StaticContent.Supabase.paysOnTimeClientCoolDownKey] ?? "") ?? 0,
-            paysLateClientCoolDown: Int(configMap[StaticContent.Supabase.paysLateClientCoolDownKey] ?? "") ?? 0,
-            hardToReachClientCoolDown: Int(configMap[StaticContent.Supabase.hardToReachClientCoolDownKey] ?? "") ?? 0
+            newClientCoolDown: Int(
+                configMap[StaticContent.Supabase.newClientCoolDownKey] ?? ""
+            ) ?? 0,
+            paysOnTimeClientCoolDown: Int(
+                configMap[StaticContent.Supabase.paysOnTimeClientCoolDownKey]
+                    ?? ""
+            ) ?? 0,
+            paysLateClientCoolDown: Int(
+                configMap[StaticContent.Supabase.paysLateClientCoolDownKey]
+                    ?? ""
+            ) ?? 0,
+            hardToReachClientCoolDown: Int(
+                configMap[StaticContent.Supabase.hardToReachClientCoolDownKey]
+                    ?? ""
+            ) ?? 0
         )
     }
-
 }

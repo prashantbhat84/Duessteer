@@ -151,6 +151,7 @@ struct SetupView: View {
             userViewModel.updateName(user.name)
             userViewModel.updateEmail(user.email)
             userViewModel.updatePremium(user.isPremium)
+            userViewModel.updateFreeQuotaExhausted(user.freeQuotaExhausted)
             AnalyticsManager.shared.identifyUser(email: user.email)
             AnalyticsManager.shared.capture(.setupCompleted, screen: .setup, properties: attributes)
 

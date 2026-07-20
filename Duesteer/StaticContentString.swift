@@ -496,6 +496,7 @@ enum StaticContent {
         static let featureImage = "checkmark.circle.fill"
         static let postHogLabelValue = "PayWall View"
         static let screenLabelValue = "paywall_viewed"
+        static let notNowText = "Not now"
     }
 
     enum settings {
@@ -880,6 +881,7 @@ enum StaticContent {
         static let usersTable = "users"
         static let appConfigTable = "app_config"
         static let emailColumn = "email"
+        static let freeQuotaExhaustedColumn = "free_quota_exhausted"
         static let privacyPolicyURLKey = "privacy_policy_url"
         static let termsURLKey = "terms_url"
         static let supportEmailKey = "support_email"
@@ -933,6 +935,7 @@ enum StaticContent {
         static let emailKey = "email"
         static let isPremiumKey = "isPremium"
         static let usedWorkflowCountKey = "usedWorkflowCount"
+        static let freeQuotaExhaustedKey = "freeQuotaExhausted"
     }
 
     /// AppReviewManager — UserDefaults keys
