@@ -107,7 +107,7 @@ final class NotificationManager: NSObject, ObservableObject {
         ]
 
         let components = Calendar.current.dateComponents(
-            [.year, .month, .day, .hour, .minute],
+            [.year, .month, .day, .hour, .minute, .second],
             from: fireDate
         )
 
@@ -133,20 +133,20 @@ final class NotificationManager: NSObject, ObservableObject {
                 withIdentifiers: [identifier]
             )
     }
-    func printPendingNotifications() {
-
-        UNUserNotificationCenter.current()
-            .getPendingNotificationRequests { requests in
-
-//                print(StaticContent.NotificationManager.pendingNotificationsLog(count: requests.count))
-
-                for request in requests {
-
-//                    print(StaticContent.NotificationManager.notificationIdentifierLog(identifier: request.identifier))
-//                    print(StaticContent.NotificationManager.notificationTitleLog(title: request.content.title))
-                }
-            }
-    }
+//    func printPendingNotifications() {
+//
+//        UNUserNotificationCenter.current()
+//            .getPendingNotificationRequests { requests in
+//
+////                print(StaticContent.NotificationManager.pendingNotificationsLog(count: requests.count))
+//
+//                for request in requests {
+//
+////                    print(StaticContent.NotificationManager.notificationIdentifierLog(identifier: request.identifier))
+////                    print(StaticContent.NotificationManager.notificationTitleLog(title: request.content.title))
+//                }
+//            }
+//    }
     func cancelAllNotifications(
         for invoiceId: UUID
     ) {

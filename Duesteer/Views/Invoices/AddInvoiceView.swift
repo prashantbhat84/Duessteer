@@ -326,31 +326,6 @@ struct AddInvoiceView: View {
         // Compute app name on the main actor to avoid crossing isolation boundaries inside Task
         let fallbackAppName = StaticContent.AddInvoice.fallbackAppName
         let computedAppName: String = (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? fallbackAppName
-        
-//        Task {
-//            let appName = computedAppName
-//
-//            let nextDay = Calendar.current.date(
-//                byAdding: .day,
-//                value: 1,
-//                to: invoice.dueDate
-//            )!
-//
-//            let allowed = await NotificationManager.shared.ensurePermission()
-//            if allowed, nextDay > Date() {
-//                NotificationManager.shared.schedule(
-//                    identifier: "\(invoice.id)_add",
-//                    title: StaticContent.AddInvoice.invoiceOverdueNotificationTitle,
-//                    body: StaticContent.AddInvoice.invoiceOverdueNotificationBody(
-//                        invoiceNumber: invoice.invoiceNumber,
-//                        formattedAmount: invoice.formattedAmount,
-//                        appName: appName
-//                    ),
-//                    fireDate: nextDay,
-//                    invoiceId: invoice.id
-//                )
-//            }
-//        }
         let notificationDate = overdueNotificationDate(
             dueDate: invoice.dueDate,
             gracePeriod: invoice.gracePeriod

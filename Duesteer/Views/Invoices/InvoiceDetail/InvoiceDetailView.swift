@@ -33,8 +33,6 @@ struct InvoiceDetailView: View {
     @State private var draftExists = false
     @State private var showResolveModal = false
     @State private var showPaywall = false
-    // for debugging not to be committed
-    @State private var pendingNotificationLines: [String] = []
     @State private var showNotificationOverlay = false
 
     init(invoice: Invoice, path: Binding<NavigationPath>) {
@@ -43,8 +41,12 @@ struct InvoiceDetailView: View {
         // Evaluate via RecoveryEngine against Date() up front so the
         // recovery state (and the escalation CTA derived from it) is
         // correct on the very first frame, not after onAppear.
-        _viewModel = State(
-            initialValue: EscalationViewModel(invoice: invoice)
+        let model = EscalationViewModel(invoice: invoice)
+        _viewModel = State(initialValue: model)
+        NotificationFlowLog.log(
+            "detail.init: invoice=\(invoice.id) isPaused=\(invoice.isPaused) "
+                + "canEscalate=\(model.recoveryState?.canEscalate ?? false) "
+                + "status=\(String(describing: model.recoveryState?.status))"
         )
     }
 
@@ -140,49 +142,7 @@ struct InvoiceDetailView: View {
             as? String) ?? StaticContent.AddInvoice.fallbackAppName
     }
 
-    /// for debugging not to be committed
-//    private func loadPendingNotifications() {
-//        UNUserNotificationCenter.current()
-//            .getPendingNotificationRequests { requests in
-//                let invoiceRequests = requests.filter {
-//                    $0.identifier.hasPrefix(invoice.id.uuidString)
-//                }
-//
-//                let lines = invoiceRequests.map { request in
-//                    var triggerText = StaticContent.unknown
-//
-//                    if let trigger = request.trigger
-//                        as? UNCalendarNotificationTrigger
-//                    {
-//                        if let nextTriggerDate = trigger.nextTriggerDate() {
-//                            triggerText = nextTriggerDate.formatted(
-//                                date: .abbreviated,
-//                                time: .shortened
-//                            )
-//                        }
-//                    }
-//
-//                    return """
-//                    \(request.identifier)
-//                    \(request.content.title)
-//                    \(triggerText)
-//                    """
-//                }
-//
-//                DispatchQueue.main.async {
-//                    pendingNotificationLines = lines
-//
-//                    showNotificationOverlay = true
-//
-//                    DispatchQueue.main.asyncAfter(
-//                        deadline: .now() + 5
-//
-//                    ) {
-//                        showNotificationOverlay = false
-//                    }
-//                }
-//            }
-//    }
+
 
     // MARK: - Body
 
@@ -236,6 +196,16 @@ struct InvoiceDetailView: View {
             .presentationDragIndicator(.hidden)
         }
         .onChange(of: invoice) { refreshStateAndReconcilePromise() }
+        // When a notification re-navigates to an invoice whose detail is
+        // already mounted, SwiftUI keeps the same view identity so `init`
+        // never re-runs. The list-level reconcile flips `invoice.isPaused`,
+        // but the cached `recoveryState` snapshot (which drives the CTA
+        // text/banners) would otherwise stay stale until the 5s timer tick —
+        // the "opens locked, activates seconds later" symptom. Observe the
+        // pause flag directly so the snapshot refreshes on the same frame.
+        .onChange(of: invoice.isPaused) {
+            refreshStateAndReconcilePromise()
+        }
         .onChange(of: scenePhase) { _, newPhase in
             // Reconcile the moment the app returns to the foreground —
             // don't leave a stale pause/CTA on screen for up to 5s
@@ -246,39 +216,8 @@ struct InvoiceDetailView: View {
         .onChange(of: showPauseConfirm) { _, newValue in
             if newValue == false { viewModel?.refreshState() }
         }
-//        .toolbar {
-//            Button("🔔") {
-//                loadPendingNotifications()
-//            }
-//        }
-        .overlay(alignment: .top) {
-            if showNotificationOverlay {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("🔔 Pending Notifications")
-                        .font(.headline)
 
-                    if pendingNotificationLines.isEmpty {
-                        Text("No pending notifications")
-                            .font(.caption)
-
-                    } else {
-                        ForEach(
-                            pendingNotificationLines,
-                            id: \.self
-                        ) { line in
-                            Text(line)
-                                .font(.caption)
-                        }
-                    }
-                }
-                .padding()
-                .frame(maxWidth: 300)
-                .background(.ultraThinMaterial)
-                .cornerRadius(12)
-                .shadow(radius: 5)
-                .padding(.top, 20)
-            }
-        }
+       
     }
 
     // MARK: - Extracted Layers
@@ -672,121 +611,134 @@ struct InvoiceDetailView: View {
 
     // MARK: - Logic Helpers
 
-    private func refreshStateAndReconcilePromise() {
-        if invoice.resumeExpiredPromiseIfNeeded() {
-            try? context.save()
-        }
 
+
+
+
+private func refreshStateAndReconcilePromise() {
+    let didResume = invoice.resumeExpiredPromiseIfNeeded()
+    if didResume {
+        try? context.save()
+    }
+
+    viewModel?.refreshState()
+
+    NotificationFlowLog.log(
+        "detail.refresh: didResume=\(didResume) "
+            + "isPaused=\(invoice.isPaused) "
+            + "canEscalate=\(viewModel?.recoveryState?.canEscalate ?? false) "
+            + "status=\(String(describing: viewModel?.recoveryState?.status))"
+    )
+}
+
+private func onAppearLogic() {
+    AnalyticsManager.shared.capture(
+        .invoiceDetailsLoaded,
+        screen: .invoiceDetail,
+        properties: [
+            StaticContent.InvoiceList.emailLabel: UserDefaults.standard.string(forKey: "userEmail") ?? "",
+            StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
+            StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
+        ]
+    )
+
+    if invoice.lastEmailActionResult == .sent {
+        draftExists = false
+        invoice.lastEmailActionResult = .idle
+        showSuccessBanner()
+    }
+    if invoice.lastEmailActionResult == .saved {
+        draftExists = true
+    }
+    if invoice.lastEmailActionResult != .saved {
+        invoice.lastEmailActionResult = .idle
+    }
+
+    refreshStateAndReconcilePromise()
+
+    if let state = viewModel?.recoveryState,
+       state.canEscalate,
+       invoice.lastAcknowledgedStage != state.nextRecommendedStage {
+        invoice.lastAcknowledgedStage = state.nextRecommendedStage
+        try? context.save()
+    }
+}
+
+private func showSuccessBanner() {
+    showEscalationSuccessToast = true
+
+    DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
+        withAnimation {
+            showEscalationSuccessToast = false
+        }
+    }
+}
+
+/// 
+func handleExternalAction() {
+    path.append(AppRoute.externalHelp(invoice))
+}
+
+func markAsPaid() {
+    invoice.lastEmailActionResult = .idle
+    draftExists = false
+    invoice.markAsPaid()
+    AnalyticsManager.shared.capture(.invoiceMarkedPaid, screen: .invoiceDetail, properties: [
+        StaticContent.InvoiceList.emailLabel: userViewModel.email,
+        StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
+        StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
+    ])
+
+    do {
+        try context.save()
         viewModel?.refreshState()
-    }
-
-    private func onAppearLogic() {
-        AnalyticsManager.shared.capture(
-            .invoiceDetailsLoaded,
-            screen: .invoiceDetail,
-            properties: [
-                StaticContent.InvoiceList.emailLabel: UserDefaults.standard.string(forKey: "userEmail") ?? "",
-                StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
-                StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
-            ]
-        )
-
-        if invoice.lastEmailActionResult == .sent {
-            draftExists = false
-            invoice.lastEmailActionResult = .idle
-            showSuccessBanner()
-        }
-        if invoice.lastEmailActionResult == .saved {
-            draftExists = true
-        }
-        if invoice.lastEmailActionResult != .saved {
-            invoice.lastEmailActionResult = .idle
-        }
-        refreshStateAndReconcilePromise()
-        if let state = viewModel?.recoveryState,
-           state.canEscalate,
-           invoice.lastAcknowledgedStage != state.nextRecommendedStage
-        {
-            invoice.lastAcknowledgedStage = state.nextRecommendedStage
-            try? context.save()
-        }
-    }
-
-    private func showSuccessBanner() {
-        showEscalationSuccessToast = true
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
-            withAnimation {
-                showEscalationSuccessToast = false
+        let reviewEligible = AppReviewManager.shared.shouldRequestReview(for: invoice)
+        dismiss()
+        if reviewEligible {
+            // Delay so the system review sheet isn't swallowed by the dismissal transition.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) {
+                requestReview()
+                AppReviewManager.shared.recordAttempt()
             }
         }
+    } catch {
+        AnalyticsManager.shared.logError(
+            error.localizedDescription,
+            screen: .invoiceList,
+            attributes: [
+                StaticContent.InvoiceList.emailLabel: userViewModel.email,
+            ]
+        )
     }
+}
 
-    ///
-    func handleExternalAction() {
-        path.append(AppRoute.externalHelp(invoice))
-    }
-
-    func markAsPaid() {
-        invoice.lastEmailActionResult = .idle
-        draftExists = false
-        invoice.markAsPaid()
-        AnalyticsManager.shared.capture(.invoiceMarkedPaid, screen: .invoiceDetail, properties: [
+func deleteInvoice(reason: ArchiveCategory, note: String?) {
+    invoice.lastEmailActionResult = .idle
+    draftExists = false
+    invoice.softDelete(reason: reason, note: note)
+    AnalyticsManager.shared.capture(
+        .invoiceArchived,
+        screen: .invoiceDetail,
+        properties: [
             StaticContent.InvoiceList.emailLabel: userViewModel.email,
             StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
             StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
-        ])
-
-        do {
-            try context.save()
-            viewModel?.refreshState()
-            let reviewEligible = AppReviewManager.shared.shouldRequestReview(for: invoice)
-            dismiss()
-            if reviewEligible {
-                // Delay so the system review sheet isn't swallowed by the dismissal transition.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) {
-                    requestReview()
-                    AppReviewManager.shared.recordAttempt()
-                }
-            }
-        } catch {
-            AnalyticsManager.shared.logError(
-                error.localizedDescription,
-                screen: .invoiceList,
-                attributes: [
-                    StaticContent.InvoiceList.emailLabel: userViewModel.email,
-                ]
-            )
-        }
-    }
-
-    func deleteInvoice(reason: ArchiveCategory, note: String?) {
-        invoice.lastEmailActionResult = .idle
-        draftExists = false
-        invoice.softDelete(reason: reason, note: note)
-        AnalyticsManager.shared.capture(
-            .invoiceArchived,
+        ]
+    )
+    do {
+        try context.save()
+        viewModel?.refreshState()
+        dismiss()
+    } catch {
+        AnalyticsManager.shared.logError(
+            StaticContent.InvoiceList.errorDeletingMessage,
             screen: .invoiceDetail,
-            properties: [
+            attributes: [
                 StaticContent.InvoiceList.emailLabel: userViewModel.email,
                 StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
                 StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
             ]
         )
-        do {
-            try context.save()
-            viewModel?.refreshState()
-            dismiss()
-        } catch {
-            AnalyticsManager.shared.logError(
-                StaticContent.InvoiceList.errorDeletingMessage,
-                screen: .invoiceDetail,
-                attributes: [
-                    StaticContent.InvoiceList.emailLabel: userViewModel.email,
-                    StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
-                    StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
-                ]
-            )
-        }
     }
+}
 }

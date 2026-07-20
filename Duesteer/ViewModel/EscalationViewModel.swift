@@ -24,13 +24,6 @@ final class EscalationViewModel: ObservableObject {
 
     // MARK: - Testing Controls
 
-    // Using a Compiler Flag ensures this doesn't accidentally ship to customers
-    #if DEBUG
-
-        var isTestMode: Bool = true // Set to false to see real-world behavior
-    #else
-        private let isTestMode: Bool = false
-    #endif
 
     init(invoice: Invoice) {
         self.invoice = invoice

@@ -27,6 +27,9 @@ final class NotificationNavigationRouter {
     }
 
     func openInvoice(invoiceId: UUID) {
+        NotificationFlowLog.log(
+            "router.openInvoice: setting pendingInvoiceId=\(invoiceId)"
+        )
         pendingInvoiceId = invoiceId
 
         UserDefaults.standard.set(

@@ -265,7 +265,7 @@ enum StaticContent {
         static let areYouSure = "Are you sure?"
         //        static let invoiceNumber = "Invoice #"
         static let pauseEscalationButtonTitle = "Pause Escalation"
-        static let pauseReasonClientRequest = "Client requested  time to pay"
+        static let pauseReasonClientRequest = "Client requested time to pay"
         static let pauseReasonDispute = "Invoice is under dispute"
         static let pauseReasonManual = "Manual"
         static let pauseReasonInternalHold = "Internal hold on invoice"

@@ -13,7 +13,7 @@ struct SetupView: View {
     @State private var isLoading: Bool = false
     @State private var senderName: String = ""
     @State private var email: String = ""
-  
+
     @Environment(UserViewModel.self)
     private var userViewModel
     @Environment(AppConfigViewModel.self)
@@ -23,6 +23,7 @@ struct SetupView: View {
         !senderName.trimmingCharacters(in: .whitespaces).isEmpty
             && email.contains("@")
     }
+
     var body: some View {
         VStack(spacing: 32) {
             Spacer()
@@ -55,9 +56,7 @@ struct SetupView: View {
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
-
                 }
-
             }
 
             // MARK: - Input
@@ -75,7 +74,6 @@ struct SetupView: View {
                         await saveAndProceed()
                     }
                 } label: {
-
                     if isLoading {
                         HStack {
                             ProgressView()
@@ -93,9 +91,9 @@ struct SetupView: View {
                     .foregroundStyle(.secondary)
                 HStack(spacing: 4) {
                     if let termsURL = URL(string: appConfigViewModel.termsURL),
-                        let privacyURL = URL(
-                            string: appConfigViewModel.privacyPolicyURL
-                        )
+                       let privacyURL = URL(
+                           string: appConfigViewModel.privacyPolicyURL
+                       )
                     {
                         Link(StaticContent.Setup.termsOfService, destination: termsURL)
                         Text(StaticContent.Setup.agreementConjunction)
@@ -105,7 +103,6 @@ struct SetupView: View {
                 }
             }
             .font(.caption)
-
             .multilineTextAlignment(.center)
 
             Spacer()
@@ -125,13 +122,13 @@ struct SetupView: View {
                     // Use configs if needed
                 } catch {
                     AnalyticsManager.shared.logError("Failed to fetch configs: \(error.localizedDescription)", attributes: [
-                        StaticContent.InvoiceList.emailLabel : userViewModel.email
+                        StaticContent.InvoiceList.emailLabel: userViewModel.email,
                     ])
                 }
             }
         }
-
     }
+
     func saveAndProceed() async {
         isLoading = true
         defer {
@@ -140,10 +137,10 @@ struct SetupView: View {
         do {
             let attributes: [String: String] = [
                 "message": "set up completed successfully",
-                StaticContent.InvoiceList.emailLabel : email,
+                StaticContent.InvoiceList.emailLabel: email,
                 "name": senderName,
                 "screen": "setup_view",
-                "$screen_name": "Set Up View"
+                "$screen_name": "Set Up View",
             ]
             // Supabase sync
             let user = try await SupabaseManager.shared
@@ -157,17 +154,15 @@ struct SetupView: View {
             AnalyticsManager.shared.identifyUser(email: user.email)
             AnalyticsManager.shared.capture(.setupCompleted, screen: .setup, properties: attributes)
 
-            appState.route = .invoices
-
         } catch {
             let attributes: [String: String] = [
                 "error": String(describing: error),
                 "localizedDescription": error.localizedDescription,
                 StaticContent.InvoiceList.emailLabel: email,
-                "name": senderName
+                "name": senderName,
             ]
             AnalyticsManager.shared.logError("User creation failed", attributes: attributes)
         }
+        appState.route = .invoices
     }
 }
-
