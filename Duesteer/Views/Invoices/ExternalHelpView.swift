@@ -15,7 +15,6 @@ struct ExternalHelpView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-
                 VStack(alignment: .leading, spacing: 8) {
                     Text(StaticContent.ExternalHelp.title)
                         .font(.largeTitle)
@@ -31,40 +30,44 @@ struct ExternalHelpView: View {
                     icon: StaticContent.ExternalHelp.contactClientIcon,
                     title: StaticContent.ExternalHelp.contactClientTitle,
                     description:
-                        StaticContent.ExternalHelp.contactClientDescription
+                    StaticContent.ExternalHelp.contactClientDescription
                 )
 
                 HelpCard(
                     icon: StaticContent.ExternalHelp.reviewAgreementIcon,
                     title: StaticContent.ExternalHelp.reviewAgreementTitle,
                     description:
-                        StaticContent.ExternalHelp.reviewAgreementDescription
+                    StaticContent.ExternalHelp.reviewAgreementDescription
                 )
 
                 HelpCard(
                     icon: StaticContent.ExternalHelp.seekAdviceIcon,
                     title: StaticContent.ExternalHelp.seekAdviceTitle,
                     description:
-                        StaticContent.ExternalHelp.seekAdviceDescription
+                    StaticContent.ExternalHelp.seekAdviceDescription
                 )
 
+                HelpCard(
+                    icon: StaticContent.ExternalHelp.dueSteerDisclaimerIcon,
+                    title: StaticContent.ExternalHelp.dueSteerDisclaimer,
+                    description:
+                    StaticContent.ExternalHelp.dueSteerDescription
+                )
             }
             .padding()
-
         }
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             AnalyticsManager.shared.capture(.externalActionViewed, screen: .externalAction, properties: [
-                StaticContent.InvoiceList.emailLabel : userViewModel.email,
+                StaticContent.InvoiceList.emailLabel: userViewModel.email,
                 StaticContent.InvoiceList.screenLabel: StaticContent.ExternalAction.screenLabelValue,
                 StaticContent.postHogScreenLabel: StaticContent.ExternalAction.postHogLabelValue,
-            ]
-            )
+            ])
             invoice.softDelete(reason: .externalHelpRequired, note: "")
         }
     }
-
 }
+
 struct HelpCard: View {
     let icon: String
     let title: String
@@ -72,7 +75,6 @@ struct HelpCard: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-
             Image(systemName: icon)
                 .font(.title3)
                 .foregroundStyle(.blue)
@@ -94,3 +96,5 @@ struct HelpCard: View {
         .clipShape(RoundedRectangle(cornerRadius: 20))
     }
 }
+
+

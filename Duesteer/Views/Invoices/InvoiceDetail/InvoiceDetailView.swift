@@ -93,11 +93,12 @@ struct InvoiceDetailView: View {
             return StaticContent.InvoiceDetail.externalRecoveryAfterDeadline
         }
         let nextDate = recoveryState?.nextAvailableDate ?? Date()
-        let days = Calendar.current.dateComponents(
-            [.day],
-            from: Calendar.current.startOfDay(for: Date()),
-            to: Calendar.current.startOfDay(for: nextDate)
-        ).day ?? 0
+        let days =
+            Calendar.current.dateComponents(
+                [.day],
+                from: Calendar.current.startOfDay(for: Date()),
+                to: Calendar.current.startOfDay(for: nextDate)
+            ).day ?? 0
         return StaticContent.InvoiceDetail.nextEscalationDueInDays(days: days)
     }
 
@@ -118,9 +119,22 @@ struct InvoiceDetailView: View {
         invoice.paidAt == nil && invoice.deletedAt == nil
     }
 
+    /// True when the invoice is paused on a client promise that has already
+    /// expired — `resumeExpiredPromiseIfNeeded()` will un-pause it on the
+    /// reconcile that `onAppearLogic()` triggers. Reading this lets the CTA
+    /// render correctly on the very first frame of a deep-link, before that
+    /// (side-effecting) resume has persisted — avoiding a one-frame flash of
+    /// the hidden button. Pure/read-only: it never mutates the model.
+    private var willResumeExpiredPromise: Bool {
+        invoice.isPaused
+            && invoice.pauseReason == .clientRequestedExtension
+            && invoice.isPromiseBroken()
+    }
+
     private var canShowEscalateButton: Bool {
         guard let state = recoveryState else { return false }
-        return isActiveInvoice && !invoice.isPaused
+        return isActiveInvoice
+            && (!invoice.isPaused || willResumeExpiredPromise)
             && !state.externalActionAvailable
             && (state.canEscalate || state.currentStage == .awaitingPayment)
             && state.status != .waiting
@@ -159,12 +173,15 @@ struct InvoiceDetailView: View {
             ResolveDisputeModal(onComplete: onModalComplete)
         }
         .fullScreenCover(isPresented: $showPaywall) {
-            PaywallView(onPurchaseSuccess: {
-                // Unlock escalation and persist when purchase succeeds
-                invoice.escalationUnlocked = true
-                try? context.save()
-            }, showPreviouslyUsedAllowanceMessage: userViewModel.freeQuotaExhausted &&
-                        userViewModel.usedWorkflowCount == 0)
+            PaywallView(
+                onPurchaseSuccess: {
+                    // Unlock escalation and persist when purchase succeeds
+                    invoice.escalationUnlocked = true
+                    try? context.save()
+                },
+                showPreviouslyUsedAllowanceMessage: userViewModel
+                    .freeQuotaExhausted && userViewModel.usedWorkflowCount == 0
+            )
         }
         .sheet(item: $draft) { draftItem in
             EmailPreviewView(
@@ -239,10 +256,10 @@ struct InvoiceDetailView: View {
 
                         guard
                             let generatedDraft =
-                            EmailComposerService.createDraft(
-                                invoice: invoice,
-                                recoveryState: recoveryState
-                            )
+                                EmailComposerService.createDraft(
+                                    invoice: invoice,
+                                    recoveryState: recoveryState
+                                )
                         else {
                             return
                         }
@@ -332,7 +349,9 @@ struct InvoiceDetailView: View {
                         subtitle: "",
                         tooltipText: isInFormalDemandCooldown
                             ? StaticContent.InvoiceDetail
-                            .externalRecoveryTooltip(appName: displayAppName)
+                                .externalRecoveryTooltip(
+                                    appName: displayAppName
+                                )
                             : nil
                     )
                 }
@@ -403,7 +422,7 @@ struct InvoiceDetailView: View {
         // If the dispute was resolved and invoice requires manual resume, resume now
         showResolveModal = false
         switch resolver {
-        case let .promised(date):
+        case .promised(let date):
             invoice.resolveDisputeWithPromise(date: date)
         case .declined:
             invoice.resolveDisputeAndResumeEscalation()
@@ -425,17 +444,7 @@ struct InvoiceDetailView: View {
             if state.currentStage != .awaitingPayment {
                 withAnimation(.spring()) { showCustomerReplyModal = true }
             } else {
-                // path.append(AppRoute.escalationLadder(invoice))
-                // uncomment and remove post testing
-//                if invoice.escalationUnlocked {
-//                    path.append(AppRoute.escalationLadder(invoice))
-//                } else if subscriptionManager.hasActiveSubscription || (!userViewModel.freeQuotaExhausted && userViewModel.usedWorkflowCount < (appConfig.freeInvoiceLimit ?? 2)) {
-//                    invoice.escalationUnlocked = true
-//                    try? context.save()
-//                    path.append(AppRoute.escalationLadder(invoice))
-//                } else {
-//                    showPaywall = true
-//                }
+
                 if invoice.escalationUnlocked {
                     path.append(AppRoute.escalationLadder(invoice))
 
@@ -456,7 +465,8 @@ struct InvoiceDetailView: View {
                         .esclateButtonPaperFillImage
                 )
                 Spacer()
-                if !state.canEscalate && state.currentStage != .awaitingPayment {
+                if !state.canEscalate && state.currentStage != .awaitingPayment
+                {
                     Image(
                         systemName: StaticContent.InvoiceDetail
                             .invoiceNotYetDueImage
@@ -487,18 +497,18 @@ struct InvoiceDetailView: View {
                     .foregroundColor(
                         invoice.isPaused
                             || viewModel?.recoveryState?.currentStage
-                            == .awaitingPayment
+                                == .awaitingPayment
                             ? .gray : .blue
                     )
                 }
                 .disabled(
                     invoice.isPaused
                         || viewModel?.recoveryState?.currentStage
-                        == .awaitingPayment
+                            == .awaitingPayment
                 )
 
                 if let state = recoveryState,
-                   state.currentStage != .awaitingPayment
+                    state.currentStage != .awaitingPayment
                 {
                     Spacer()
                     if invoice.requiresManualResume {
@@ -532,7 +542,8 @@ struct InvoiceDetailView: View {
     private var standardActionsSection: some View {
         Section {
             if isActiveInvoice && invoice.pauseReason != .dispute {
-                Button(StaticContent.InvoiceList.markAsPaidButton) { /* markAsPaid() */
+                Button(StaticContent.InvoiceList.markAsPaidButton)
+                { /* markAsPaid() */
                     showMarkAsPaidConfirmation = true
                 }
                 Button(
@@ -641,9 +652,12 @@ struct InvoiceDetailView: View {
             .invoiceDetailsLoaded,
             screen: .invoiceDetail,
             properties: [
-                StaticContent.InvoiceList.emailLabel: UserDefaults.standard.string(forKey: "userEmail") ?? "",
-                StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
-                StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
+                StaticContent.InvoiceList.emailLabel: UserDefaults.standard
+                    .string(forKey: "userEmail") ?? "",
+                StaticContent.InvoiceList.screenLabel: StaticContent
+                    .InvoiceDetail.screenLabelValue,
+                StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail
+                    .postHogLabelValue,
             ]
         )
 
@@ -662,8 +676,8 @@ struct InvoiceDetailView: View {
         refreshStateAndReconcilePromise()
 
         if let state = viewModel?.recoveryState,
-           state.canEscalate,
-           invoice.lastAcknowledgedStage != state.nextRecommendedStage
+            state.canEscalate,
+            invoice.lastAcknowledgedStage != state.nextRecommendedStage
         {
             invoice.lastAcknowledgedStage = state.nextRecommendedStage
             try? context.save()
@@ -689,16 +703,24 @@ struct InvoiceDetailView: View {
         invoice.lastEmailActionResult = .idle
         draftExists = false
         invoice.markAsPaid()
-        AnalyticsManager.shared.capture(.invoiceMarkedPaid, screen: .invoiceDetail, properties: [
-            StaticContent.InvoiceList.emailLabel: userViewModel.email,
-            StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
-            StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
-        ])
+        AnalyticsManager.shared.capture(
+            .invoiceMarkedPaid,
+            screen: .invoiceDetail,
+            properties: [
+                StaticContent.InvoiceList.emailLabel: userViewModel.email,
+                StaticContent.InvoiceList.screenLabel: StaticContent
+                    .InvoiceDetail.screenLabelValue,
+                StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail
+                    .postHogLabelValue,
+            ]
+        )
 
         do {
             try context.save()
             viewModel?.refreshState()
-            let reviewEligible = AppReviewManager.shared.shouldRequestReview(for: invoice)
+            let reviewEligible = AppReviewManager.shared.shouldRequestReview(
+                for: invoice
+            )
             dismiss()
             if reviewEligible {
                 // Delay so the system review sheet isn't swallowed by the dismissal transition.
@@ -712,7 +734,7 @@ struct InvoiceDetailView: View {
                 error.localizedDescription,
                 screen: .invoiceList,
                 attributes: [
-                    StaticContent.InvoiceList.emailLabel: userViewModel.email,
+                    StaticContent.InvoiceList.emailLabel: userViewModel.email
                 ]
             )
         }
@@ -727,8 +749,10 @@ struct InvoiceDetailView: View {
             screen: .invoiceDetail,
             properties: [
                 StaticContent.InvoiceList.emailLabel: userViewModel.email,
-                StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
-                StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
+                StaticContent.InvoiceList.screenLabel: StaticContent
+                    .InvoiceDetail.screenLabelValue,
+                StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail
+                    .postHogLabelValue,
             ]
         )
         do {
@@ -741,11 +765,12 @@ struct InvoiceDetailView: View {
                 screen: .invoiceDetail,
                 attributes: [
                     StaticContent.InvoiceList.emailLabel: userViewModel.email,
-                    StaticContent.InvoiceList.screenLabel: StaticContent.InvoiceDetail.screenLabelValue,
-                    StaticContent.postHogScreenLabel: StaticContent.InvoiceDetail.postHogLabelValue,
+                    StaticContent.InvoiceList.screenLabel: StaticContent
+                        .InvoiceDetail.screenLabelValue,
+                    StaticContent.postHogScreenLabel: StaticContent
+                        .InvoiceDetail.postHogLabelValue,
                 ]
             )
         }
     }
 }
-

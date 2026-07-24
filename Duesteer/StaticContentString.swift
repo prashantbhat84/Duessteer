@@ -144,6 +144,7 @@ enum StaticContent {
         static let paymentBehaviour = "Payment behavior"
         static let helperTextforPaymentBehavior = "Helps suggest follow-ups"
         static let days = "days"
+        static let externalHelpRequired = "Guided escalation completed"
         static func addInvoiceCreatedEventMessage(
             clientName: String,
             formattedAmount _: String
@@ -151,9 +152,12 @@ enum StaticContent {
             return "Invoice created for \(clientName)"
         }
 
-        static let invalidClientNameMessage = "Enter a valid  name (at least 2 characters)"
-        static let invalidInvoiceNumberMessage = "Enter a valid invoice number (at least 3 characters)"
-        static let invalidAmountMessage = "Enter a valid amount greater than 0 and less than 1,000,000"
+        static let invalidClientNameMessage =
+            "Enter a valid  name (at least 2 characters)"
+        static let invalidInvoiceNumberMessage =
+            "Enter a valid invoice number (at least 3 characters)"
+        static let invalidAmountMessage =
+            "Enter a valid amount greater than 0 and less than 1,000,000"
         static let invalidEmailMessage = "Enter a valid email"
         static let invoiceOverdueNotificationTitle = "Invoice overdue"
         static func invoiceOverdueNotificationBody(
@@ -307,9 +311,9 @@ enum StaticContent {
 
         static let externalActionTitle = "View External Options"
         static let formalDeadlinePassedBannerTitle =
-            "Formal Demand deadline passed"
+            "Guided Escalation completed. External recovery options are now available."
         static let formalDeadlinePassedBannerSubTitle =
-            "Payment has not been marked as received. You can now choose ‘\(externalActionTitle)’ or close this invoice if you do not want to continue."
+            "The formal demand deadline has passed and payment has not been marked as received. You can now review external recovery options or close this invoice."
         static let externalActionImage = "arrow.right.circle.fill"
         static let escalationHistoryTitle = "Escalation History"
         static let escalationHistoryImage = "clock.arrow.circlepath"
@@ -332,7 +336,8 @@ enum StaticContent {
         static let recoveryHistoryTitle = "Client Payment Behaviour"
         static let recoveryHistoryImage = "clock.badge.exclamationmark"
         static let recoveryHistoryDisputesImage = "exclamationmark.bubble.fill"
-        static let recoveryHistoryBrokenPromisesImage = "calendar.badge.exclamationmark"
+        static let recoveryHistoryBrokenPromisesImage =
+            "calendar.badge.exclamationmark"
         static func recoveryHistoryDisputesLabel(count: Int) -> String {
             count == 1 ? "Dispute" : "Disputes"
         }
@@ -446,6 +451,7 @@ enum StaticContent {
         static let noEscaltionActivityText =
             "Reports become available after the first recovery action."
         static let paidStatus = "Status: Paid"
+        static let archiveStatus = "Status: Archived"
         static func getInvoiceNumber(invoiceNumber: String) -> String {
             "Invoice \(invoiceNumber)"
         }
@@ -540,10 +546,12 @@ enum StaticContent {
         static let version = "CFBundleShortVersionString"
         static let emailCopiedAlertTitle = "Email copied"
         static let okButton = "OK"
-        static let emailNotAvailableMessage = "Your email app is not available. We copied the message to your clipboard so you can send it manually."
+        static let emailNotAvailableMessage =
+            "Your email app is not available. We copied the message to your clipboard so you can send it manually."
         static let requestFeatureTitle = "Request a Feature"
         static let requestFeatureIcon = "sparkles"
-        static let requestFeatureSubtitle = "Tell us what would make DueSteer better"
+        static let requestFeatureSubtitle =
+            "Tell us what would make DueSteer better"
         static let reportBugTitle = "Report a Bug"
         static let reportBugIcon = "ladybug.fill"
         static let reportBugSubtitle = "Something not working as expected?"
@@ -659,17 +667,25 @@ enum StaticContent {
 
     /// External Help Screen
     enum ExternalHelp {
-        static let title = "Next Steps"
-        static let subtitle = "Your automated recovery process is complete. If payment is still outstanding, consider the options below."
+        static let title = "Recovery Options"
+        static let subtitle =
+            "Your guided escalation process is complete. If payment is still outstanding, consider the options below."
         static let contactClientIcon = "phone.fill"
         static let contactClientTitle = "Contact the Client Directly"
-        static let contactClientDescription = "A direct conversation may help clarify payment plans or outstanding issues."
+        static let contactClientDescription =
+            "A direct conversation may help clarify payment plans or outstanding issues."
         static let reviewAgreementIcon = "doc.text.fill"
-        static let reviewAgreementTitle = "Review Your Agreement"
-        static let reviewAgreementDescription = "Check payment terms, due dates and any late-payment clauses."
+        static let reviewAgreementTitle = "Gather Supporting Documents"
+        static let reviewAgreementDescription =
+            "Collect the invoice, agreement, purchase order and relevant communications in case you decide to pursue recovery."
         static let seekAdviceIcon = "person.2.fill"
         static let seekAdviceTitle = "Seek Professional Advice"
-        static let seekAdviceDescription = "For larger unpaid amounts, consider consulting an accountant or debt recovery professional."
+        static let seekAdviceDescription =
+            "For larger unpaid amounts, consider consulting an accountant, debt recovery specialist or legal professional in your jurisdiction."
+        static let dueSteerDisclaimerIcon = "info.circle.fill"
+        static let dueSteerDisclaimer = "Important Information"
+        static let dueSteerDescription =
+            "Duesteer provides a guided escalation process and does not provide legal, acounting or debt recovery advice. Consider local laws, your agreement and appropriate  professional advice before taking further action."
     }
 
     /// Invoice Metrics component
@@ -689,7 +705,8 @@ enum StaticContent {
     enum EmailFailureModal {
         static let icon = "exclamationmark.circle.fill"
         static let title = "Email Failed to Send"
-        static let message = "Something went wrong. Try again or copy the email to send manually."
+        static let message =
+            "Something went wrong. Try again or copy the email to send manually."
         static let tryAgainButton = "Try Again "
         static let copyAndSendButton = "Copy Email and Send Manually"
     }
@@ -709,13 +726,16 @@ enum StaticContent {
             " Sending To:  \(email) "
         }
 
-        static let readyToSendMessage = "This email is ready to send. You can edit before sending."
+        static let readyToSendMessage =
+            "This email is ready to send. You can edit before sending."
         static let sendViaEmailAppButton = "Send via Email App"
         static let copyEmailButton = "Copy Email"
-        static let emailCopiedToast = "Email Copied.\n(Includes both subject and body)"
+        static let emailCopiedToast =
+            "Email Copied.\n(Includes both subject and body)"
         static let navigationTitle = "Email Preview"
         static let mailNotAvailableAlertTitle = "Email not available"
-        static let mailNotAvailableMessage = "Mail is not set up on this device. You can copy the email and send it manually."
+        static let mailNotAvailableMessage =
+            "Mail is not set up on this device. You can copy the email and send it manually."
         static let bulletSeparator = "•"
     }
 
@@ -754,7 +774,9 @@ enum StaticContent {
             "Payment of \(formattedAmount) is overdue by 1 day."
         }
 
-        static func overdueByDaysMessage(formattedAmount: String, days: Int) -> String {
+        static func overdueByDaysMessage(formattedAmount: String, days: Int)
+            -> String
+        {
             "Payment of \(formattedAmount) is overdue by \(days) days."
         }
 
@@ -809,16 +831,19 @@ enum StaticContent {
         static let question = "What did the client say?"
         static let promisedPaymentIcon = "clock.fill"
         static let promisedPaymentTitle = "Client promised payment"
-        static let promisedPaymentSubtitle = "They confirmed they will pay on a specific date"
+        static let promisedPaymentSubtitle =
+            "They confirmed they will pay on a specific date"
         static let disputedIcon = "exclamationmark.triangle.fill"
         static let disputedTitle = "Invoice disputed"
-        static let disputedSubtitle = "Client raised a dispute (amount, scope, etc.)"
+        static let disputedSubtitle =
+            "Client raised a dispute (amount, scope, etc.)"
         static let selectDateLabel = "Select Date"
         static func remindersStopUntilMessage(dateText: String) -> String {
-            "Reminders will stop until \(dateText).\n\nEscalation will automatically resume if payment is not received."
+            "Reminders will stop until \(dateText).\n\n You'll be prompted to continue if client hasn't paid"
         }
 
-        static let disputeWarningMessage = "Reminders and escalation will be paused. You’ll need to resume escalation manually."
+        static let disputeWarningMessage =
+            "Reminders and escalation will be paused. You’ll need to resume escalation manually."
         static func pauseUntilButton(dateText: String) -> String {
             "Pause Until \(dateText)"
         }
@@ -840,7 +865,8 @@ enum StaticContent {
 
     /// Analytics / PostHog configuration
     enum Analytics {
-        static let postHogProjectToken = "phc_urV7cSX7eF8yHuYJhBtLKQBtG2VifRD9SdcCwTYkzTVF"
+        static let postHogProjectToken =
+            "phc_urV7cSX7eF8yHuYJhBtLKQBtG2VifRD9SdcCwTYkzTVF"
         static let postHogHost = "https://eu.i.posthog.com"
         static let blockedPropertyKeys: [String] = [
             "client_email",
@@ -877,7 +903,8 @@ enum StaticContent {
     /// SupabaseManager — table/column names, config keys, request defaults
     enum Supabase {
         static let projectURLString = "https://qumeqexsmtitkfuplhtn.supabase.co"
-        static let publishableKey = "sb_publishable_5HpQYAZlfaX7WACiqv18ag_9GXc5xo0"
+        static let publishableKey =
+            "sb_publishable_5HpQYAZlfaX7WACiqv18ag_9GXc5xo0"
         static let usersTable = "users"
         static let appConfigTable = "app_config"
         static let emailColumn = "email"
@@ -899,9 +926,12 @@ enum StaticContent {
         static let yearlyPriceAmountKey = "yearly_price_amount"
         static let yearlyMonthlyEquivalentKey = "yearly_monthly_equivalent"
         static let newClientCoolDownKey = "escalation_cooldown_days_new_client"
-        static let paysOnTimeClientCoolDownKey = "escalation_cooldown_days_pays_on_time"
-        static let paysLateClientCoolDownKey = "escalation_cooldown_days_pays_late"
-        static let hardToReachClientCoolDownKey = "escalation_cooldown_days_hard_to_reach"
+        static let paysOnTimeClientCoolDownKey =
+            "escalation_cooldown_days_pays_on_time"
+        static let paysLateClientCoolDownKey =
+            "escalation_cooldown_days_pays_late"
+        static let hardToReachClientCoolDownKey =
+            "escalation_cooldown_days_hard_to_reach"
     }
 
     /// SubscriptionManager — StoreKit product identifiers
@@ -957,28 +987,43 @@ enum StaticContent {
 
     /// Invoice model — notification and escalation event text
     enum Invoice {
-        static let notificationPermissionDeniedLog = "Notification not authorized"
-        static func promiseBrokenNotificationTitle(invoiceNumber: String) -> String {
+        static let notificationPermissionDeniedLog =
+            "Notification not authorized"
+        static func promiseBrokenNotificationTitle(invoiceNumber: String)
+            -> String
+        {
             "Invoice #\(invoiceNumber) promise broken by client"
         }
 
-        static func promiseBrokenNotificationBody(invoiceNumber: String, formattedAmount: String) -> String {
+        static func promiseBrokenNotificationBody(
+            invoiceNumber: String,
+            formattedAmount: String
+        ) -> String {
             "Invoice #\(invoiceNumber) has a broken payment promise and can be escalated further. Current amount is \(formattedAmount)"
         }
 
-        static func escalationReadyNotificationTitle(invoiceNumber: String) -> String {
+        static func escalationReadyNotificationTitle(invoiceNumber: String)
+            -> String
+        {
             "Invoice #\(invoiceNumber) is ready for escalation"
         }
 
-        static func escalationReadyNotificationBody(invoiceNumber: String, formattedAmount: String) -> String {
+        static func escalationReadyNotificationBody(
+            invoiceNumber: String,
+            formattedAmount: String
+        ) -> String {
             "Invoice #\(invoiceNumber) with amount \(formattedAmount) is ready for escalation"
         }
 
-        static func externalActionReadyNotificationTitle(invoiceNumber: String) -> String {
+        static func externalActionReadyNotificationTitle(invoiceNumber: String)
+            -> String
+        {
             "Formal deadline passed for invoice #\(invoiceNumber)"
         }
 
-        static func externalActionReadyNotificationBody(invoiceNumber: String) -> String {
+        static func externalActionReadyNotificationBody(invoiceNumber: String)
+            -> String
+        {
             "Invoice #\(invoiceNumber) is still not marked as paid. Open DueSteer to choose your next step"
         }
 
@@ -1042,20 +1087,25 @@ enum StaticContent {
     enum RecoveryEngine {
         static let invoiceMarkedAsPaid = "Invoice marked as paid."
         static let invoiceNotYetOverdue = "Invoice not yet overdue."
-        static func escalationAvailable(targetStageDisplayName: String) -> String {
+        static func escalationAvailable(targetStageDisplayName: String)
+            -> String
+        {
             "Escalation available. Moving toward \(targetStageDisplayName)."
         }
 
         static let waitingForCooldown = "Waiting for cooldown."
-        static let pausedDueToDispute = "Paused: Payment is currently in dispute."
-        static let paymentPromiseMissed = "Payment promise missed. Ready to resume."
+        static let pausedDueToDispute =
+            "Paused: Payment is currently in dispute."
+        static let paymentPromiseMissed =
+            "Payment promise missed. Ready to resume."
         static let manualResumeFallback = "manual resume"
         static func pausedUntil(dateText: String) -> String {
             "Paused until \(dateText)."
         }
 
         static let awaitingFormalDemand = "Awaiting sending of formal demand."
-        static let legalDeadlinePassed = "Legal deadline passed. Ready for external action."
+        static let legalDeadlinePassed =
+            "Legal deadline passed. Ready for external action."
         static let waitingForLegalDeadline = "Waiting for 7-day legal deadline."
     }
 

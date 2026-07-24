@@ -131,11 +131,8 @@ struct EscalationHistoryView: View {
     
     private var headerView: some View {
         VStack(alignment: .leading, spacing: 8) {
-//            Text(StaticContent.EscalationHistory.getInvoiceNumber(invoiceNumber: invoice.invoiceNumber))
             Text (StaticContent.EscalationHistory.getDetails(key: 1, value: invoice.invoiceNumber))
                 .font(.headline)
-            
-//            Text("Client \(invoice.clientName)")
             Text(StaticContent.EscalationHistory.getDetails(key: 2, value: invoice.displayName))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -150,12 +147,14 @@ struct EscalationHistoryView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             }
-            
-            // 🔥 NEW: Status / Next Step (placeholder logic)
             if let latest = sortedEvents.first {
                 if latest.type == .paid {
                     Text(StaticContent.EscalationHistory.paidStatus)
-                } else {
+                }else if latest.type == .archived{
+                    Text(StaticContent.EscalationHistory.archiveStatus)
+                }
+                
+                else {
                     Text(StaticContent.EscalationHistory.notYetDue(displayName: latest.stage?.displayName))
                 }
             }

@@ -238,7 +238,7 @@ final class EscalationReportPDFService {
         
         drawText(
             StaticContent.EscalationReportPDF.reportTitle,
-            x: 420,
+            x: 400,
             y: 50,
             font: .boldSystemFont(ofSize: 24)
         )
@@ -247,14 +247,14 @@ final class EscalationReportPDFService {
             StaticContent.EscalationReportPDF.generatedOn(
                 dateText: report.generatedAt.formatted(date: .abbreviated, time: .omitted)
             ),
-            x: 420,
+            x: 400,
             y: 85,
             font: .systemFont(ofSize: 12)
         )
 
         drawText(
             StaticContent.EscalationReportPDF.referenceNumber(invoiceNumber: report.invoiceNumber),
-            x: 420,
+            x: 400,
             y: 105,
             font: .systemFont(ofSize: 12)
         )

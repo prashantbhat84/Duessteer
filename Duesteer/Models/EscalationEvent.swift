@@ -21,6 +21,7 @@ enum EscalationEventType: String, Codable {
     case disputeRaised
     case disputeResolved
     case paymentPromiseMissed
+
 }
 
 enum EscalationEventReason: String, Codable {

@@ -97,11 +97,13 @@ final class Invoice {
             for: promisedPaymentDate
         )
 
-        guard let brokenDay = calendar.date(
-            byAdding: .day,
-            value: 1,
-            to: promisedDay
-        ) else {
+        guard
+            let brokenDay = calendar.date(
+                byAdding: .day,
+                value: 1,
+                to: promisedDay
+            )
+        else {
             return promisedPaymentDate
         }
 
@@ -142,7 +144,7 @@ final class Invoice {
 
     var hasResolvedDisputeAtCurrentStage: Bool {
         guard hasUsedDisputeFlow,
-              let disputeStage = disputeConsumedAtStage
+            let disputeStage = disputeConsumedAtStage
         else {
             return false
         }
@@ -158,8 +160,8 @@ final class Invoice {
 
     func resumeExpiredPromiseIfNeeded(now: Date = Date()) -> Bool {
         guard isPaused,
-              pauseReason == .clientRequestedExtension,
-              isPromiseBroken(at: now)
+            pauseReason == .clientRequestedExtension,
+            isPromiseBroken(at: now)
         else {
             return false
         }
@@ -188,7 +190,7 @@ final class Invoice {
                 StaticContent.InvoiceList.emailLabel:
                     UserDefaults.standard.string(
                         forKey: StaticContent.InvoiceList.userEmailDefaultsKey
-                    ) ?? "",
+                    ) ?? ""
             ]
         )
 
@@ -234,13 +236,13 @@ final class Invoice {
         var escalationInterval: Int {
             let config = EscalationConfigStore.shared
             switch self {
-            case .newClient: // Normal (N) Table
+            case .newClient:  // Normal (N) Table
                 return config.newClientCoolDown
-            case .paysOnTime: // Patient (P) Table
+            case .paysOnTime:  // Patient (P) Table
                 return config.paysOnTimeClientCoolDown
-            case .paysLate: // Decisive (D) Table
+            case .paysLate:  // Decisive (D) Table
                 return config.paysLateClientCoolDown
-            case .hardToReach: // High Priority (H) Table
+            case .hardToReach:  // High Priority (H) Table
                 return config.hardToReachClientCoolDown
             }
         }
@@ -283,7 +285,9 @@ final class Invoice {
                 [invoiceID, invNumber, formattedAmount, nextDateForEscalation]
                 granted in
                 guard granted else {
-                    AnalyticsManager.shared.logError(StaticContent.Invoice.notificationPermissionDeniedLog)
+                    AnalyticsManager.shared.logError(
+                        StaticContent.Invoice.notificationPermissionDeniedLog
+                    )
                     return
                 }
                 NotificationManager.shared.cancel(
@@ -361,7 +365,9 @@ final class Invoice {
                 [invoiceID, invNumber, formattedAmount, nextDateForEscalation]
                 granted in
                 guard granted else {
-                    AnalyticsManager.shared.logError(StaticContent.Invoice.notificationPermissionDeniedLog)
+                    AnalyticsManager.shared.logError(
+                        StaticContent.Invoice.notificationPermissionDeniedLog
+                    )
                     return
                 }
                 NotificationManager.shared.cancel(
@@ -404,7 +410,7 @@ final class Invoice {
 
     func resolveDisputeAndResumeEscalation() {
         guard isPaused,
-              pauseReason == .dispute
+            pauseReason == .dispute
         else {
             return
         }
@@ -455,7 +461,7 @@ final class Invoice {
         disputeConsumedAtStage = nil
         isPaused = true
         pauseReason = .dispute
-        pauseUntil = nil // No auto-resume date
+        pauseUntil = nil  // No auto-resume date
         pausedAt = Date()
         let event = EscalationEvent(
             type: .disputeRaised,
@@ -666,10 +672,15 @@ final class Invoice {
 
         Task { @MainActor in
             NotificationManager.shared.hasPermission {
-                [invoiceID, notificationTitle, notificationBody, nextDateForEscalation]
+                [
+                    invoiceID, notificationTitle, notificationBody,
+                    nextDateForEscalation
+                ]
                 granted in
                 guard granted else {
-                    AnalyticsManager.shared.logError(StaticContent.Invoice.notificationPermissionDeniedLog)
+                    AnalyticsManager.shared.logError(
+                        StaticContent.Invoice.notificationPermissionDeniedLog
+                    )
                     return
                 }
                 if let nextDate = nextDateForEscalation {
@@ -695,13 +706,24 @@ final class Invoice {
         deletedAt = Date()
         archiveCategory = reason
         archiveNote = note
-        let event = EscalationEvent(
-            type: .archived,
-            messagePreview: StaticContent.AddInvoice.archivedInvoiceMessage
-        )
+        let event: EscalationEvent
 
+        if reason == .externalHelpRequired {
+            let completedEvent = EscalationEvent(
+                type: .archived,
+                messagePreview: StaticContent.AddInvoice.externalHelpRequired
+            )
+            completedEvent.invoice = self
+            escalationEvents.append(completedEvent)
+        }
+            event = EscalationEvent(
+                type: .archived,
+                messagePreview: StaticContent.AddInvoice.archivedInvoiceMessage
+            )
+        
         event.invoice = self
         escalationEvents.append(event)
+
     }
 
     @MainActor func markAsPaid() {
@@ -747,7 +769,9 @@ final class Invoice {
     /// Preferred display name: the organization/company when present,
     /// otherwise the client's name.
     var displayName: String {
-        if let companyName, !companyName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        if let companyName,
+            !companyName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        {
             return companyName
         }
         return clientName
@@ -768,4 +792,3 @@ final class EscalationConfigStore: @unchecked Sendable {
     var paysLateClientCoolDown = 2
     var hardToReachClientCoolDown = 1
 }
-
