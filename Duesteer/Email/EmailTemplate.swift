@@ -6,7 +6,12 @@
 //
 import Foundation
 
-let formalDemandDeadlineDays = 7
+/// Days a client is given to settle a formal demand. Sourced from AppConfig
+/// (`formal_demand_deadline_days`) via the runtime store, falling back to the
+/// seeded default until the remote value is loaded.
+var formalDemandDeadlineDays: Int {
+    EscalationConfigStore.shared.formalDemandDeadlineDays
+}
 
 func formalDemandPaymentDeadline(
     from date: Date = Date(),

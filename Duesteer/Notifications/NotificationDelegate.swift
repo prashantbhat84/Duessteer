@@ -44,21 +44,12 @@ final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
                 userInfo[NotificationUserInfoKey.invoiceId] as? String,
             let invoiceId = UUID(uuidString: invoiceIdString)
         else {
-            NotificationFlowLog.log(
-                "didReceive: tap with no valid invoiceId — ignoring"
-            )
+            
             completionHandler()
             return
         }
 
-        NotificationFlowLog.log(
-            "didReceive: notification tapped for invoiceId=\(invoiceId)"
-        )
-
         Task { @MainActor in
-            NotificationFlowLog.log(
-                "didReceive: routing to openInvoice invoiceId=\(invoiceId)"
-            )
             NotificationNavigationRouter.shared.openInvoice(
                 invoiceId: invoiceId
             )

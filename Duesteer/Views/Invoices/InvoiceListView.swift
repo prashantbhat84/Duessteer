@@ -244,27 +244,14 @@ struct InvoiceListView: View {
             return
         }
 
-        NotificationFlowLog.log(
-            "openPending: entry pendingInvoiceId=\(invoiceId), "
-                + "loadedInvoices=\(invoices.count)"
-        )
-
         guard let invoice = invoices.first(
             where: { $0.id == invoiceId }
         ) else {
-            // The @Query has not loaded this invoice yet (cold launch).
-            // A later re-invocation once it is available will retry.
-            NotificationFlowLog.log(
-                "openPending: invoice not yet in @Query — awaiting load"
-            )
             return
         }
 
         // Do not open invoices that have already been archived/deleted.
         guard invoice.deletedAt == nil else {
-            NotificationFlowLog.log(
-                "openPending: invoice \(invoiceId) is archived/deleted — skip"
-            )
             return
         }
 
@@ -272,16 +259,7 @@ struct InvoiceListView: View {
         // view, so an expired promise pause is resumed and the correct
         // CTA is available the moment the destination appears — never
         // dependent on notification timing or a later refresh tick.
-        NotificationFlowLog.log(
-            "openPending: pre-reconcile isPaused=\(invoice.isPaused), "
-                + "pauseReason=\(invoice.pauseReason.map(\.rawValue) ?? "nil"), "
-                + "promiseBroken=\(invoice.isPromiseBroken())"
-        )
         reconcileExpiredPromisePauses()
-        NotificationFlowLog.log(
-            "openPending: post-reconcile isPaused=\(invoice.isPaused) "
-                + "(target reconciled & saved before navigation)"
-        )
 
         // Close anything that could cover the destination.
         showingAddInvoice = false
@@ -293,9 +271,6 @@ struct InvoiceListView: View {
         // some previous navigation state.
         navigationPath = NavigationPath()
         navigationPath.append(invoice)
-        NotificationFlowLog.log(
-            "openPending: navigated to invoice \(invoiceId)"
-        )
         notificationRouter.clearPendingInvoice()
     }
 
@@ -309,17 +284,11 @@ struct InvoiceListView: View {
         }
 
         guard didChange else {
-            NotificationFlowLog.log(
-                "reconcile: no expired promise pauses to resume"
-            )
             return
         }
 
         do {
             try context.save()
-            NotificationFlowLog.log(
-                "reconcile: resumed expired promise pause(s) and saved context"
-            )
         } catch {
             AnalyticsManager.shared.logError(
                 error.localizedDescription,

@@ -43,11 +43,6 @@ struct InvoiceDetailView: View {
         // correct on the very first frame, not after onAppear.
         let model = EscalationViewModel(invoice: invoice)
         _viewModel = State(initialValue: model)
-        NotificationFlowLog.log(
-            "detail.init: invoice=\(invoice.id) isPaused=\(invoice.isPaused) "
-                + "canEscalate=\(model.recoveryState?.canEscalate ?? false) "
-                + "status=\(String(describing: model.recoveryState?.status))"
-        )
     }
 
     let timer = Timer.publish(every: 5, on: .main, in: .common).autoconnect()
@@ -638,13 +633,6 @@ struct InvoiceDetailView: View {
         }
 
         viewModel?.refreshState()
-
-        NotificationFlowLog.log(
-            "detail.refresh: didResume=\(didResume) "
-                + "isPaused=\(invoice.isPaused) "
-                + "canEscalate=\(viewModel?.recoveryState?.canEscalate ?? false) "
-                + "status=\(String(describing: viewModel?.recoveryState?.status))"
-        )
     }
 
     private func onAppearLogic() {

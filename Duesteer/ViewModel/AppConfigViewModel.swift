@@ -34,6 +34,7 @@ final class AppConfigViewModel {
     var paysOnTimeClientCoolDown: Int = 0
     var paysLateClientCoolDown: Int = 0
     var hardToReachClientCoolDown: Int = 0
+    var formalDemandDeadlineDays: Int = 0
 
 
     func load(config: AppConfig) {
@@ -59,6 +60,7 @@ final class AppConfigViewModel {
         paysOnTimeClientCoolDown = config.paysOnTimeClientCoolDown
         paysLateClientCoolDown = config.paysLateClientCoolDown
         hardToReachClientCoolDown = config.hardToReachClientCoolDown
+        formalDemandDeadlineDays = config.formalDemandDeadlineDays
 
         applyEscalationCooldowns()
     }
@@ -72,6 +74,7 @@ final class AppConfigViewModel {
         if paysOnTimeClientCoolDown > 0 { store.paysOnTimeClientCoolDown = paysOnTimeClientCoolDown }
         if paysLateClientCoolDown > 0 { store.paysLateClientCoolDown = paysLateClientCoolDown }
         if hardToReachClientCoolDown > 0 { store.hardToReachClientCoolDown = hardToReachClientCoolDown }
+        if formalDemandDeadlineDays > 0 { store.formalDemandDeadlineDays = formalDemandDeadlineDays }
     }
     func setAppName() {
         let appName =

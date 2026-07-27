@@ -64,6 +64,7 @@ struct AppConfig: Decodable {
     let paysOnTimeClientCoolDown: Int
     let paysLateClientCoolDown: Int
     let hardToReachClientCoolDown: Int
+    let formalDemandDeadlineDays: Int
 }
 
 private struct AppConfigRow: Decodable {
@@ -86,93 +87,142 @@ final class SupabaseManager {
         )
     }
 
-    func deleteUserAccount(email: String) async throws -> Bool {
-        do {
-            try await client
-                .from(StaticContent.Supabase.usersTable)
-                .delete()
-                .eq(StaticContent.Supabase.emailColumn, value: email)
-                .execute()
+    private struct DeleteUserRequest: Encodable {
+        let email: String
+    }
 
-            return true
+    private struct DeleteUserResponse: Decodable {
+        let success: Bool
+    }
+    private struct UpdateFreeQuotaRequest: Encodable {
+        let email: String
+    }
+
+    private struct UpdateFreeQuotaResponse: Decodable {
+        let success: Bool
+    }
+    private struct FetchFreeQuotaRequest: Encodable {
+        let email: String
+    }
+
+    private struct FetchFreeQuotaResponse: Decodable {
+        let freeQuotaExhausted: Bool
+
+        enum CodingKeys: String, CodingKey {
+            case freeQuotaExhausted = "free_quota_exhausted"
+        }
+    }
+    private struct RefreshSubscriptionStatusRequest: Encodable {
+        let email: String
+    }
+
+    private struct RefreshSubscriptionStatusResponse: Decodable {
+        let isPremium: Bool
+
+        enum CodingKeys: String, CodingKey {
+            case isPremium = "is_premium"
+        }
+    }
+    func deleteUserAccount(email: String) async throws -> Bool {
+        let request = DeleteUserRequest(
+            email: email
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .lowercased()
+        )
+
+        do {
+            let response: DeleteUserResponse =
+                try await client.functions.invoke(
+                    "deleteUserAccount",
+                    options: FunctionInvokeOptions(
+                        body: request
+                    )
+                )
+
+            return response.success
         } catch {
-            // If any error occurs during delete, return false
             return false
         }
     }
-
     func createOrUpdateUser(
         email: String,
         name: String
     ) async throws -> UserResponse {
-        let user = UserDTO(
-            email: email,
-            name: name
-        )
-
-        let response =
-            try await client
-            .from(StaticContent.Supabase.usersTable)
-            .upsert(
-                user,
-                onConflict: StaticContent.Supabase.emailColumn
+        let request = UserDTO(
+                email: email
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                    .lowercased(),
+                name: name
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
             )
-            .select()
-            .single()
-            .execute()
 
-        let decodedUser = try JSONDecoder()
-            .decode(
-                UserResponse.self,
-                from: response.data
+            let user: UserResponse = try await client.functions.invoke(
+                "createOrUpdateUser",
+                options: FunctionInvokeOptions(
+                    body: request
+                )
             )
-        return decodedUser
+
+            return user
     }
-
-    func refreshSubscriptionStatus(email: String) async throws -> Bool {
-        // Fetch the user row matching the email and return premium status
-        let response =
-            try await client
-            .from(StaticContent.Supabase.usersTable)
-            .select()
-            .eq(StaticContent.Supabase.emailColumn, value: email)
-            .single()
-            .execute()
-
-        let user = try JSONDecoder().decode(
-            UserResponse.self,
-            from: response.data
+    func refreshSubscriptionStatus(
+        email: String
+    ) async throws -> Bool {
+        let request = RefreshSubscriptionStatusRequest(
+            email: email
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .lowercased()
         )
-        return user.isPremium
+
+        let response: RefreshSubscriptionStatusResponse =
+            try await client.functions.invoke(
+                "updateSubscriptionStatus",
+                options: FunctionInvokeOptions(
+                    body: request
+                )
+            )
+
+        return response.isPremium
     }
-
-    func fetchFreeQuotaExhausted(email: String) async throws -> Bool {
-        // Fetch the user row matching the email and return the free-quota flag.
-        let response =
-            try await client
-            .from(StaticContent.Supabase.usersTable)
-            .select()
-            .eq(StaticContent.Supabase.emailColumn, value: email)
-            .single()
-            .execute()
-
-        let user = try JSONDecoder().decode(
-            UserResponse.self,
-            from: response.data
+    func fetchFreeQuotaExhausted(
+        email: String
+    ) async throws -> Bool {
+        let request = FetchFreeQuotaRequest(
+            email: email
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .lowercased()
         )
-        return user.freeQuotaExhausted
-    }
 
+        let response: FetchFreeQuotaResponse =
+            try await client.functions.invoke(
+                "fetchFreeQuotaExhausted",
+                options: FunctionInvokeOptions(
+                    body: request
+                )
+            )
+
+        return response.freeQuotaExhausted
+    }
     func updateFreeQuotaExhausted(
-        email: String,
-        value: Bool
+        email: String
     ) async throws {
-        // Push the free-quota flag for the user row matching the email.
-        try await client
-            .from(StaticContent.Supabase.usersTable)
-            .update([StaticContent.Supabase.freeQuotaExhaustedColumn: value])
-            .eq(StaticContent.Supabase.emailColumn, value: email)
-            .execute()
+        let request = UpdateFreeQuotaRequest(
+            email: email
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .lowercased()
+        )
+
+        let response: UpdateFreeQuotaResponse =
+            try await client.functions.invoke(
+                "updateFreeQuotaExhausted",
+                options: FunctionInvokeOptions(
+                    body: request
+                )
+            )
+
+        guard response.success else {
+            throw URLError(.cannotParseResponse)
+        }
     }
 
     func getConfig() async throws -> AppConfig {
@@ -250,7 +300,11 @@ final class SupabaseManager {
             hardToReachClientCoolDown: Int(
                 configMap[StaticContent.Supabase.hardToReachClientCoolDownKey]
                     ?? ""
-            ) ?? 0
+            ) ?? 0,
+            formalDemandDeadlineDays: Int(
+                configMap[StaticContent.Supabase.formalDemandDeadlineDaysKey]
+                    ?? ""
+            ) ?? StaticContent.Supabase.formalDemandDeadlineDaysDefault
         )
     }
 }

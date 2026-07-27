@@ -791,4 +791,9 @@ final class EscalationConfigStore: @unchecked Sendable {
     var paysOnTimeClientCoolDown = 5
     var paysLateClientCoolDown = 2
     var hardToReachClientCoolDown = 1
+
+    /// Days a client is given to settle a formal demand before the external
+    /// escalation action date. Seeded default survives until the remote value
+    /// (`formal_demand_deadline_days`) is loaded via AppConfig.
+    var formalDemandDeadlineDays = 7
 }

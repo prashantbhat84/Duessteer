@@ -685,7 +685,7 @@ enum StaticContent {
         static let dueSteerDisclaimerIcon = "info.circle.fill"
         static let dueSteerDisclaimer = "Important Information"
         static let dueSteerDescription =
-            "Duesteer provides a guided escalation process and does not provide legal, acounting or debt recovery advice. Consider local laws, your agreement and appropriate  professional advice before taking further action."
+            "Duesteer provides a guided escalation process and does not provide legal, accounting or debt recovery advice. Consider local laws, your agreement and appropriate  professional advice before taking further action."
     }
 
     /// Invoice Metrics component
@@ -932,6 +932,8 @@ enum StaticContent {
             "escalation_cooldown_days_pays_late"
         static let hardToReachClientCoolDownKey =
             "escalation_cooldown_days_hard_to_reach"
+        static let formalDemandDeadlineDaysKey = "formal_demand_deadline_days"
+        static let formalDemandDeadlineDaysDefault = 7
     }
 
     /// SubscriptionManager — StoreKit product identifiers

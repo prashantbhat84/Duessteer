@@ -66,8 +66,8 @@ final class UserViewModel {
     func setFreeQuotaExhausted(_ exhausted: Bool) async throws {
         updateFreeQuotaExhausted(exhausted)
         try await SupabaseManager.shared.updateFreeQuotaExhausted(
-            email: email,
-            value: exhausted
+            email: email
+//            value: exhausted
         )
     }
 
@@ -86,7 +86,7 @@ final class UserViewModel {
         if effectiveValue, !remoteValue {
             try await SupabaseManager.shared.updateFreeQuotaExhausted(
                 email: email,
-                value: true
+//                value: true
             )
         }
     }
