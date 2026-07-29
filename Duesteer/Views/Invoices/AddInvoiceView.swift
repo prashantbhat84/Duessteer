@@ -24,16 +24,18 @@ struct AddInvoiceView: View {
 
     var currencySymbol: String {
         AppCurrency.symbol
-    } 
+    }
 
     var isAmountValid: Bool {
         guard let amount else { return false }
         return amount > 0
     }
+
     var isClientNameValid: Bool {
         let name = clientName.trimmingCharacters(in: .whitespaces)
         return name.count >= 2
     }
+
     var isInvoiceNumberValid: Bool {
         let number = invoiceNumber.trimmingCharacters(in: .whitespaces)
         return number.count >= 3
@@ -48,6 +50,18 @@ struct AddInvoiceView: View {
         NavigationStack {
             Form {
                 // MARK: - Client Details
+
+                HStack(alignment: .center, spacing: 8) {
+                    Image(systemName: StaticContent.ResolveDisputeModal.infoCircleImage)
+                        .foregroundStyle(.blue)
+
+                    Text(StaticContent.AddInvoice.requiredLabel)
+                        .fontWeight(.semibold)
+                        +
+                        Text(StaticContent.AddInvoice.requiredMessage)
+                }
+                .font(.footnote)
+                .foregroundStyle(.primary)
 
                 Section {
                     VStack(alignment: .leading, spacing: 4) {
@@ -168,7 +182,7 @@ struct AddInvoiceView: View {
                                 StaticContent.AddInvoice.amountPlaceHolderText,
                                 value: $amount,
                                 format: .number.precision(
-                                    .fractionLength(0...2)
+                                    .fractionLength(0 ... 2)
                                 )
                             )
                             .keyboardType(.decimalPad)
@@ -250,6 +264,7 @@ struct AddInvoiceView: View {
             }
         }
     }
+
     private func isEmailValid(_ email: String) -> Bool {
         let trimmed = email.trimmingCharacters(in: .whitespaces)
         let regex = #"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"#
@@ -257,6 +272,7 @@ struct AddInvoiceView: View {
             with: trimmed
         )
     }
+
     func validateEmail() {
         let email = clientEmail.trimmingCharacters(in: .whitespaces)
 
@@ -267,6 +283,7 @@ struct AddInvoiceView: View {
 
         emailError = isEmailValid(email) ? nil : StaticContent.AddInvoice.invalidEmailMessage
     }
+
     private func overdueNotificationDate(
         dueDate: Date,
         gracePeriod: Int
@@ -309,20 +326,19 @@ struct AddInvoiceView: View {
             dueDate: dueDate,
             gracePeriod: gracePeriod,
             clientType: clientType
-
         )
         modelContext.insert(invoice)
         if subscriptionManager.hasActiveSubscription {
             invoice.escalationUnlocked = true
-        } else if !userViewModel.freeQuotaExhausted && userViewModel.usedWorkflowCount < appConfig.freeInvoiceLimit {
+        } else if !userViewModel.freeQuotaExhausted, userViewModel.usedWorkflowCount < appConfig.freeInvoiceLimit {
             invoice.escalationUnlocked = true
-            userViewModel.increaseUsedWorkflowCount(freeWorkFlowLimit:appConfig.freeInvoiceLimit)
+            userViewModel.increaseUsedWorkflowCount(freeWorkFlowLimit: appConfig.freeInvoiceLimit)
         } else {
             invoice.escalationUnlocked = false
         }
 
         invoice.addCreatedEvent()
-        
+
         // Compute app name on the main actor to avoid crossing isolation boundaries inside Task
         let fallbackAppName = StaticContent.AddInvoice.fallbackAppName
         let computedAppName: String = (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? fallbackAppName
@@ -363,19 +379,17 @@ struct AddInvoiceView: View {
                 invoiceId: invoice.id
             )
         }
-       
+
         AnalyticsManager.shared.capture(.invoiceCreated, screen: .addInvoice, properties: [
-            StaticContent.InvoiceList.emailLabel : userViewModel.email,
+            StaticContent.InvoiceList.emailLabel: userViewModel.email,
             StaticContent.InvoiceList.screenLabel: StaticContent.AddInvoice.screenLabelValue,
             StaticContent.postHogScreenLabel: StaticContent.AddInvoice.postHogLabelValue,
             StaticContent.AddInvoice.amount: "\(invoice.amount)",
             StaticContent.currency: invoice.currency.description,
             StaticContent.postHogInvoiceNumber: invoice.invoiceNumber,
-            StaticContent.freeInvoiceCount: "\(userViewModel.usedWorkflowCount)"
-        ]
-        )
-        
+            StaticContent.freeInvoiceCount: "\(userViewModel.usedWorkflowCount)",
+        ])
+
         dismiss()
     }
 }
-

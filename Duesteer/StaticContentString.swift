@@ -145,6 +145,8 @@ enum StaticContent {
         static let helperTextforPaymentBehavior = "Helps suggest follow-ups"
         static let days = "days"
         static let externalHelpRequired = "Guided escalation completed"
+        static let requiredLabel = "Required :"
+        static let requiredMessage = "Client name, email, invoice number, and amount."
         static func addInvoiceCreatedEventMessage(
             clientName: String,
             formattedAmount _: String
@@ -555,6 +557,7 @@ enum StaticContent {
         static let reportBugTitle = "Report a Bug"
         static let reportBugIcon = "ladybug.fill"
         static let reportBugSubtitle = "Something not working as expected?"
+        static let deletingAccountMessage = "Deleting account and data..."
     }
 
     /// Setup Screen

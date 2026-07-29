@@ -7,7 +7,6 @@ struct InvoiceListView: View {
     @State private var selectedFilter: InvoiceFilter = .all
     @State private var showSettings = false
     @State private var navigationPath = NavigationPath()
-    @State private var userViewModel = UserViewModel()
     @State private var showPayWall = false
 
     @Environment(\.modelContext) private var context
@@ -15,6 +14,8 @@ struct InvoiceListView: View {
     @Environment(\.requestReview) private var requestReview
     @Environment(AppConfigViewModel.self)
     private var appConfigViewModel
+    @Environment(UserViewModel.self)
+    private var userViewModel
 
     @State private var notificationRouter =
         NotificationNavigationRouter.shared

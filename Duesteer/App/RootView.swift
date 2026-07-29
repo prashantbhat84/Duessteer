@@ -37,6 +37,9 @@ struct RootView: View {
     var body: some View {
         NavigationStack {
             switch appState.route {
+            case .launching:
+                ProgressView()
+
             case .setup:
                 SetupView()
 

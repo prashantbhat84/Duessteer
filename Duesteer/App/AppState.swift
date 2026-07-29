@@ -9,6 +9,7 @@ import Combine
 import SwiftUI
 
 enum AppRoute: Hashable {
+    case launching
     case setup
     case invoices
     case escalationLadder(Invoice)
@@ -16,5 +17,5 @@ enum AppRoute: Hashable {
 }
 
 final class AppState: ObservableObject {
-    @Published var route: AppRoute = .invoices
+    @Published var route: AppRoute = .launching
 }

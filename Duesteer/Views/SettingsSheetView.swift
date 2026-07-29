@@ -6,28 +6,25 @@
 //
 
 import Foundation
-import SwiftUI
 import SwiftData
+import SwiftUI
 import UserNotifications
 
-// Local error to represent delete account failures specific to this view
+/// Local error to represent delete account failures specific to this view
 private enum DeleteAccountError: Error {
     case missingEmail
     case remoteDeleteFailed
 }
 
-
 enum AppInfo {
-
     static var versionString: String {
-
         let version =
             Bundle.main.infoDictionary?[StaticContent.settings.version]
-            as? String ?? StaticContent.unknown
+                as? String ?? StaticContent.unknown
 
         let build =
             Bundle.main.infoDictionary?[StaticContent.settings.build]
-            as? String ?? StaticContent.unknown
+                as? String ?? StaticContent.unknown
 
         return "\(version) (\(build))"
     }
@@ -55,6 +52,7 @@ struct SettingsSheetView: View {
     @State private var selectedEmailDraft: EmailDraft?
     @State private var showEmailComposer = false
     @State private var showEmailCopiedAlert = false
+    @State private var isDeleting = false
     private func openSupportEmail(_ type: SupportEmailType) {
         let supportEmail = appConfigViewModel.supportEmail
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -107,6 +105,7 @@ struct SettingsSheetView: View {
             showEmailCopiedAlert = true
         }
     }
+
     @MainActor
     private func deleteAllLocalAppData() throws {
         let events = try modelContext.fetch(FetchDescriptor<EscalationEvent>())
@@ -121,20 +120,20 @@ struct SettingsSheetView: View {
 
         try modelContext.save()
     }
+
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 28) {
+                     accountSection
 
-                    accountSection
+                     subscriptionSection
 
-                    subscriptionSection
+                     supportSection
 
-                    supportSection
+                     legalSection
 
-                    legalSection
-
-                    aboutSection
+                     aboutSection
 
                     dangerZoneSection
                 }
@@ -144,43 +143,91 @@ struct SettingsSheetView: View {
             }
             .navigationTitle(StaticContent.settings.screenTitle)
             .navigationBarTitleDisplayMode(.large)
+            .overlay {
+                if isDeleting {
+                    ZStack {
+                        Color.black
+                            .opacity(0.25)
+                            .ignoresSafeArea()
+
+                        VStack(spacing: 12) {
+                            ProgressView()
+                                .controlSize(.large)
+
+                            Text(StaticContent.settings.deletingAccountMessage)
+                                .font(.headline)
+                        }
+                        .padding(24)
+                        .background(
+                            .regularMaterial,
+                            in: RoundedRectangle(cornerRadius: 16)
+                        )
+                    }
+                    .allowsHitTesting(true)
+                }
+            }
             .alert(
                 StaticContent.settings.deleteAccount,
                 isPresented: $showDeleteConfirmation
             ) {
-
                 Button(StaticContent.AddInvoice.cancelButton, role: .cancel) {}
 
-                Button(StaticContent.settings.deleteButton, role: .destructive) {
-                    // Perform async work from a synchronous button action
-                    Task {
+                Button(
+                    StaticContent.settings.deleteButton,
+                    role: .destructive
+                ) {
+                    isDeleting = true
+
+                    Task { @MainActor in
+                        defer {
+                            isDeleting = false
+                        }
+
                         do {
-                            let email = userViewModel.email.trimmingCharacters(in: .whitespacesAndNewlines)
+                            let email = userViewModel.email
+                                .trimmingCharacters(in: .whitespacesAndNewlines)
+
                             guard !email.isEmpty else {
                                 throw DeleteAccountError.missingEmail
                             }
-                            let deletedUserResponse = try await SupabaseManager.shared.deleteUserAccount(email: userViewModel.email)
+
+                            let deletedUserResponse =
+                                try await SupabaseManager.shared.deleteUserAccount(
+                                    email: email
+                                )
+
                             guard deletedUserResponse else {
                                 throw DeleteAccountError.remoteDeleteFailed
                             }
+
                             userViewModel.clearLocalUser()
+
                             do {
-                              try deleteAllLocalAppData()
-                            } catch{
-                                AnalyticsManager.shared.logError(error.localizedDescription)
+                                try deleteAllLocalAppData()
+                            } catch {
+                                AnalyticsManager.shared.logError(
+                                    error.localizedDescription
+                                )
                             }
-                            UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
-                            UNUserNotificationCenter.current().removeAllDeliveredNotifications()
-                            showDeleteConfirmation = false
+
+                            UNUserNotificationCenter.current()
+                                .removeAllPendingNotificationRequests()
+
+                            UNUserNotificationCenter.current()
+                                .removeAllDeliveredNotifications()
+
                             dismiss()
-                            
+
                         } catch {
-                            // Handle error appropriately (log/capture or show an alert)
-                            AnalyticsManager.shared.capture(.supabaseApiError, screen: .settings, properties: [
-                                "context": "delete_user_account",
-                                "message": String(describing: error.localizedDescription),
-                                "email": userViewModel.email
-                            ])
+                            AnalyticsManager.shared.capture(
+                                .supabaseApiError,
+                                screen: .settings,
+                                properties: [
+                                    "context": "delete_user_account",
+                                    "message": error.localizedDescription,
+                                    "email": userViewModel.email,
+                                ]
+                            )
                         }
                     }
                 }
@@ -190,7 +237,6 @@ struct SettingsSheetView: View {
                     StaticContent.settings.deleteMessage
                 )
             }
-
         }
         .alert(StaticContent.settings.emailCopiedAlertTitle, isPresented: $showEmailCopiedAlert) {
             Button(StaticContent.settings.okButton, role: .cancel) {}
@@ -211,21 +257,16 @@ struct SettingsSheetView: View {
                     selectedEmailDraft = nil
                 }
             }
-
         }
     }
-
 }
 
 // MARK: - Sections
 
-extension SettingsSheetView {
-
-    fileprivate var accountSection: some View {
+private extension SettingsSheetView {
+    var accountSection: some View {
         section(StaticContent.settings.account) {
-
             HStack(spacing: 12) {
-
                 Image(systemName: StaticContent.settings.emailIconImage)
                     .font(.title3)
                     .foregroundStyle(.white)
@@ -245,17 +286,14 @@ extension SettingsSheetView {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-
             }
             .padding()
         }
     }
 
-    fileprivate var subscriptionSection: some View {
+    var subscriptionSection: some View {
         section(StaticContent.settings.subscriptionTitle) {
-
             VStack(spacing: 0) {
-
                 HStack {
                     Text(StaticContent.settings.currentPlan)
                     Spacer()
@@ -293,11 +331,9 @@ extension SettingsSheetView {
         }
     }
 
-    fileprivate var supportSection: some View {
+    var supportSection: some View {
         section(StaticContent.settings.supportTitle) {
-
             VStack(spacing: 0) {
-
                 Button {
                     openSupportEmail(.support)
                 } label: {
@@ -341,14 +377,10 @@ extension SettingsSheetView {
         }
     }
 
-    fileprivate var legalSection: some View {
-
+    var legalSection: some View {
         section(StaticContent.settings.legal) {
-
             VStack(spacing: 0) {
-
                 Button {
-
                     if let url = URL(
                         string: appConfigViewModel.privacyPolicyURL
                     ) {
@@ -374,7 +406,6 @@ extension SettingsSheetView {
                         icon: StaticContent.settings.termsImage,
                         color: .orange,
                         title: StaticContent.settings.termsOfService
-
                     )
                 }
                 .buttonStyle(.plain)
@@ -382,11 +413,9 @@ extension SettingsSheetView {
         }
     }
 
-    fileprivate var aboutSection: some View {
+    var aboutSection: some View {
         section(StaticContent.settings.aboutTitle) {
-
             HStack {
-
                 Image(
                     systemName: StaticContent.ResolveDisputeModal
                         .infoCircleImage
@@ -409,13 +438,11 @@ extension SettingsSheetView {
         }
     }
 
-    fileprivate var dangerZoneSection: some View {
+    var dangerZoneSection: some View {
         section(StaticContent.settings.dangerZoneTitle) {
-
             Button {
                 showDeleteConfirmation = true
             } label: {
-
                 Text(StaticContent.settings.deleteAccount)
                     .fontWeight(.medium)
                     .foregroundStyle(.red)
@@ -430,16 +457,12 @@ extension SettingsSheetView {
 
 // MARK: - Premium Views
 
-extension SettingsSheetView {
-
-    fileprivate var freeContent: some View {
-
+private extension SettingsSheetView {
+    var freeContent: some View {
         Button {
             onUpgradeTapped()
         } label: {
-
             HStack(alignment: .top, spacing: 12) {
-
                 Image(systemName: StaticContent.paywall.paywallCrownImage)
                     .foregroundStyle(.white)
                     .frame(width: 46, height: 46)
@@ -447,7 +470,6 @@ extension SettingsSheetView {
                     .clipShape(RoundedRectangle(cornerRadius: 12))
 
                 VStack(alignment: .leading, spacing: 8) {
-
                     Text(StaticContent.settings.premiumUpgradeText)
                         .font(.title3)
                         .fontWeight(.bold)
@@ -477,10 +499,8 @@ extension SettingsSheetView {
         .padding()
     }
 
-    fileprivate var premiumContent: some View {
-
+    var premiumContent: some View {
         HStack {
-
             Image(systemName: StaticContent.settings.premiumContentImage)
                 .foregroundStyle(.green)
 
@@ -494,15 +514,12 @@ extension SettingsSheetView {
 
 // MARK: - Reusable Components
 
-extension SettingsSheetView {
-
-    fileprivate func section<Content: View>(
+private extension SettingsSheetView {
+    func section<Content: View>(
         _ title: String,
         @ViewBuilder content: () -> Content
     ) -> some View {
-
         VStack(alignment: .leading, spacing: 6) {
-
             Text(title)
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -513,15 +530,13 @@ extension SettingsSheetView {
         }
     }
 
-    fileprivate func settingsRow(
+    func settingsRow(
         icon: String,
         color: Color,
         title: String,
         subtitle: String? = nil
     ) -> some View {
-
         HStack(spacing: 12) {
-
             Image(systemName: icon)
                 .foregroundStyle(.white)
                 .frame(width: 42, height: 42)
@@ -529,7 +544,6 @@ extension SettingsSheetView {
                 .clipShape(RoundedRectangle(cornerRadius: 10))
 
             VStack(alignment: .leading, spacing: 2) {
-
                 Text(title)
                     .font(.headline)
 
@@ -549,4 +563,3 @@ extension SettingsSheetView {
         .padding()
     }
 }
-
