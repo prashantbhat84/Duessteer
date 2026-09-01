@@ -23,7 +23,12 @@ final class AnalyticsManager {
         config.personProfiles = .identifiedOnly
         config.captureScreenViews = false
         config.captureElementInteractions = false
-        config.sessionReplay = false
+        config.sessionReplay = true
+        config.sessionReplayConfig.screenshotMode = true
+       
+       
+        
+
 
         config.setBeforeSend { event in
             for key in StaticContent.Analytics.blockedPropertyKeys {
@@ -39,15 +44,15 @@ final class AnalyticsManager {
     func identifyUser(email: String) {
         let normalizedEmail =
             email
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .lowercased()
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .lowercased()
 
         guard !normalizedEmail.isEmpty else { return }
 
         PostHogSDK.shared.identify(
             normalizedEmail,
             userProperties: [
-                StaticContent.Analytics.emailPropertyKey: normalizedEmail
+                StaticContent.Analytics.emailPropertyKey: normalizedEmail,
             ],
             userPropertiesSetOnce: [
                 StaticContent.Analytics.firstSeenPlatformKey: StaticContent.Analytics.firstSeenPlatformValue,
@@ -76,7 +81,7 @@ final class AnalyticsManager {
 
     func logInfo(
         _ message: String,
-        screen: AnalyticsScreen? = nil,
+        screen _: AnalyticsScreen? = nil,
         attributes: [String: Any] = [:]
     ) {
         PostHogSDK.shared.captureLog(
@@ -88,7 +93,7 @@ final class AnalyticsManager {
 
     func logError(
         _ message: String,
-        screen: AnalyticsScreen? = nil,
+        screen _: AnalyticsScreen? = nil,
         attributes: [String: Any] = [:]
     ) {
         PostHogSDK.shared.captureLog(

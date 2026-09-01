@@ -9,6 +9,9 @@ import Foundation
 
 enum AnalyticsEvent: String {
     case setupCompleted = "user_onboarded"
+    case setUpStarted = "setup_started"
+    case onboardingContinueTapped = "onboarding_continue_tapped"
+    case setupViewDisplayed = "setup_view_displayed"
 
     case invoiceListLoaded = "invoice_list_viewed"
     case invoiceDetailsLoaded = "invoice_details_viewed"
@@ -45,6 +48,8 @@ enum AnalyticsEvent: String {
 
 enum AnalyticsScreen: String {
     case setup
+    case onboardingContinueTapped = "onboarding_continue_tapped"
+    case setupViewDisplayed = "setup_view_displayed"
     case invoiceList = "invoice_list"
     case invoiceDetail = "invoice_detail"
     case addInvoice = "add_invoice"
@@ -58,6 +63,8 @@ enum AnalyticsScreen: String {
     var displayName: String {
         switch self {
         case .setup: return "Setup"
+        case .onboardingContinueTapped: return "Onboarding Continue Tapped"
+        case .setupViewDisplayed: return "Setup View Displayed"
         case .invoiceList: return "Invoice List"
         case .invoiceDetail: return "Invoice Detail"
         case .addInvoice: return "Add Invoice"
@@ -1126,3 +1133,4 @@ enum StaticContent {
         }
     }
 }
+

@@ -147,18 +147,18 @@ struct SetupView: View {
             VStack(spacing: 16) {
                 Text(StaticContent.placeHolderContent)
                     .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(.primary)
-                               .frame(maxWidth: .infinity, alignment: .leading)
+                    .foregroundStyle(.primary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 TextField(
                     StaticContent.placeHolderContent,
                     text: $senderName
                 )
                 .textFieldStyle(.roundedBorder)
-                
+
                 Text(StaticContent.Setup.emailAddressPlaceholder)
                     .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(.primary)
-                               .frame(maxWidth: .infinity, alignment: .leading)
+                    .foregroundStyle(.primary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
                 TextField(
                     StaticContent.Setup.emailAddressPlaceholder,
@@ -224,6 +224,10 @@ struct SetupView: View {
         }
         .padding()
         .onAppear {
+            AnalyticsManager.shared.capture(
+                .setupViewDisplayed,
+                screen: .setup
+            )
             Task {
                 do {
                     let configs = try await SupabaseManager.shared.getConfig()
@@ -246,6 +250,14 @@ struct SetupView: View {
 
     @MainActor
     func saveAndProceed() async {
+        AnalyticsManager.shared.capture(
+            .onboardingContinueTapped,
+            screen: .setup,
+            properties: [
+                StaticContent.InvoiceList.emailLabel: email,
+                "name": senderName,
+            ]
+        )
         isLoading = true
 
         let cleanName = senderName
