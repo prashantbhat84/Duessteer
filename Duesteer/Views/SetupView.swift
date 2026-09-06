@@ -145,20 +145,37 @@ struct SetupView: View {
             // MARK: - Input
 
             VStack(spacing: 16) {
-                Text(StaticContent.placeHolderContent)
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(.primary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                (
+                    Text("Required ")
+                        .foregroundStyle(.secondary)
+                        + Text("*")
+                        .foregroundStyle(.red)
+                )
+                .font(.system(size: 14, weight: .semibold))
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                (
+                    Text(StaticContent.placeHolderContent)
+                        .foregroundStyle(.primary)
+                        + Text(" *")
+                        .foregroundStyle(.red)
+                )
+                .font(.system(size: 18, weight: .semibold))
+                .frame(maxWidth: .infinity, alignment: .leading)
                 TextField(
                     StaticContent.placeHolderContent,
                     text: $senderName
                 )
                 .textFieldStyle(.roundedBorder)
 
-                Text(StaticContent.Setup.emailAddressPlaceholder)
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(.primary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                (
+                    Text(StaticContent.Setup.emailAddressPlaceholder)
+                        .foregroundStyle(.primary)
+                        + Text(" *")
+                        .foregroundStyle(.red)
+                )
+                .font(.system(size: 18, weight: .semibold))
+                .frame(maxWidth: .infinity, alignment: .leading)
 
                 TextField(
                     StaticContent.Setup.emailAddressPlaceholder,
